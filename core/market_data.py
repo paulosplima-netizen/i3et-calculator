@@ -809,6 +809,73 @@ def save_edition(conn: sqlite3.Connection, idmse: str, secao: SalesSection,
     return len(linhas)
 
 
+# --------------------------------------------------------------------------
+# Edicoes ja gravadas: escolher uma para ajustar e adotar uma edicao guardada (T40).
+# Ajustar = redistribuir unidades entre as motorizacoes de um modelo; o total do modelo nao muda.
+# --------------------------------------------------------------------------
+def edition_rows(conn: sqlite3.Connection, idmse: str) -> list[dict]:
+    """Linhas (P47) de uma edicao gravada, com o veiculo do catalogo."""
+    cols = ("IDMS, s.SalesClass, s.Ranking, s.Brand, s.Model, v.DsMV, v.IDVPT, s.UnitsSource, "
+            "s.UnitsAdopted, s.SplitMethod, s.AdjustmentNote")
+    nomes = ("IDMS", "Class", "Rank", "Brand", "Model", "Vehicle", "Powertrain",
+             "Units (source)", "Units (adopted)", "Method", "Adjustment")
+    return [dict(zip(nomes, r, strict=True)) for r in conn.execute(
+        f"SELECT s.{cols} FROM P47_MarketSales s LEFT JOIN P26_MarketVehicle v USING (IDMV) "
+        "WHERE s.IDMSE = ? ORDER BY s.SalesClass DESC, s.Ranking, s.Brand, s.Model, v.IDVPT",
+        (idmse,))]
+
+
+def adjustment_problems(linhas: list[dict], unidades: dict[int, int]) -> list[str]:
+    """Problemas de um ajuste ({IDMS: unidades}): valor invalido ou modelo cuja soma mudou."""
+    problemas: list[str] = []
+    grupos: dict[tuple, list[dict]] = {}
+    for ln in linhas:
+        grupos.setdefault((ln["Class"], ln["Brand"], ln["Model"]), []).append(ln)
+    for (classe, marca, modelo), g in grupos.items():
+        novos = [unidades.get(x["IDMS"], x["Units (adopted)"]) for x in g]
+        if any(not isinstance(n, int | float) or n < 0 or int(n) != n for n in novos):
+            problemas.append(f"{marca} {modelo}: units must be whole numbers, zero or more")
+            continue
+        antes = sum(x["Units (adopted)"] for x in g)
+        if sum(int(n) for n in novos) != antes:
+            problemas.append(f"{marca} {modelo}: sum {sum(int(n) for n in novos)} != "
+                             f"model total {antes}")
+    return problemas
+
+
+def adjust_edition_units(conn: sqlite3.Connection, idmse: str,
+                         unidades: dict[int, int]) -> int:
+    """Grava as unidades redistribuidas de uma edicao gravada ({IDMS: unidades}). So muda o que
+    diferir; o total de cada modelo precisa ficar igual. Devolve quantas linhas mudaram."""
+    linhas = edition_rows(conn, idmse)
+    if not linhas:
+        raise ValueError(f"edition {idmse} not found")
+    problemas = adjustment_problems(linhas, unidades)
+    if problemas:
+        raise ValueError("; ".join(problemas))
+    atuais = {x["IDMS"]: x["Units (adopted)"] for x in linhas}
+    mudou = [(int(u), i) for i, u in unidades.items() if i in atuais and int(u) != atuais[i]]
+    for un, idms in mudou:
+        conn.execute("UPDATE P47_MarketSales SET UnitsAdopted = ?, SplitMethod = 'Master', "
+                     "SplitBasis = 'digitado pelo master (T40, edicao gravada)', "
+                     "AdjustmentNote = 'digitado pelo master (T40, edicao gravada)' "
+                     "WHERE IDMS = ?", (un, idms))
+    conn.commit()
+    return len(mudou)
+
+
+def adopt_edition(conn: sqlite3.Connection, idmse: str) -> None:
+    """Adota a edicao como a serie do ano; as outras do mesmo ano ficam so como historico."""
+    r = conn.execute("SELECT PeriodEnd FROM P48_MarketSalesEdition WHERE IDMSE = ?",
+                     (idmse,)).fetchone()
+    if r is None:
+        raise ValueError(f"edition {idmse} not found")
+    conn.execute("UPDATE P48_MarketSalesEdition SET IsAdopted = 0 WHERE substr(PeriodEnd,1,4) = ?",
+                 (r[0][:4],))
+    conn.execute("UPDATE P48_MarketSalesEdition SET IsAdopted = 1 WHERE IDMSE = ?", (idmse,))
+    conn.commit()
+
+
 def adopted_edition(conn: sqlite3.Connection, year: int | None = None) -> str | None:
     """Edicao adotada da FENABRAVE: a do `year`; sem ele, a do ultimo ano completo (acumulado
     ate dezembro) e, se nao houver, a mais recente (decisao 11)."""

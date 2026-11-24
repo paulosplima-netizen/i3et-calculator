@@ -30,12 +30,6 @@ with master.reference_conn() as conn:
         "EditionRef AS Bulletin, RecordCount AS Records, "
         "CASE WHEN IsAdopted = 1 THEN 'Yes' ELSE 'No' END AS Adopted "
         "FROM P48_MarketSalesEdition", conn)
-    sales = pd.read_sql_query(
-        "SELECT s.SalesClass AS Class, s.Ranking AS Rank, s.Brand, s.Model, "
-        "s.UnitsSource AS \"Units (source)\", s.UnitsAdopted AS \"Units (adopted)\", "
-        "s.AdjustmentNote AS Adjustment, v.IDVPT AS Powertrain FROM P47_MarketSales s "
-        "LEFT JOIN P26_MarketVehicle v USING (IDMV) ORDER BY s.SalesClass DESC, s.Ranking",
-        conn)
 with master.reference_conn() as conn_tot:
     quadro_edicoes = pd.DataFrame(md.edition_totals(conn_tot))
 st.subheader("Editions in the reference base")
@@ -43,14 +37,66 @@ st.dataframe(ed, hide_index=True, use_container_width=True)
 st.caption("Totals by class: the bulletin subtotals (left) × the units adopted by the model "
            "(right). A difference means the model departs from the bulletin.")
 st.dataframe(quadro_edicoes, hide_index=True, use_container_width=True)
+st.subheader("Select a bulletin to view or adjust")
+rotulos = {f"{r.Edition} · up to {r.End} · {'adopted' if r.Adopted == 'Yes' else 'not adopted'}":
+           r.Edition for r in ed.itertuples()}
+with master.reference_conn() as conn:
+    padrao_ed = md.adopted_edition(conn)
+adotada = next((k for k, v in rotulos.items() if v == padrao_ed), None)
+nomes_ed = list(rotulos)
+escolhida = st.selectbox("Bulletin", nomes_ed,
+                         index=nomes_ed.index(adotada) if adotada else 0, key="fen_stored")
+idmse = rotulos[escolhida]
+if ed.loc[ed["Edition"] == idmse, "Adopted"].iloc[0] == "Yes":
+    st.caption("This bulletin is the one adopted for its year: it is the weighting used by the "
+               "reference vehicles (T42).")
+else:
+    st.caption("This bulletin is only in the library. Adopting it makes it the weighting of its "
+               "year; the adopted one of that year becomes history.")
+    if st.button(f"Adopt {idmse} as the weighting of its year"):
+        with master.reference_write_conn() as wconn:
+            md.adopt_edition(wconn, idmse)
+        st.rerun()
+with master.reference_conn() as conn:
+    linhas_ed = md.edition_rows(conn, idmse)
+sales = pd.DataFrame(linhas_ed).drop(columns=["IDMS"])
 adj = sales[sales["Units (source)"] != sales["Units (adopted)"]]
-st.caption(f"{len(sales)} models; {len(adj)} with units redistributed by the author between "
-           "powertrains (adopted ≠ source).")
-tab_all, tab_adj = st.tabs(["All models", "Adjusted by the author"])
+st.caption(f"{len(sales)} models; {len(adj)} with units redistributed between powertrains "
+           "(adopted ≠ source).")
+tab_all, tab_adj, tab_edit = st.tabs(["All models", "Adjusted by the author",
+                                      "Adjust the units of this bulletin"])
 with tab_all:
     st.dataframe(sales, hide_index=True, use_container_width=True)
 with tab_adj:
     st.dataframe(adj, hide_index=True, use_container_width=True)
+with tab_edit:
+    st.caption("Move units between the powertrains of a model; the total of each model must "
+               "stay the same. Saving here changes the bulletin stored in the reference base.")
+    base_ed = pd.DataFrame(linhas_ed)
+    conta_ed = base_ed.groupby(["Class", "Brand", "Model"])["IDMS"].transform("count")
+    base_ed = base_ed[conta_ed > 1].reset_index(drop=True)
+    if base_ed.empty:
+        st.info("This bulletin has no model with more than one powertrain.")
+    else:
+        mostra = base_ed[["Class", "Brand", "Model", "Vehicle", "Powertrain",
+                          "Units (adopted)"]]
+        editado = st.data_editor(
+            mostra, hide_index=True, use_container_width=True, key=f"fen_adj_{idmse}",
+            disabled=["Class", "Brand", "Model", "Vehicle", "Powertrain"],
+            column_config={"Units (adopted)": st.column_config.NumberColumn(
+                "Units (adopted)", min_value=0, step=1)})
+        novos = {int(base_ed.loc[i, "IDMS"]): editado.loc[i, "Units (adopted)"]
+                 for i in editado.index}
+        problemas_ed = md.adjustment_problems(linhas_ed, novos)
+        if problemas_ed:
+            st.error("The units do not add up: " + "; ".join(problemas_ed))
+        if st.button("Save adjusted units to this bulletin", disabled=bool(problemas_ed),
+                     key=f"fen_adj_save_{idmse}"):
+            with master.reference_write_conn() as wconn:
+                n = md.adjust_edition_units(wconn, idmse, novos)
+            st.success(f"{n} row(s) changed in {idmse}. On Streamlit Cloud the disk is "
+                       "temporary: commit the reference base to publish it to other users.")
+            st.rerun()
 
 st.subheader("Match a new bulletin")
 up = st.file_uploader("FENABRAVE bulletin (PDF or text)", type=["pdf", "txt"], key="fen_file")

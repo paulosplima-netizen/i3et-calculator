@@ -25,5 +25,6 @@
 | 15 | Base | `python tools/load_b2.py` e conferir o final da saída | `foreign_key_check: 0 violações`, `integrity: ok`, ParamBaseHash `c972269f…` (mudou em 23/11 com o parâmetro `FRONTAL_AREA_FACTOR`; as tabelas do B2 não o alteram) |
 | 16 | T40 | Importar um boletim com modelos fora da Lista de Veículos de Mercado; em "Not in the Market Vehicle list" marcar alguns, escolher motorização, carroceria e porte e clicar "Include in the Market Vehicle list" | Os incluídos passam a "Pending (no parameters)", saem da lista de não encontrados e aparecem em "Pending vehicles"; não aparecem na T02 nem na T03; o ParamBaseHash continua `c972269f…`; os que ficaram de fora não são gravados com a edição |
 | 17 | T40 | Ao salvar a edição, desmarcar "Adopt this edition" | A edição fica com Adopted = No e a adotada do ano continua a mesma |
+| 18 | T40 | Em "Select a bulletin to view or adjust", escolher a edição só da biblioteca; na aba "Adjust the units of this bulletin" mover unidades entre motorizações de um modelo e salvar; depois "Adopt … as the weighting of its year" | Soma diferente do total do modelo bloqueia o salvamento; salvo, a linha passa a Method = Master; ao adotar, a edição vira "adopted" e a anterior do mesmo ano "not adopted"; T42 passa a usar a adotada |
 
 Se algo falhar, anote o número do passo e a mensagem na tela.

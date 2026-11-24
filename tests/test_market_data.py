@@ -453,3 +453,44 @@ def test_projeto_antigo_sem_coluna_ispending(tmp_path):
     c.execute("CREATE TABLE P26_MarketVehicle (IDMV INTEGER)")
     assert md.ready_vehicles_sql(c) == "1 = 1"
     c.close()
+
+
+def _edicao_salva(destino):
+    linhas = _linhas_hrv()
+    sp = md.split_candidates(destino, md.match_to_catalog(destino, linhas), linhas, "FEN2025")
+    md.save_edition(destino, "FEN2026_10", md.SalesSection("YTD", "2026-10", "t"), sp, "a.pdf",
+                    adotar=False)
+    return [x for x in md.edition_rows(destino, "FEN2026_10")]
+
+
+def test_ajustar_edicao_gravada_mantem_o_total_do_modelo(conn, tmp_path):
+    destino = sqlite3.connect(tmp_path / "a.sqlite")
+    conn.backup(destino)
+    linhas = _edicao_salva(destino)
+    assert linhas and md.adopted_edition(destino, 2026) is None     # guardada, nao adotada
+    ids = [x["IDMS"] for x in linhas]
+    soma = sum(x["Units (adopted)"] for x in linhas)
+    assert len(ids) > 1                                  # modelo com mais de uma motorizacao
+    novos = {ids[0]: linhas[0]["Units (adopted)"] + 10,
+             ids[1]: linhas[1]["Units (adopted)"] - 10}
+    assert md.adjust_edition_units(destino, "FEN2026_10", novos) == 2
+    depois = md.edition_rows(destino, "FEN2026_10")
+    assert sum(x["Units (adopted)"] for x in depois) == soma
+    assert {x["Method"] for x in depois if x["IDMS"] in novos} == {"Master"}
+    with pytest.raises(ValueError, match="model total"):
+        md.adjust_edition_units(destino, "FEN2026_10", {ids[0]: linhas[0]["Units (adopted)"] + 1})
+    with pytest.raises(ValueError, match="whole numbers"):
+        md.adjust_edition_units(destino, "FEN2026_10", {ids[0]: -5})
+    destino.close()
+
+
+def test_adotar_edicao_guardada_troca_a_do_ano(conn, tmp_path):
+    destino = sqlite3.connect(tmp_path / "a.sqlite")
+    conn.backup(destino)
+    _edicao_salva(destino)
+    md.adopt_edition(destino, "FEN2026_10")
+    assert md.adopted_edition(destino, 2026) == "FEN2026_10"
+    assert md.adopted_edition(destino, 2025) == "FEN2025"           # outro ano nao muda
+    with pytest.raises(ValueError, match="not found"):
+        md.adopt_edition(destino, "NAO_EXISTE")
+    destino.close()
