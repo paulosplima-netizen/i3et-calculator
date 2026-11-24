@@ -23,5 +23,7 @@
 | 13 | T42 | Ver o seletor "Sales year (FENABRAVE)" | Só 2025 aparece, como ano completo (padrão); o ano corrente parcial só aparece depois de importar um relatório de 2026, com o aviso de parcial |
 | 14 | T40 | Importar um relatório mensal acumulado (por exemplo até março) e gravar | Fica adotado como a série do ano e a observação diz "dados parciais de janeiro a 03/…"; um relatório que não seja acumulado é recusado; um acumulado mais recente do mesmo ano substitui o anterior, que fica como histórico |
 | 15 | Base | `python tools/load_b2.py` e conferir o final da saída | `foreign_key_check: 0 violações`, `integrity: ok`, ParamBaseHash `c972269f…` (mudou em 23/11 com o parâmetro `FRONTAL_AREA_FACTOR`; as tabelas do B2 não o alteram) |
+| 16 | T40 | Importar um boletim com modelos fora da Lista de Veículos de Mercado; em "Not in the Market Vehicle list" marcar alguns, escolher motorização, carroceria e porte e clicar "Include in the Market Vehicle list" | Os incluídos passam a "Pending (no parameters)", saem da lista de não encontrados e aparecem em "Pending vehicles"; não aparecem na T02 nem na T03; o ParamBaseHash continua `c972269f…`; os que ficaram de fora não são gravados com a edição |
+| 17 | T40 | Ao salvar a edição, desmarcar "Adopt this edition" | A edição fica com Adopted = No e a adotada do ano continua a mesma |
 
 Se algo falhar, anote o número do passo e a mensagem na tela.
