@@ -406,3 +406,50 @@ def test_semitotais_do_informativo_na_edicao_gravada(conn):
     assert tot["V (cars)"]["Units (adopted)"] == 1872219      # SONG: 42.181 x 42.180
     assert tot["V + CL"]["Units (adopted)"] == 2424281 and tot["V + CL"]["Difference"] == 1
     assert tot["CL (light commercials)"]["Difference"] == 0
+
+
+def _item(modelo="ZETA", marca="ACME", **extra):
+    base = {"sales_class": "V", "brand": marca, "model": modelo, "powertrain": "BEV",
+            "body": "Hatchback", "size": "Subcompact", "luxury": "Regular"}
+    return base | extra
+
+
+def test_veiculo_pendente_pareia_mas_nao_pondera(conn, tmp_path):
+    destino = sqlite3.connect(tmp_path / "p.sqlite")
+    conn.backup(destino)
+    linhas = [md.SalesRow("V", 40, "ACME", "ZETA", 9000)]
+    assert md.match_to_catalog(destino, linhas)[0].status == "none"
+    ids = md.add_pending_vehicles(destino, [_item()])
+    assert len(ids) == 1
+    linha = destino.execute("SELECT IsPending, SalesUnits, SalesRefYear, IsSelecao, SalesClass "
+                            "FROM P26_MarketVehicle WHERE IDMV = ?", ids).fetchone()
+    assert linha == (1, None, None, 0, "V")
+    par = md.match_to_catalog(destino, linhas)[0]
+    assert par.status == "pending" and par.idmvs == ids          # pareia com o boletim
+    assert md.ready_vehicles_sql(destino) == "IsPending = 0"
+    prontos = {r[0] for r in destino.execute(
+        f"SELECT IDMV FROM P26_MarketVehicle WHERE {md.ready_vehicles_sql(destino)}")}
+    assert ids[0] not in prontos and len(prontos) == 154         # o catalogo original intacto
+    destino.close()
+
+
+def test_veiculo_pendente_recusa_repetido_e_classificacao_invalida(conn, tmp_path):
+    destino = sqlite3.connect(tmp_path / "p.sqlite")
+    conn.backup(destino)
+    n0 = destino.execute("SELECT COUNT(*) FROM P26_MarketVehicle").fetchone()[0]
+    with pytest.raises(ValueError, match="already in the Market Vehicle list"):
+        md.add_pending_vehicles(destino, [_item("ARGO", "FIAT")])
+    with pytest.raises(ValueError, match="choose the body"):
+        md.add_pending_vehicles(destino, [_item(), _item("OMEGA", body=None)])
+    with pytest.raises(ValueError, match="choose the powertrain"):
+        md.add_pending_vehicles(destino, [_item(powertrain="XYZ")])
+    # tudo ou nada: o primeiro item valido nao foi gravado porque o segundo falhou
+    assert destino.execute("SELECT COUNT(*) FROM P26_MarketVehicle").fetchone()[0] == n0
+    destino.close()
+
+
+def test_projeto_antigo_sem_coluna_ispending(tmp_path):
+    c = sqlite3.connect(tmp_path / "antigo.sqlite")
+    c.execute("CREATE TABLE P26_MarketVehicle (IDMV INTEGER)")
+    assert md.ready_vehicles_sql(c) == "1 = 1"
+    c.close()

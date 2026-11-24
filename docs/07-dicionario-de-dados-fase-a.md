@@ -80,6 +80,7 @@ Origem: Market Vehicles, linhas 7 a 161. 154 veículos, seis deles SELEÇÃO.
 | `SheetRow` | INTEGER | — | N | Linha na planilha |
 | `NotesMV` | TEXT | — | N | Observação |
 | `SourceMV` | TEXT | — | N | Fonte dos dados |
+| `IsPending` | INTEGER | — | S | 0 = veículo da planilha ou completo; 1 = incluído pelo Master a partir de um boletim da FENABRAVE (T40), ainda sem parâmetros em `P27`. Pendente pareia com o boletim, mas fica fora das listas do usuário (T02, T03), da ponderação (T42) e do `ParamBaseHash`. Coluna do B2 (24/11/2026) |
 
 Os rótulos de carroceria e porte da planilha (`Hatch`, `Extralarge`, `Van`, `Chassis`) são normalizados para os de `P13` e `P14` no passo 3, que também acrescenta a `P12`, `P13` e `P14` as linhas que faltam.
 

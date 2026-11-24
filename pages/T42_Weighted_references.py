@@ -107,7 +107,7 @@ with master.reference_conn() as conn:
         md.restore_workbook_segments(conn, idvc)
         st.rerun()
     pts = [r[0] for r in conn.execute("SELECT DISTINCT IDVPT FROM P26_MarketVehicle "
-                                      "WHERE IsSelecao = 0 ORDER BY IDVPT")]
+                                      "WHERE IsSelecao = 0 AND IsPending = 0 ORDER BY IDVPT")]
     pt = st.selectbox("Powertrain of the reference", pts,
                       index=pts.index("ICEV") if "ICEV" in pts else 0,
                       help="The Excel model computes only the ICEV reference; the other "
@@ -135,7 +135,7 @@ with master.reference_conn() as conn:
                         "WHERE IDVC = ?", (idvc,)).fetchall()
     veic = pd.read_sql_query("SELECT IDMV, Brand, Model, IDVDT, IDVS, Fuel, IDVPT, "
                              "COALESCE(SalesUnits, 0) AS Units FROM P26_MarketVehicle "
-                             "WHERE IsSelecao = 0", conn)
+                             "WHERE IsSelecao = 0 AND IsPending = 0", conn)
     sel = veic[[any(md.norm(r.IDVDT) == md.norm(d) and md.norm(r.IDVS) == md.norm(s)
                     and md.fuel_group(r.Fuel) == g and r.IDVPT == p for d, s, g, p in segs)
                 for r in veic.itertuples()]].copy()

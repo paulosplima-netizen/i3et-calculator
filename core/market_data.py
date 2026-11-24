@@ -243,7 +243,7 @@ def read_pdf_tables(caminho: str) -> list[list[str]]:
 @dataclass
 class CatalogMatch:
     row: SalesRow
-    status: str                       # exact | split | differs | none
+    status: str                       # exact | split | differs | none | pending
     idmvs: list[int]
     catalog_units: int | None
 
@@ -252,10 +252,11 @@ _SUFFIX = re.compile(r"^(?:HEV|PHEV|MHEV|SHEV|SPHEV|BEV|FCEV|GL)\b")
 
 
 def match_to_catalog(conn: sqlite3.Connection, linhas: list[SalesRow]) -> list[CatalogMatch]:
-    cat = conn.execute("SELECT IDMV, Brand, Model, COALESCE(SalesUnits,0) FROM P26_MarketVehicle "
-                       "WHERE IsSelecao = 0").fetchall()
+    cat = conn.execute("SELECT IDMV, Brand, Model, COALESCE(SalesUnits,0), IsPending "
+                       "FROM P26_MarketVehicle WHERE IsSelecao = 0").fetchall()
     porchave: dict[str, tuple[int, int]] = {}
-    for idmv, marca, modelo, un in cat:
+    pendentes = {idmv for idmv, _m, _o, _u, pend in cat if pend}
+    for idmv, marca, modelo, un, _pend in cat:
         porchave[match_key(marca, modelo)] = (idmv, un)
     saida: list[CatalogMatch] = []
     for r in linhas:
@@ -269,7 +270,9 @@ def match_to_catalog(conn: sqlite3.Connection, linhas: list[SalesRow]) -> list[C
         grupo = ([base] if base else []) + variantes
         total = sum(u for _, u in grupo)
         ids = [i for i, _ in grupo]
-        if len(grupo) == 1 and total == r.units:
+        if any(i in pendentes for i in ids):
+            status = "pending"     # veiculo incluido a partir do boletim, ainda sem parametros
+        elif len(grupo) == 1 and total == r.units:
             status = "exact"
         elif len(grupo) > 1 and total == r.units:
             status = "split"
@@ -277,6 +280,63 @@ def match_to_catalog(conn: sqlite3.Connection, linhas: list[SalesRow]) -> list[C
             status = "differs"
         saida.append(CatalogMatch(r, status, ids, total))
     return saida
+
+
+# --------------------------------------------------------------------------
+# Veiculos pendentes: modelos do boletim que ainda nao estao na lista de veiculos de mercado.
+# O master os inclui a partir do boletim (T40); ficam com IsPending = 1: pareiam com o
+# boletim, mas nao entram na ponderacao nem nas listas do usuario ate terem parametros.
+# --------------------------------------------------------------------------
+def ready_vehicles_sql(conn: sqlite3.Connection) -> str:
+    """Condicao SQL que deixa de fora os veiculos pendentes; vazia se o arquivo e anterior a
+    coluna IsPending (projetos antigos guardam uma copia da base sem ela)."""
+    cols = {r[1] for r in conn.execute("PRAGMA table_info(P26_MarketVehicle)")}
+    return "IsPending = 0" if "IsPending" in cols else "1 = 1"
+
+
+def classification_options(conn: sqlite3.Connection) -> dict[str, list[str]]:
+    """Valores permitidos para classificar um veiculo novo (motorizacao, carroceria, porte)."""
+    return {"powertrain": [r[0] for r in conn.execute("SELECT IDVPT FROM P12_Powertrain")],
+            "body": [r[0] for r in conn.execute("SELECT IDVDT FROM P13_DesignType")],
+            "size": [r[0] for r in conn.execute("SELECT IDVS FROM P14_VehicleSize")],
+            "luxury": ["Regular", "Luxury"]}
+
+
+def add_pending_vehicles(conn: sqlite3.Connection, itens: list[dict],
+                         origem: str = "FENABRAVE bulletin (T40)") -> list[int]:
+    """Cria os veiculos pendentes. Cada item: sales_class, brand, model, powertrain, body, size,
+    luxury. Recusa classificacao ausente ou invalida e modelo que ja tem par na lista; nada e
+    gravado se algum item falhar. Devolve os IDMV criados.
+    """
+    opcoes = classification_options(conn)
+    existentes = {match_key(b, m) for b, m in conn.execute(
+        "SELECT Brand, Model FROM P26_MarketVehicle WHERE IsSelecao = 0")}
+    dss = {r[0] for r in conn.execute("SELECT DsMV FROM P26_MarketVehicle")}
+    prox = conn.execute("SELECT COALESCE(MAX(IDMV),0) FROM P26_MarketVehicle").fetchone()[0] + 1
+    criar: list[tuple] = []
+    for it in itens:
+        nome = f"{it['brand']} {it['model']}"
+        for campo, chave in (("powertrain", "powertrain"), ("body", "body"), ("size", "size"),
+                             ("luxury", "luxury")):
+            if it.get(campo) not in opcoes[chave]:
+                raise ValueError(f"{nome}: choose the {campo} ({', '.join(opcoes[chave])})")
+        if it["sales_class"] not in ("V", "CL"):
+            raise ValueError(f"{nome}: sales class must be V or CL")
+        chave = match_key(it["brand"], it["model"])
+        if chave in existentes:
+            raise ValueError(f"{nome}: already in the Market Vehicle list")
+        existentes.add(chave)
+        ds = nome if nome not in dss else f"{nome} ({it['powertrain']})"
+        dss.add(ds)
+        criar.append((prox + len(criar), ds, it["brand"], it["model"], it["powertrain"],
+                      it["body"], it["size"], it["luxury"], it["sales_class"], origem))
+    for linha in criar:
+        conn.execute(
+            "INSERT INTO P26_MarketVehicle (IDMV, DsMV, Brand, Model, IDVPT, IDVDT, IDVS, IDLR, "
+            "SalesClass, IsSelecao, IsPending, NotesMV, SourceMV) VALUES (?,?,?,?,?,?,?,?,?,0,1,"
+            "'Pending: parameters not filled in yet (T09-T11)',?)", linha)
+    conn.commit()
+    return [linha[0] for linha in criar]
 
 
 # --------------------------------------------------------------------------
@@ -308,7 +368,8 @@ def reference_params(conn: sqlite3.Connection, idvc: str,
     segmentos = conn.execute("SELECT IDVDT, IDVS, FuelGroup, IDVPT FROM P70_ReferenceSegment "
                              "WHERE IDVC = ?", (idvc,)).fetchall()
     veiculos = conn.execute("SELECT IDMV, IDVDT, IDVS, Fuel, IDVPT, COALESCE(SalesUnits,0) "
-                            "FROM P26_MarketVehicle WHERE IsSelecao = 0").fetchall()
+                            "FROM P26_MarketVehicle WHERE IsSelecao = 0 AND IsPending = 0"
+                            ).fetchall()
     membros: list[tuple[int, int]] = []
     for idmv, dt_, sz, fuel, pt, un in veiculos:
         if any(norm(dt_) == norm(d) and norm(sz) == norm(s) and fuel_group(fuel) == g
@@ -352,7 +413,7 @@ def _members_by_powertrain(conn: sqlite3.Connection, idvc: str, powertrain: str,
     saida: list[tuple[int, int]] = []
     for idmv, dt_, sz, fuel, pt, un in conn.execute(
             "SELECT IDMV, IDVDT, IDVS, Fuel, IDVPT, COALESCE(SalesUnits,0) FROM P26_MarketVehicle "
-            "WHERE IsSelecao = 0"):
+            "WHERE IsSelecao = 0 AND IsPending = 0"):
         if pt != powertrain:
             continue
         if any(norm(dt_) == norm(d) and norm(sz) == norm(s) and (g == "X" or
@@ -431,7 +492,7 @@ def segment_coverage(conn: sqlite3.Connection, total: int) -> dict[str, float]:
     soma = 0
     for _idmv, dt_, sz, fuel, pt, un in conn.execute(
             "SELECT IDMV, IDVDT, IDVS, Fuel, IDVPT, COALESCE(SalesUnits,0) FROM P26_MarketVehicle "
-            "WHERE IsSelecao = 0"):
+            "WHERE IsSelecao = 0 AND IsPending = 0"):
         if any(norm(dt_) == norm(d) and norm(sz) == norm(s) and fuel_group(fuel) == g
                and pt == p for d, s, g, p in segmentos):
             soma += un
@@ -821,7 +882,8 @@ def export_reference_xlsx(conn: sqlite3.Connection, destino, unidades: dict[int,
     ws2 = wb.create_sheet("Units used")
     ws2.append(["IDMV", "Vehicle", "Powertrain", "Units (base)", "Units (recalculation)"])
     for i, ds, pt, un in conn.execute("SELECT IDMV, DsMV, IDVPT, COALESCE(SalesUnits,0) FROM "
-                                      "P26_MarketVehicle WHERE IsSelecao = 0 ORDER BY IDMV"):
+                                      "P26_MarketVehicle WHERE IsSelecao = 0 AND IsPending = 0 "
+                                      "ORDER BY IDMV"):
         ws2.append([i, ds, pt, un, (unidades or {}).get(i, un)])
     wb.save(destino)
 

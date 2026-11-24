@@ -85,10 +85,11 @@ if up is not None:
     for m in res:
         por[m.row.sales_class + "/" + m.status] = por.get(m.row.sales_class + "/" + m.status,
                                                           0) + 1
-    cols = st.columns(4)
-    for c, status in zip(cols, ("exact", "split", "differs", "none"), strict=True):
+    cols = st.columns(5)
+    for c, status in zip(cols, ("exact", "split", "differs", "pending", "none"), strict=True):
         c.metric({"exact": "Exact match", "split": "Split by powertrain",
-                  "differs": "Units differ", "none": "Not in catalogue"}[status],
+                  "differs": "Units differ", "pending": "Pending (no parameters)",
+                  "none": "Not in catalogue"}[status],
                  sum(n for k, n in por.items() if k.endswith("/" + status)))
     tabela = pd.DataFrame([{
         "Class": m.row.sales_class, "Rank": m.row.ranking,
@@ -97,8 +98,58 @@ if up is not None:
         "Catalogue IDs": ", ".join(map(str, m.idmvs))} for m in res])
     mostrar = st.radio("Show", ["Needs attention", "All"], horizontal=True)
     if mostrar == "Needs attention":
-        tabela = tabela[tabela["Status"].isin(["differs", "none"])]
+        tabela = tabela[tabela["Status"].isin(["differs", "none", "pending"])]
     st.dataframe(tabela, hide_index=True, use_container_width=True)
+    # ---- modelos do boletim fora da lista de veiculos de mercado (inclusao pelo master)
+    faltam = sorted((m for m in res if m.status == "none"), key=lambda m: -m.row.units)
+    if faltam:
+        st.subheader("Not in the Market Vehicle list")
+        st.caption(
+            "Models in the bulletin with no vehicle in the Market Vehicle list. Tick the ones to "
+            "include and choose powertrain, body and size. Included vehicles are created as "
+            "pending: they pair with the bulletin, but stay out of the users' lists and of the "
+            "weighting until their parameters are filled in (T09–T11). Models left out are not "
+            "saved with the edition (the import is partial).")
+        with master.reference_conn() as conn:
+            opc = md.classification_options(conn)
+        todos = st.checkbox("Select all", key=f"fen_all_{sec.period_end}")
+        quadro_falta = pd.DataFrame([{
+            "Include": todos, "Class": m.row.sales_class, "Brand": m.row.brand,
+            "Model": m.row.model, "Bulletin units": m.row.units, "Powertrain": "ICEV",
+            "Body": None, "Size": None, "Regular/Luxury": "Regular"} for m in faltam])
+        editado = st.data_editor(
+            quadro_falta, hide_index=True, use_container_width=True,
+            key=f"fen_missing_{sec.period_end}_{todos}",
+            disabled=["Class", "Brand", "Model", "Bulletin units"],
+            column_config={
+                "Include": st.column_config.CheckboxColumn("Include"),
+                "Powertrain": st.column_config.SelectboxColumn(
+                    "Powertrain", options=opc["powertrain"], required=True),
+                "Body": st.column_config.SelectboxColumn("Body", options=opc["body"]),
+                "Size": st.column_config.SelectboxColumn("Size", options=opc["size"]),
+                "Regular/Luxury": st.column_config.SelectboxColumn(
+                    "Regular/Luxury", options=opc["luxury"], required=True)})
+        marcados = editado[editado["Include"]]
+        if st.button("Include in the Market Vehicle list", disabled=marcados.empty):
+            itens = [{"sales_class": r["Class"], "brand": r["Brand"], "model": r["Model"],
+                      "powertrain": r["Powertrain"], "body": r["Body"], "size": r["Size"],
+                      "luxury": r["Regular/Luxury"]} for _, r in marcados.iterrows()]
+            try:
+                with master.reference_write_conn() as wconn:
+                    novos = md.add_pending_vehicles(
+                        wconn, itens, f"FENABRAVE bulletin {sec.period_end} (T40)")
+                st.success(f"Included {len(novos)} vehicle(s) as pending.")
+                st.rerun()
+            except ValueError as exc:
+                st.error(str(exc))
+    with master.reference_conn() as conn:
+        pend = pd.read_sql_query(
+            "SELECT IDMV, DsMV AS Vehicle, IDVPT AS Powertrain, IDVDT AS Body, IDVS AS Size, "
+            "SalesClass AS Class, SourceMV AS Source FROM P26_MarketVehicle WHERE IsPending = 1 "
+            "ORDER BY IDMV", conn)
+    if not pend.empty:
+        with st.expander(f"Pending vehicles ({len(pend)}): parameters not filled in yet"):
+            st.dataframe(pend, hide_index=True, use_container_width=True)
     # ---- divisao por motorizacao (decisao 9) e gravacao da edicao
     st.subheader("Split by powertrain")
     with master.reference_conn() as conn:

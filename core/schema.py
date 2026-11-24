@@ -1516,6 +1516,8 @@ COLUMNS_012B = [("P47_MarketSales", "UnitsReported", "INTEGER"),
                 ("P47_MarketSales", "SplitBasis", "TEXT"),
                 ("P48_MarketSalesEdition", "BulletinUnitsV", "INTEGER"),
                 ("P48_MarketSalesEdition", "BulletinUnitsCL", "INTEGER"),
+                ("P26_MarketVehicle", "IsPending",
+                 "INTEGER NOT NULL DEFAULT 0 CHECK (IsPending IN (0,1))"),
                 ("P70_ReferenceSegment", "Origin",
                  "TEXT NOT NULL DEFAULT 'Workbook' CHECK (Origin IN ('Workbook','Master'))")]
 
@@ -1545,6 +1547,19 @@ def apply_012(conn: sqlite3.Connection) -> list[str]:
         if coluna not in cols:
             conn.execute(f"ALTER TABLE {tabela} ADD COLUMN {coluna} {decl}")
             msgs.append(f"coluna {tabela}.{coluna}")
+    dic_p26 = ([] if "P01_DataDictionary" not in antes else [r[0] for r in conn.execute(
+        "SELECT ColumnName FROM P01_DataDictionary WHERE IDTable = 'P26'")])
+    if dic_p26 and "IsPending" not in dic_p26:
+        # a coluna entra no dicionario (o teste de cobertura exige), mas essa linha fica fora
+        # do ParamBaseHash (param_base_hash), que nao muda com o B2
+        ordem = conn.execute("SELECT MAX(ColumnOrder) FROM P01_DataDictionary WHERE "
+                             "IDTable = 'P26'").fetchone()[0] + 1
+        conn.execute(
+            "INSERT INTO P01_DataDictionary (IDTable, ColumnName, ColumnOrder, SQLType, KeyRole, "
+            "Required, DsColumnName, ParamClass, TableName) VALUES ('P26', 'IsPending', ?, "
+            "'INTEGER', '-', 1, 'Veículo incluído pelo Master a partir de um boletim, ainda sem "
+            "parâmetros (1) ou completo (0)', 'Dsc', 'veículos de mercado')", (ordem,))
+        msgs.append("dicionario P26.IsPending")
     return msgs + [f"criada {n}" for n in TABLES_012 if n not in antes]
 
 
@@ -1671,7 +1686,17 @@ def param_base_hash(conn: sqlite3.Connection) -> str:
         chave = [r[1] for r in sorted(conn.execute(f"PRAGMA table_info({tabela})"),
                                       key=lambda r: r[5]) if r[5] > 0]
         ordem = ", ".join(chave) if chave else "rowid"
-        for row in conn.execute(f"SELECT * FROM {tabela} ORDER BY {ordem}"):
+        colunas, filtro = "*", ""
+        if tabela == "P26_MarketVehicle":
+            # veiculos pendentes (incluidos pelo master a partir do boletim, ainda sem
+            # parametros) nao fazem parte da base de parametros: nem a coluna nem as linhas
+            todas = [r[1] for r in conn.execute(f"PRAGMA table_info({tabela})")]
+            if "IsPending" in todas:
+                colunas = ", ".join(c for c in todas if c != "IsPending")
+                filtro = " WHERE IsPending = 0"
+        if tabela == "P01_DataDictionary":
+            filtro = " WHERE NOT (IDTable = 'P26' AND ColumnName = 'IsPending')"
+        for row in conn.execute(f"SELECT {colunas} FROM {tabela}{filtro} ORDER BY {ordem}"):
             h.update(repr(row).encode("utf-8"))
     return h.hexdigest()
 

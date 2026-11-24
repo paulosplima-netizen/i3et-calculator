@@ -5,6 +5,7 @@ from __future__ import annotations
 import streamlit as st
 
 from core import analysis, power_rule
+from core import market_data as md
 from ui import flow, navigation
 
 MAX_CASES = 7
@@ -23,7 +24,8 @@ with flow.connect(ctx.path) as conn:
         "SELECT DISTINCT IDMPV FROM P06_MassEstimationParam ORDER BY IDMPV")] + [
         r[0] for r in conn.execute("SELECT IDMPVU FROM D20_UserMassParamVersion ORDER BY 1")]
     market = {r[0]: r[1] for r in conn.execute(
-        "SELECT IDMV, DsMV FROM P26_MarketVehicle ORDER BY IDMV")}
+        "SELECT IDMV, DsMV FROM P26_MarketVehicle "
+        f"WHERE {md.ready_vehicles_sql(conn)} ORDER BY IDMV")}
 
 st.subheader("New analysis")
 # O modo fica fora do formulario: trocar de modo reexecuta a pagina e mostra so os

@@ -23,6 +23,8 @@ from __future__ import annotations
 import sqlite3
 from dataclasses import dataclass
 
+from core.market_data import ready_vehicles_sql
+
 #: Parametros da Market Vehicles de que as regras dependem.
 IDMP_POWER_ICE = 2     # kW
 IDMP_AREA = 9          # m2
@@ -111,7 +113,8 @@ def default_value(rules: dict[int, list[Rule]], vehicle: dict, idmp: int, *,
 def _vehicles(conn: sqlite3.Connection) -> list[dict]:
     out: dict[int, dict] = {}
     for idmv, pt, dt, vs, lr in conn.execute(
-            "SELECT IDMV, IDVPT, IDVDT, IDVS, IDLR FROM P26_MarketVehicle WHERE IsSelecao = 0"):
+            "SELECT IDMV, IDVPT, IDVDT, IDVS, IDLR FROM P26_MarketVehicle WHERE IsSelecao = 0 "
+            f"AND {ready_vehicles_sql(conn)}"):
         out[idmv] = {"IDMV": idmv, "IDVPT": pt, "IDVDT": dt, "IDVS": vs, "IDLR": lr,
                      "params": {}, "classes": {}}
     for idmv, idmp, val, txt, cls in conn.execute(

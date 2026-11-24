@@ -5,6 +5,7 @@ from __future__ import annotations
 import pandas as pd
 import streamlit as st
 
+from core import market_data as md
 from ui import flow, navigation
 
 PICK_KEY = "picked_idmv"
@@ -13,8 +14,8 @@ ctx = flow.begin("Vehicle picker")
 with flow.connect(ctx.path) as conn:
     df = pd.read_sql_query(
         "SELECT IDMV, DsMV, Brand, Model, IDVPT AS Powertrain, IDVDT AS Body, IDVS AS Size, "
-        "IDLR AS Luxury, Fuel, MarketGroup, SalesUnits FROM P26_MarketVehicle ORDER BY IDMV",
-        conn)
+        "IDLR AS Luxury, Fuel, MarketGroup, SalesUnits FROM P26_MarketVehicle "
+        f"WHERE {md.ready_vehicles_sql(conn)} ORDER BY IDMV", conn)
 
 f1, f2, f3, f4 = st.columns(4)
 pt = f1.multiselect("Powertrain", sorted(df["Powertrain"].dropna().unique()))

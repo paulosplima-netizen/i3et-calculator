@@ -27,7 +27,8 @@ with master.reference_conn() as conn:
                            "Version, RecordCount AS Records, SourcePBE AS Source FROM "
                            "P36_PBEVEdition", conn)
     linked = conn.execute("SELECT COUNT(DISTINCT IDMV) FROM P50_MarketVehiclePBEV").fetchone()[0]
-    vehicles = conn.execute("SELECT COUNT(*) FROM P26_MarketVehicle WHERE IsSelecao = 0"
+    vehicles = conn.execute("SELECT COUNT(*) FROM P26_MarketVehicle WHERE IsSelecao = 0 "
+                            "AND IsPending = 0"
                             ).fetchone()[0]
 st.subheader("Editions in the reference base")
 st.dataframe(ed, hide_index=True, use_container_width=True)
