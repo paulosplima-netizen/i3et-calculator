@@ -1,0 +1,1775 @@
+# Inventário de tabelas do aplicativo i3ET Calculator
+
+**Gerado por** `tools/doc_inventory.py` · **SCHEMA_VERSION no código** 0.11, mais as tabelas do B2 (bloco 0.12) · **código** 5ae73da 2026-11-24 · **data** 2026-12-02
+
+Este documento unifica os dicionários de dados por fase (`docs/02`, `docs/07`, `docs/09` e `docs/11`). Não é escrito à mão: é gerado do esquema que o próprio aplicativo cria, por isso mostra a composição atual de cada tabela, com as colunas acrescentadas nas versões 0.10, 0.11 e 0.12. As regras e equações detalhadas continuam nos dicionários por fase e na especificação funcional. Refazer a cada versão publicada (§8.1 de `docs/04`).
+
+## Como ler
+
+| Marca | Significado |
+|---|---|
+| **Nome em negrito** | Coluna da chave primária da tabela; em chave composta, todas as colunas da chave, na ordem |
+| `Nome` (Tabela) | A coluna é a chave primária de outra tabela; entre parênteses, a tabela de origem |
+| Chave `PK` | Integra a chave primária desta tabela |
+| Chave `FK` | Chave estrangeira declarada no banco (o SQLite verifica) |
+| Chave `ref` | Mesmo nome e mesmo significado da chave de origem, sem FK declarada (caso das tabelas C, recalculadas a cada rodada) |
+| Obr. | `S` = obrigatória (NOT NULL ou parte da chave); `N` = opcional |
+| Descrição, Un. | Dos dicionários por fase; quando a coluna repete a chave de outra tabela, a da origem; as demais, redigidas a partir do código |
+| Domínio | Valores aceitos pelo banco (restrição CHECK), quando há |
+| Desde | Versão do esquema em que a coluna entrou, quando foi depois da tabela |
+
+Prefixos: **P** parâmetros da base de referência (imutável) · **D** dados do usuário no arquivo de projeto · **C** cálculo, derivado · **R** resultado · **M** metadados. Versões do esquema: 0.9 (setembro), 0.10 (Fase A), 0.11 (B1 e Painel de parâmetros), 0.12 (B2).
+
+## Índice — 105 tabelas, 803 colunas
+
+| Tabela | Conteúdo | Desde | Colunas | Chave primária |
+|---|---|---|---|---|
+| [P01_DataDictionary](#p01_datadictionary) | Dicionário de dados dentro da base: uma linha por coluna de tabela | 0.9 | 13 | IDTable + ColumnName |
+| [P02_VehicleSubgroup](#p02_vehiclesubgroup) | Subgrupos do veículo (43) usados na estimativa de massa | 0.9 | 5 | IDSG |
+| [P03_GenericGroup](#p03_genericgroup) | Grupos genéricos de sistemas do veículo | 0.9 | 2 | IDG |
+| [P04_GreetGroup](#p04_greetgroup) | Grupos do GREET (A a K) que recebem receita de materiais | 0.9 | 3 | IDGG |
+| [P05_MassParamVersion](#p05_massparamversion) | Versões do conjunto de parâmetros de massa | 0.9 | 4 | IDMPV |
+| [P06_MassEstimationParam](#p06_massestimationparam) | Parâmetros da lei de escala ME = MR·(GC/GCR)^β por subgrupo e versão | 0.9 | 8 | IDMPV + IDSG |
+| [P07_VehicleParam](#p07_vehicleparam) | Catálogo dos parâmetros do veículo (IDVP) | 0.9 | 6 | IDVP |
+| [P08_SubgroupCorrelation](#p08_subgroupcorrelation) | Correlação subgrupo × grupo genérico × grupo GREET | 0.9 | 5 | IDSG |
+| [P09_Material](#p09_material) | Lista de materiais | 0.9 | 7 | IDM |
+| [P10_EFVersion](#p10_efversion) | Versões (listas) de fatores de emissão de materiais | 0.9 | 16 | IDEFV |
+| [P11_EmissionFactor](#p11_emissionfactor) | Fatores de emissão por material e versão | 0.9 | 9 | IDM + IDEFV |
+| [P12_Powertrain](#p12_powertrain) | Motorizações (ICEV, HEV, SHEV, PHEV, SPHEV, BEV, FCEV, MHEV) | 0.9 | 3 | IDVPT |
+| [P13_DesignType](#p13_designtype) | Tipos de carroceria | 0.9 | 3 | IDVDT |
+| [P14_VehicleSize](#p14_vehiclesize) | Portes de veículo | 0.9 | 2 | IDVS |
+| [P15_VehicleMaterialRecipe](#p15_vehiclematerialrecipe) | Receitas de materiais (cabeçalho) | 0.9 | 5 | IDVMR |
+| [P16_MaterialShare](#p16_materialshare) | Participação de cada material por grupo GREET em cada receita | 0.9 | 5 | IDVMR + IDGG + IDM |
+| [P17_BatteryType](#p17_batterytype) | Tipos de bateria | 0.9 | 2 | IDBTy |
+| [P18_BatteryTechnology](#p18_batterytechnology) | Tecnologias de bateria | 0.9 | 3 | IDBTe |
+| [P19_BatteryModel](#p19_batterymodel) | Modelos de bateria do GREET e seus parâmetros | 0.9 | 17 | IDBMd |
+| [P20_BatteryMaterialShare](#p20_batterymaterialshare) | Composição de materiais por modelo de bateria | 0.9 | 4 | IDBMd + IDGG + IDM |
+| [P21_AssemblyProcess](#p21_assemblyprocess) | Processos de montagem do veículo | 0.9 | 4 | IDAP |
+| [P22_AssemblyEnergy](#p22_assemblyenergy) | Energia por processo de montagem e versão | 0.9 | 5 | IDAPV + IDAP + IDFuel |
+| [P23_AssemblyParamVersion](#p23_assemblyparamversion) | Versões dos parâmetros de montagem | 0.9 | 8 | IDAPV |
+| [P24_EnergyCarrier](#p24_energycarrier) | Vetores energéticos da montagem | 0.9 | 2 | IDFuel |
+| [P25_FuelEmissionFactor](#p25_fuelemissionfactor) | Fatores de emissão dos vetores energéticos | 0.9 | 4 | IDFuel + IDEFV |
+| [P26_MarketVehicle](#p26_marketvehicle) | Veículos de mercado (guia Market Vehicles) | 0.10 | 18 | IDMV |
+| [P27_MarketVehicleParam](#p27_marketvehicleparam) | Valores dos 58 parâmetros por veículo de mercado, com a classe do valor | 0.10 | 5 | IDMV + IDMP |
+| [P28_PBEVRecord](#p28_pbevrecord) | Registros do PBEV/INMETRO | 0.10 | 7 | IDPBR |
+| [P29_VehicleCategory](#p29_vehiclecategory) | Categorias A0 a A5, SELEÇÃO e veículo representativo | 0.10 | 9 | IDVC |
+| [P30_ControlParam](#p30_controlparam) | Catálogo de parâmetros do i3ET Control Panel (Basic, Expert, Expanded) | 0.10 | 18 | IDCP |
+| [P31_MaintenanceItem](#p31_maintenanceitem) | Itens de reposição da manutenção | 0.11 | 10 | IDMI |
+| [P31b_MaintenancePartShare](#p31b_maintenancepartshare) | Composição do jogo de pneus | 0.11 | 4 | IDMI + IDM |
+| [P32_CorrectiveMaintenance](#p32_correctivemaintenance) | Manutenção corretiva (extensão do aplicativo, 0% nesta fase) | 0.11 | 4 | IDCM |
+| [P35_VehicleParamDefaultRule](#p35_vehicleparamdefaultrule) | Regras de valor padrão dos parâmetros do veículo | 0.10 | 15 | IDDRV + IDMP + RuleSeq |
+| [P36_PBEVEdition](#p36_pbevedition) | Edições do PBEV/INMETRO | 0.10 | 8 | IDPBE |
+| [P47_MarketSales](#p47_marketsales) | Licenciamentos por modelo e motorização (FENABRAVE) | 0.12 | 17 | IDMS |
+| [P48_MarketSalesEdition](#p48_marketsalesedition) | Edições (boletins) da FENABRAVE importadas | 0.12 | 14 | IDMSE |
+| [P49_DefaultRuleVersion](#p49_defaultruleversion) | Versões das regras de valor padrão | 0.10 | 4 | IDDRV |
+| [P50_MarketVehiclePBEV](#p50_marketvehiclepbev) | Vínculo veículo de mercado × registro do PBEV, por edição | 0.10 | 4 | IDMV + IDPBR |
+| [P51_OutputIndicator](#p51_outputindicator) | Indicadores da tabela de saídas do Control Panel | 0.10 | 9 | IDInd |
+| [P52_ExcelReferenceValue](#p52_excelreferencevalue) | Valores gravados na planilha, com a célula de origem | 0.10 | 10 | IDXR |
+| [P53_CombinedPowerRule](#p53_combinedpowerrule) | Fatores de uso combinado padrão por motorização | 0.10 | 5 | IDVPT |
+| [P54_MarketParam](#p54_marketparam) | Catálogo dos 58 parâmetros da guia Market Vehicles | 0.10 | 6 | IDMP |
+| [P55_PBEVRecordValue](#p55_pbevrecordvalue) | Campos de cada registro do PBEV (formato longo) | 0.10 | 4 | IDPBR + FieldName |
+| [P56_CombinedPowerFit](#p56_combinedpowerfit) | Fatores de uso combinado arbitrados para igualar a planilha | 0.10 | 11 | CaseKey |
+| [P57_MaterialEquivalence](#p57_materialequivalence) | Equivalência de materiais entre versões do GREET (alumínio) | 0.10 | 5 | IDMParent + IDMChild |
+| [P58_GenericBatteryModel](#p58_genericbatterymodel) | Modelos genéricos de bateria de tração | 0.10 | 7 | IDBMd |
+| [P59_EquationConstant](#p59_equationconstant) | Constantes de equação tratadas como parâmetros | 0.10 | 6 | IDEC |
+| [P60_FleetLicensingTotal](#p60_fleetlicensingtotal) | Totais de licenciamento por ano (ANFAVEA) | 0.12 | 9 | IDFL |
+| [P61_BRRouteFactor](#p61_brroutefactor) | Fatores de emissão por rota da lista BR23 | 0.11 | 11 | IDM + Route |
+| [P62_BRRouteShare](#p62_brrouteshare) | Participações das rotas e da fração importada (BR23) | 0.11 | 7 | IDM + Route |
+| [P63_RecipeBodyChassisMass](#p63_recipebodychassismass) | Massas de referência de carroceria e chassi por receita | 0.11 | 7 | IDVMR |
+| [P64_ParamRevision](#p64_paramrevision) | Revisões periódicas dos parâmetros (Painel de parâmetros) | 0.11 | 22 | IDRV |
+| [P65_ParamRevisionSource](#p65_paramrevisionsource) | Fontes citadas em cada revisão | 0.11 | 4 | IDRV + Seq |
+| [P66_ParamAlert](#p66_paramalert) | Alertas da revisão de parâmetros | 0.11 | 9 | IDAL |
+| [P67_ParamAlertParam](#p67_paramalertparam) | Parâmetros ligados a cada alerta | 0.11 | 2 | IDAL + IDCP |
+| [P68_ParamReviewNote](#p68_paramreviewnote) | Notas da revisão por parâmetro | 0.11 | 4 | ReviewDate + Kind + Seq |
+| [P69_ParamRangeAccept](#p69_paramrangeaccept) | Ajustes de faixa aceitos pelo Master | 0.11 | 6 | IDRV |
+| [P70_ReferenceSegment](#p70_referencesegment) | Segmentos que compõem cada veículo de referência | 0.12 | 9 | IDRS |
+| [P71_FleetEstimate](#p71_fleetestimate) | Frota estimada (ANFAVEA) | 0.12 | 9 | IDFE |
+| [P72_FleetLicensingByPowertrain](#p72_fleetlicensingbypowertrain) | Emplacamento por combustível, tecnologia e cilindrada (ANFAVEA e i3EF) | 0.12 | 11 | IDFP |
+| [D01_Vehicle](#d01_vehicle) | Veículos do projeto | 0.9 | 8 | IDV |
+| [D02_EvaluationAlternative](#d02_evaluationalternative) | Alternativas de avaliação do veículo (versões de massa, receita, fatores, montagem) | 0.9 | 8 | IDV + IDEA |
+| [D03_VehicleParamValue](#d03_vehicleparamvalue) | Valores dos parâmetros de cada veículo do projeto | 0.9 | 5 | IDV + IDVP |
+| [D04_UserEFVersion](#d04_userefversion) | Versões de fatores de emissão criadas pelo usuário | 0.9 | 17 | IDEFV |
+| [D05_UserEmissionFactor](#d05_useremissionfactor) | Fatores de emissão do usuário | 0.9 | 7 | IDM + IDEFV |
+| [D06_Analysis](#d06_analysis) | Configuração da análise (modo EC ou FC, categoria, combustível, versões) | 0.10 | 19 | IDA |
+| [D07_AnalysisVehicle](#d07_analysisvehicle) | Casos da análise (um por motorização ou veículo escolhido) | 0.10 | 16 | IDA + IDCase |
+| [D08_ControlParamValue](#d08_controlparamvalue) | Parâmetros do Control Panel alterados pelo usuário | 0.10 | 7 | IDA + IDCP + Profile |
+| [D09_Run](#d09_run) | Rodada congelada (entradas, hash e estado) | 0.10 | 11 | RunID |
+| [D10_Item](#d10_item) | Itens do cenário de manutenção do usuário | 0.11 | 4 | IDMS + IDMI |
+| [D10_MaintenanceScenario](#d10_maintenancescenario) | Cenário de manutenção e vida útil da análise | 0.11 | 8 | IDMS |
+| [D12_CombinedPowerOverride](#d12_combinedpoweroverride) | Ajuste do usuário dos fatores de uso combinado por caso | 0.10 | 5 | IDA + IDCase |
+| [D13_UserRecipe](#d13_userrecipe) | Receita de materiais do usuário (cabeçalho) | 0.11 | 10 | IDVMRU |
+| [D14_UserMaterialShare](#d14_usermaterialshare) | Linhas da receita do usuário | 0.11 | 7 | IDVMRU + IDGG + IDM |
+| [D15_UserBatteryModel](#d15_userbatterymodel) | Modelo de bateria do usuário | 0.11 | 12 | IDBMdU |
+| [D16_UserBatteryShare](#d16_userbatteryshare) | Composição do modelo de bateria do usuário | 0.11 | 4 | IDBMdU + IDGG + IDM |
+| [D17_UserAssemblyVersion](#d17_userassemblyversion) | Versão de montagem do usuário | 0.11 | 8 | IDAPVU |
+| [D18_UserAssemblyEnergy](#d18_userassemblyenergy) | Energia de montagem da versão do usuário | 0.11 | 5 | IDAPVU + IDAP + IDFuel |
+| [D19_EFChangeLog](#d19_efchangelog) | Histórico de alterações dos fatores de emissão | 0.11 | 9 | IDLog |
+| [D20_UserMassParamVersion](#d20_usermassparamversion) | Conjunto de parâmetros de massa do usuário | 0.11 | 7 | IDMPVU |
+| [D21_UserMassParam](#d21_usermassparam) | Valores do conjunto de parâmetros de massa do usuário | 0.11 | 10 | IDMPVU + IDSG |
+| [D22_FormatSetting](#d22_formatsetting) | Formato de exibição dos números (T47) | 0.11 | 2 | SettingKey |
+| [C01_MassBySubgroup](#c01_massbysubgroup) | Massa por subgrupo | 0.9 | 11 | IDV + IDEA + IDSG |
+| [C02_MassByGroup](#c02_massbygroup) | Massa por grupo GREET, com a calibração | 0.9 | 7 | IDV + IDEA + IDGG |
+| [C03_MassByMaterialGroup](#c03_massbymaterialgroup) | Massa por material e grupo | 0.9 | 6 | IDV + IDEA + IDGG + IDM |
+| [C04_GHGByMaterialGroup](#c04_ghgbymaterialgroup) | GEE por material e grupo | 0.9 | 7 | IDV + IDEA + IDGG + IDM |
+| [C05_GHGByGroup](#c05_ghgbygroup) | GEE por grupo | 0.9 | 4 | IDV + IDEA + IDGG |
+| [C06_BatteryMassByMaterial](#c06_batterymassbymaterial) | Massa da bateria por material | 0.9 | 7 | IDV + IDEA + IDBMd + IDGG + IDM |
+| [C07_BatteryGHGByMaterial](#c07_batteryghgbymaterial) | GEE da bateria por material | 0.9 | 8 | IDV + IDEA + IDBMd + IDGG + IDM |
+| [C10_MassGHGByGroup](#c10_massghgbygroup) | Massa e GEE por grupo | 0.9 | 5 | IDV + IDEA + IDGG |
+| [C11_MassGHGByMaterial](#c11_massghgbymaterial) | Massa e GEE por material | 0.9 | 5 | IDV + IDEA + IDM |
+| [C12_MassGHGByVehicle](#c12_massghgbyvehicle) | Massa e GEE do veículo | 0.9 | 4 | IDV + IDEA |
+| [C13_AssemblyGHG](#c13_assemblyghg) | GEE da montagem por processo | 0.9 | 5 | IDV + IDEA + IDAP |
+| [C14_CradleToGate](#c14_cradletogate) | Total do berço ao portão | 0.9 | 9 | IDV + IDEA |
+| [C15_Replacement](#c15_replacement) | Reposições da manutenção (T16) | 0.11 | 7 | RunID + IDCase + IDMI + EventIndex |
+| [C16_EndOfLife](#c16_endoflife) | Fim de vida (T17) | 0.11 | 10 | RunID + IDCase |
+| [C34_MassValidation](#c34_massvalidation) | Validação de massa contra o fabricante (T38) | 0.11 | 18 | RunID + IDCase |
+| [C35_VehicleLifeStage](#c35_vehiclelifestage) | Vida do veículo por estágio (T18) | 0.11 | 10 | RunID + IDCase + Stage + SubStage |
+| [R45_PowertrainSummary](#r45_powertrainsummary) | Resultado da rodada por caso e indicador | 0.10 | 7 | RunID + CaseKey + IDInd |
+| [M00_BaseInfo](#m00_baseinfo) | Identificação da base de referência (versão do esquema, hash, origem) | 0.9 | 2 | Key |
+| [M01_RunMetadata](#m01_runmetadata) | Metadados de cada execução do cálculo | 0.9 | 6 | RunID |
+| [M02_ValidationLog](#m02_validationlog) | Registro das verificações de cada execução | 0.9 | 5 | — |
+| [M03_Project](#m03_project) | Identidade do projeto (uma linha) | 0.10 | 8 | ProjectID |
+| [Account](#account) | Contas locais e papéis Master/User (arquivo de contas, fora do Git) | 0.12 | 8 | Email |
+
+Visões (montadas a partir das tabelas): `EF_Effective`, `R46_RunComparison`.
+
+## Tabelas de parâmetros (P) — base de referência, somente leitura
+
+### P01_DataDictionary
+
+Dicionário de dados dentro da base: uma linha por coluna de tabela · desde 0.9 · chave primária: **IDTable + ColumnName**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDTable** | TEXT | PK | S | Identificação da tabela (`P01`…`R99`) |  |  |  |
+| 2 | **ColumnName** | TEXT | PK | S | Nome da coluna |  |  |  |
+| 3 | `ColumnOrder` | INTEGER | — | S | Ordem de apresentação |  |  |  |
+| 4 | `SQLType` | TEXT | — | S | `INTEGER`, `REAL`, `TEXT`, `DATE` |  | 'INTEGER', 'REAL', 'TEXT', 'DATE' |  |
+| 5 | `KeyRole` | TEXT | — | S | `PK`, `FK`, `—` |  | 'PK', 'FK', '-' |  |
+| 6 | `FKTarget` | TEXT | — | N | `tabela.coluna` quando `KeyRole = FK` |  |  |  |
+| 7 | `Unit` | TEXT | — | N | Unidade de medida |  |  |  |
+| 8 | `ParamClass` | TEXT | — | S | `Exo`, `End`, `Res`, `Idx`, `Dsc` |  |  |  |
+| 9 | `Required` | INTEGER | — | S | 1 = `NOT NULL` |  | 0, 1 |  |
+| 10 | `Domain` | TEXT | — | N | Domínio admissível (lista, faixa) |  |  |  |
+| 11 | `DsColumnName` | TEXT | — | N | Descrição em linguagem natural |  |  |  |
+| 12 | `ColumnCalculationFormula` | TEXT | — | N | Equação, quando `ParamClass ∈ {End, Res}` |  |  |  |
+| 13 | `TableName` | TEXT | — | S | Nome extenso da tabela |  |  |  |
+
+### P02_VehicleSubgroup
+
+Subgrupos do veículo (43) usados na estimativa de massa · desde 0.9 · chave primária: **IDSG**
+
+Sua chave é usada em: C01_MassBySubgroup, D21_UserMassParam, P06_MassEstimationParam, P08_SubgroupCorrelation.
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDSG** | INTEGER | PK | S | Subgrupo do veículo (1 a 43) |  |  |  |
+| 2 | `DsSG` | TEXT | — | S | Nome do subgrupo |  |  |  |
+| 3 | `IDVPGC` (P54_MarketParam) | INTEGER | FK | N | FK→P54; parâmetro do veículo usado como GC |  |  | +0.11 |
+| 4 | `SourceRow` | INTEGER | — | N | linha do M1 |  |  | +0.11 |
+| 5 | `NotesSG` | TEXT | — | N | nota livre; a linha 37 do M1, IDSG 43, é o módulo de combinação híbrida, que soma massa à caixa de câmbio da linha 36, IDSG 23, e tem parâmetros próprios |  |  | +0.11 |
+
+### P03_GenericGroup
+
+Grupos genéricos de sistemas do veículo · desde 0.9 · chave primária: **IDG**
+
+Sua chave é usada em: P08_SubgroupCorrelation.
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDG** | INTEGER | PK | S | Grupo genérico (1 a 9) |  |  |  |
+| 2 | `DsG` | TEXT | — | S | Nome do grupo |  |  |  |
+
+### P04_GreetGroup
+
+Grupos do GREET (A a K) que recebem receita de materiais · desde 0.9 · chave primária: **IDGG**
+
+Sua chave é usada em: C01_MassBySubgroup, C02_MassByGroup, C03_MassByMaterialGroup, C04_GHGByMaterialGroup, C05_GHGByGroup, C06_BatteryMassByMaterial, C07_BatteryGHGByMaterial, C10_MassGHGByGroup, D14_UserMaterialShare, D16_UserBatteryShare, P08_SubgroupCorrelation, P16_MaterialShare, P20_BatteryMaterialShare, P31_MaintenanceItem.
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDGG** | TEXT | PK | S | Grupo GREET: `A`, `B`, `C`, `D`, `E`, `F`, `G`, `H`, `Iaux`, `Iprinc`, `J`, `K` |  |  |  |
+| 2 | `DsGG` | TEXT | — | S | Nome do grupo |  |  |  |
+| 3 | `IsBattery` | INTEGER | — | S | 1 para `Iaux` e `Iprinc`; controla o tratamento de §11 do Documento 1 |  | 0, 1 |  |
+
+### P05_MassParamVersion
+
+Versões do conjunto de parâmetros de massa · desde 0.9 · chave primária: **IDMPV**
+
+Sua chave é usada em: D02_EvaluationAlternative, D06_Analysis, D20_UserMassParamVersion, P06_MassEstimationParam.
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDMPV** | INTEGER | PK | S | Versão dos parâmetros de massa |  |  |  |
+| 2 | `DsMPV` | TEXT | — | S | Nome da versão |  |  |  |
+| 3 | `DateIDMPV` | DATE | — | S | Data de referência |  |  |  |
+| 4 | `SourceMPV` | TEXT | — | N | Origem da versão |  |  |  |
+
+### P06_MassEstimationParam
+
+Parâmetros da lei de escala ME = MR·(GC/GCR)^β por subgrupo e versão · desde 0.9 · chave primária: **IDMPV + IDSG**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDMPV** (P05_MassParamVersion) | INTEGER | PK · FK | S | Versão dos parâmetros |  |  |  |
+| 2 | **IDSG** (P02_VehicleSubgroup) | INTEGER | PK · FK | S | Subgrupo |  |  |  |
+| 3 | `Beta` | REAL | — | S | Expoente da lei de escala; `Beta ≥ 0` |  | >= 0 |  |
+| 4 | `GCR` | REAL | — | S | Valor de referência do parâmetro; `GCR > 0` | conf. `utGCR` | > 0 |  |
+| 5 | `utGCR` | TEXT | — | N | Unidade de `GCR` |  |  |  |
+| 6 | `MR` | REAL | — | S | Massa de referência; `MR ≥ 0` | kg | >= 0 |  |
+| 7 | `fLM` | REAL | — | S | Fator de leveza; padrão `1,0`; ver §15.3 do Documento 1 |  | > 0 |  |
+| 8 | `Reference` | TEXT | — | N | Fonte do parâmetro |  |  |  |
+
+### P07_VehicleParam
+
+Catálogo dos parâmetros do veículo (IDVP) · desde 0.9 · chave primária: **IDVP**
+
+Sua chave é usada em: C01_MassBySubgroup, D03_VehicleParamValue, P08_SubgroupCorrelation, P09_Material, P54_MarketParam.
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDVP** | INTEGER | PK | S | Parâmetro do veículo (2 a 42) |  |  |  |
+| 2 | `DsVP` | TEXT | — | S | Nome do parâmetro |  |  |  |
+| 3 | `utVP` | TEXT | — | N | Unidade |  |  |  |
+| 4 | `ParamClass` | TEXT | — | S | `Exo`, `End` ou `Res` |  | 'Exo', 'End', 'Res' |  |
+| 5 | `GCEquation` | TEXT | — | N | Equação quando `ParamClass ≠ Exo` (§7.2 do Documento 1) |  |  |  |
+| 6 | `AppliesTo` | TEXT | — | N | Lista de `IDVPT` a que o parâmetro se aplica; vazio = todos |  |  |  |
+
+### P08_SubgroupCorrelation
+
+Correlação subgrupo × grupo genérico × grupo GREET · desde 0.9 · chave primária: **IDSG**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDSG** (P02_VehicleSubgroup) | INTEGER | PK · FK | S | Subgrupo |  |  |  |
+| 2 | `IDVP` (P07_VehicleParam) | INTEGER | FK | S | Parâmetro dimensionador do subgrupo |  |  |  |
+| 3 | `IDG` (P03_GenericGroup) | INTEGER | FK | S | Grupo genérico |  |  |  |
+| 4 | `IDGG` (P04_GreetGroup) | TEXT | FK | S | Grupo GREET |  |  |  |
+| 5 | `ExcludedVPT` | TEXT | — | N | Lista de `IDVPT` em que o subgrupo **não existe**; nesses veículos `GC = 0` e `ME = 0` |  |  |  |
+
+### P09_Material
+
+Lista de materiais · desde 0.9 · chave primária: **IDM**
+
+Sua chave é usada em: C03_MassByMaterialGroup, C04_GHGByMaterialGroup, C06_BatteryMassByMaterial, C07_BatteryGHGByMaterial, C11_MassGHGByMaterial, D05_UserEmissionFactor, D14_UserMaterialShare, D16_UserBatteryShare, D19_EFChangeLog, P11_EmissionFactor, P16_MaterialShare, P20_BatteryMaterialShare, P31_MaintenanceItem, P31b_MaintenancePartShare, P57_MaterialEquivalence, P61_BRRouteFactor, P62_BRRouteShare.
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDM** | TEXT | PK | S | Material. **É texto**: além de códigos numéricos, a base usa `4a`, `4b`, `46a` e `46b` |  |  |  |
+| 2 | `DsM` | TEXT | — | S | Nome do material |  |  |  |
+| 3 | `Mspec` | TEXT | — | N | Especificação |  |  |  |
+| 4 | `EFBasis` | TEXT | — | S | Base de aplicação do fator: `mass` (kg CO₂e/kg), `energy` (kg CO₂e/kWh), `vehicle` (kg CO₂e/veículo) |  | 'mass', 'energy', 'vehicle' |  |
+| 5 | `EFBasisParam` (P07_VehicleParam) | INTEGER | FK | N | `IDVP` que fornece a base quando `EFBasis ≠ mass` (ex.: `5` para `IDM 86`) |  |  |  |
+| 6 | `IsProcess` | INTEGER | — | S | 1 para pseudo-materiais de processo (montagem, descarte) |  | 0, 1 |  |
+| 7 | `ShareRole` | TEXT | — | S | `material`, `process` ou `breakdown`. **Só os de papel `material` entram na soma que deve dar 1** |  | 'material', 'process', 'breakdown' |  |
+
+### P10_EFVersion
+
+Versões (listas) de fatores de emissão de materiais · desde 0.9 · chave primária: **IDEFV**
+
+Sua chave é usada em: D02_EvaluationAlternative, D04_UserEFVersion, D05_UserEmissionFactor, D06_Analysis, D19_EFChangeLog, P11_EmissionFactor, P19_BatteryModel, P23_AssemblyParamVersion, P25_FuelEmissionFactor.
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDEFV** | TEXT | PK | S | Versão dos fatores: `G22`, `G23`, `G24`, `BR25BR`, `BR25m`, `BR25GLO`, … |  |  |  |
+| 2 | `DsEFV` | TEXT | — | S | Nome da versão |  |  |  |
+| 3 | `DateIDEFV` | DATE | — | S | Data de referência |  |  |  |
+| 4 | `GWPSet` | TEXT | — | S | Conjunto de GWP: `AR6-100` (diretriz D12) |  |  |  |
+| 5 | `SourceEFV` | TEXT | — | S | Fonte: `GREET 2022`, `FGV/Unicamp — Berço ao Portão / Fundep — Programa Move`, … |  |  |  |
+| 6 | `LicenseEFV` | TEXT | — | N | Condições de redistribuição |  |  |  |
+| 7 | `Origin` | TEXT | — | S | `Typed`, `Published`, `Own`; padrão `Typed` |  | 'Typed', 'Published', 'Own' | +0.11 |
+| 8 | `SourceDocTitle` | TEXT | — | N | Título do documento de origem da lista |  |  | +0.11 |
+| 9 | `SourceInstitution` | TEXT | — | N | Instituição que publica a lista |  |  | +0.11 |
+| 10 | `SourceEdition` | TEXT | — | N | Edição do documento de origem |  |  | +0.11 |
+| 11 | `SourceURL` | TEXT | — | N | Endereço do documento de origem |  |  | +0.11 |
+| 12 | `SourceAccessDate` | TEXT | — | N | Data de acesso ao documento de origem |  |  | +0.11 |
+| 13 | `ImportFile` | TEXT | — | N | Arquivo importado |  |  | +0.11 |
+| 14 | `ImportHash` | TEXT | — | N | Hash SHA-256 do arquivo importado |  |  | +0.11 |
+| 15 | `ImportedBy` | TEXT | — | N | Quem importou |  |  | +0.11 |
+| 16 | `ImportedAt` | TEXT | — | N | Data e hora da importação |  |  | +0.11 |
+
+### P11_EmissionFactor
+
+Fatores de emissão por material e versão · desde 0.9 · chave primária: **IDM + IDEFV**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDM** (P09_Material) | TEXT | PK · FK | S | Material |  |  |  |
+| 2 | **IDEFV** (P10_EFVersion) | TEXT | PK · FK | S | Versão dos fatores |  |  |  |
+| 3 | `EF` | REAL | — | N | Fator de emissão; `EF ≥ 0` | conf. `P09.EFBasis` |  |  |
+| 4 | `EFnotes` | TEXT | — | S | Procedência do valor. Obrigatório: identifica a fonte, a versão e se o dado foi processado. Quando o fator é nulo, registra que a emissão é contabilizada como zero por ausência de dado |  |  |  |
+| 5 | `Route` | TEXT | — | N | `RECYCLED` (M), `VIRGIN_MAIN` (N), `VIRGIN_ALT` (O), `GREEN` (P) |  |  | +0.11 |
+| 6 | `Region` | TEXT | — | N | Região do fator |  |  | +0.11 |
+| 7 | `RefYear` | INTEGER | — | N | Ano de referência |  |  | +0.11 |
+| 8 | `EFLow` | REAL | — | N | Limite inferior do fator, quando a fonte dá faixa |  |  | +0.11 |
+| 9 | `EFHigh` | REAL | — | N | Limite superior do fator, quando a fonte dá faixa |  |  | +0.11 |
+
+### P12_Powertrain
+
+Motorizações (ICEV, HEV, SHEV, PHEV, SPHEV, BEV, FCEV, MHEV) · desde 0.9 · chave primária: **IDVPT**
+
+Sua chave é usada em: D01_Vehicle, D07_AnalysisVehicle, D13_UserRecipe, D15_UserBatteryModel, P15_VehicleMaterialRecipe, P19_BatteryModel, P26_MarketVehicle, P35_VehicleParamDefaultRule, P53_CombinedPowerRule, P56_CombinedPowerFit, P58_GenericBatteryModel, P70_ReferenceSegment, R45_PowertrainSummary.
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDVPT** | TEXT | PK | S | trem de forca |  |  |  |
+| 2 | `DsVPT` | TEXT | — | S | descricao |  |  |  |
+| 3 | `IsCalculable` | INTEGER | — | S | 1 quando o núcleo sabe calcular este item; 0 quando só existe no catálogo |  | 0, 1 | +0.10 |
+
+### P13_DesignType
+
+Tipos de carroceria · desde 0.9 · chave primária: **IDVDT**
+
+Sua chave é usada em: D01_Vehicle, D13_UserRecipe, P15_VehicleMaterialRecipe, P26_MarketVehicle, P29_VehicleCategory, P35_VehicleParamDefaultRule, P70_ReferenceSegment.
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDVDT** | TEXT | PK | S | tipo de carroceria |  |  |  |
+| 2 | `DsVDT` | TEXT | — | S | descricao |  |  |  |
+| 3 | `IsCalculable` | INTEGER | — | S | 1 quando o núcleo sabe calcular este item; 0 quando só existe no catálogo |  | 0, 1 | +0.10 |
+
+### P14_VehicleSize
+
+Portes de veículo · desde 0.9 · chave primária: **IDVS**
+
+Sua chave é usada em: D01_Vehicle, D13_UserRecipe, P15_VehicleMaterialRecipe, P26_MarketVehicle, P29_VehicleCategory, P35_VehicleParamDefaultRule, P70_ReferenceSegment.
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDVS** | TEXT | PK | S | porte |  |  |  |
+| 2 | `DsVS` | TEXT | — | S | descricao |  |  |  |
+
+### P15_VehicleMaterialRecipe
+
+Receitas de materiais (cabeçalho) · desde 0.9 · chave primária: **IDVMR**
+
+Sua chave é usada em: D02_EvaluationAlternative, D13_UserRecipe, P16_MaterialShare, P63_RecipeBodyChassisMass.
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDVMR** | TEXT | PK | S | Receita de materiais |  |  |  |
+| 2 | `IDVPT` (P12_Powertrain) | TEXT | FK | S | Trem de força típico da receita |  |  |  |
+| 3 | `IDVDT` (P13_DesignType) | TEXT | FK | N | Carroceria típica |  |  |  |
+| 4 | `IDVS` (P14_VehicleSize) | TEXT | FK | N | Porte típico |  |  |  |
+| 5 | `DsVMR` | TEXT | — | N | Descrição |  |  |  |
+
+### P16_MaterialShare
+
+Participação de cada material por grupo GREET em cada receita · desde 0.9 · chave primária: **IDVMR + IDGG + IDM**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDVMR** (P15_VehicleMaterialRecipe) | TEXT | PK · FK | S | Receita |  |  |  |
+| 2 | **IDGG** (P04_GreetGroup) | TEXT | PK · FK | S | Grupo GREET |  |  |  |
+| 3 | **IDM** (P09_Material) | TEXT | PK · FK | S | Material |  |  |  |
+| 4 | `MshareGG` | REAL | — | S | Participação mássica; `0 ≤ MshareGG ≤ 1` | fração | >= 0 |  |
+| 5 | `MshareRaw` | REAL | — | N | REAL, opcional |  |  | +0.11 |
+
+### P17_BatteryType
+
+Tipos de bateria · desde 0.9 · chave primária: **IDBTy**
+
+Sua chave é usada em: P18_BatteryTechnology.
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDBTy** | TEXT | PK | S | tipo de bateria |  |  |  |
+| 2 | `DsBTy` | TEXT | — | S | descricao |  |  |  |
+
+### P18_BatteryTechnology
+
+Tecnologias de bateria · desde 0.9 · chave primária: **IDBTe**
+
+Sua chave é usada em: D15_UserBatteryModel, P19_BatteryModel.
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDBTe** | TEXT | PK | S | tecnologia |  |  |  |
+| 2 | `IDBTy` (P17_BatteryType) | TEXT | FK | S | tipo |  |  |  |
+| 3 | `DsBTe` | TEXT | — | N | descricao |  |  |  |
+
+### P19_BatteryModel
+
+Modelos de bateria do GREET e seus parâmetros · desde 0.9 · chave primária: **IDBMd**
+
+Sua chave é usada em: C06_BatteryMassByMaterial, C07_BatteryGHGByMaterial, D15_UserBatteryModel, P20_BatteryMaterialShare.
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDBMd** | TEXT | PK | S | Modelo de bateria; `'NA'` = veículo sem bateria de tração |  |  |  |
+| 2 | `IDEFV` (P10_EFVersion) | TEXT | FK | N | Versão de fatores de origem |  |  |  |
+| 3 | `IDVPT` (P12_Powertrain) | TEXT | FK | N | Trem de força de destino |  |  |  |
+| 4 | `IDBTe` (P18_BatteryTechnology) | TEXT | FK | N | Tecnologia |  |  |  |
+| 5 | `RefRange` | REAL | — | N | Autonomia de referência | km |  |  |
+| 6 | `RefEnergy` | REAL | — | N | Capacidade de referência | kWh |  |  |
+| 7 | `RefPower` | REAL | — | N | Potência de referência | kW |  |  |
+| 8 | `RefWeight` | REAL | — | N | `HEV`: `RefPower × PowerDensity`; demais: `RefEnergy × EnergyDensity` | kg |  |  |
+| 9 | `RefGHGIDBMd` | REAL | — | N | `HEV`: `RefWeight × GravimetricGHGDensity`; demais: `RefEnergy × EnergyGHGDensity` | kg CO₂e |  |  |
+| 10 | `EnergyDensity` | REAL | — | N | `HEV`: `RefWeight / RefEnergy`; demais: exógeno | kg/kWh |  |  |
+| 11 | `PowerDensity` | REAL | — | N | Exógeno | kg/kW |  |  |
+| 12 | `GravimetricEnergyDensity` | REAL | — | N | `1 / EnergyDensity`, com `EnergyDensity ≠ 0` | kWh/kg |  |  |
+| 13 | `GravimetricPowerDensity` | REAL | — | N | `1 / PowerDensity`, com `PowerDensity ≠ 0` | kW/kg |  |  |
+| 14 | `GravimetricGHGDensity` | REAL | — | N | `HEV`: exógeno; demais: `RefGHGIDBMd / RefWeight` | kg CO₂e/kg |  |  |
+| 15 | `EnergyGHGDensity` | REAL | — | N | `HEV`: `RefGHGIDBMd / RefEnergy`; demais: exógeno | kg CO₂e/kWh |  |  |
+| 16 | `GHGMethod` | TEXT | — | S | `composition` (soma os materiais de `P20`), `gravimetric` (massa × `GravimetricGHGDensity`) ou `none` (sem bateria). Ver §11.5 do Documento 1 |  | 'composition', 'gravimetric', 'none' |  |
+| 17 | `DsBMd` | TEXT | — | N | Descrição |  |  |  |
+
+### P20_BatteryMaterialShare
+
+Composição de materiais por modelo de bateria · desde 0.9 · chave primária: **IDBMd + IDGG + IDM**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDBMd** (P19_BatteryModel) | TEXT | PK · FK | S | Modelo de bateria |  |  |  |
+| 2 | **IDGG** (P04_GreetGroup) | TEXT | PK · FK | S | Grupo GREET (`Iprinc` ou `Iaux`) |  |  |  |
+| 3 | **IDM** (P09_Material) | TEXT | PK · FK | S | Material |  |  |  |
+| 4 | `BMshareGG` | REAL | — | S | Participação mássica; renomeada de `BMshare` (divergência 1) | fração | >= 0 |  |
+
+### P21_AssemblyProcess
+
+Processos de montagem do veículo · desde 0.9 · chave primária: **IDAP**
+
+Sua chave é usada em: C13_AssemblyGHG, D18_UserAssemblyEnergy, P22_AssemblyEnergy.
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDAP** | INTEGER | PK | S | Processo de montagem |  |  |  |
+| 2 | `DsAP` | TEXT | — | S | Nome do processo |  |  |  |
+| 3 | `IncludedInA` | INTEGER | — | S | 1 se o processo compõe o agregado **A (Assembling)**. `Paint Production` tem 0: é energia de produção de material, já contada pelo `IDM` da tinta |  | 0, 1 |  |
+| 4 | `NotesAP` | TEXT | — | N | Observações |  |  |  |
+
+### P22_AssemblyEnergy
+
+Energia por processo de montagem e versão · desde 0.9 · chave primária: **IDAPV + IDAP + IDFuel**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDAPV** (P23_AssemblyParamVersion) | TEXT | PK · FK | S | Versão dos parâmetros de montagem |  |  |  |
+| 2 | **IDAP** (P21_AssemblyProcess) | INTEGER | PK · FK | S | Processo |  |  |  |
+| 3 | **IDFuel** (P24_EnergyCarrier) | TEXT | PK · FK | S | Portador de energia |  |  |  |
+| 4 | `EnergyPerVehicle` | REAL | — | S | Energia do processo por veículo | MJ/veículo | >= 0 |  |
+| 5 | `FuelShare` | REAL | — | S | Participação do portador no processo | fração | 0 a 1 |  |
+
+### P23_AssemblyParamVersion
+
+Versões dos parâmetros de montagem · desde 0.9 · chave primária: **IDAPV**
+
+Sua chave é usada em: D02_EvaluationAlternative, D06_Analysis, P22_AssemblyEnergy.
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDAPV** | TEXT | PK | S | Versão dos parâmetros de montagem |  |  |  |
+| 2 | `DsAPV` | TEXT | — | S | Nome |  |  |  |
+| 3 | `DateIDAPV` | DATE | — | S | Data de referência |  |  |  |
+| 4 | `Method` | TEXT | — | S | `from_EF` (lê o `IDM 99` de `P11` na versão `IDEFV` do cenário — **padrão**), `process` (calcula por `P22` × `P25`) ou `fixed` (usa o valor agregado) |  | 'from_EF', 'process', 'fixed' |  |
+| 5 | `FixedGHGPerVehicle` | REAL | — | N | Valor agregado, quando `Method = fixed` | kg CO₂e/veículo |  |  |
+| 6 | `Status` | TEXT | — | S | `recommended` ou `legacy`. Versões `legacy` existem para reproduzir resultados anteriores e não são selecionadas por padrão |  | 'recommended', 'legacy' |  |
+| 7 | `IDEFVdefault` (P10_EFVersion) | TEXT | FK | N | Versão de fatores a que esta versão de montagem corresponde |  |  |  |
+| 8 | `SourceAPV` | TEXT | — | S | Fonte |  |  |  |
+
+### P24_EnergyCarrier
+
+Vetores energéticos da montagem · desde 0.9 · chave primária: **IDFuel**
+
+Sua chave é usada em: D18_UserAssemblyEnergy, P22_AssemblyEnergy, P25_FuelEmissionFactor.
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDFuel** | TEXT | PK | S | `ResidOil`, `Diesel`, `NaturalGas`, `Coal`, `Electricity` |  |  |  |
+| 2 | `DsFuel` | TEXT | — | S | Descrição |  |  |  |
+
+### P25_FuelEmissionFactor
+
+Fatores de emissão dos vetores energéticos · desde 0.9 · chave primária: **IDFuel + IDEFV**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDFuel** (P24_EnergyCarrier) | TEXT | PK · FK | S | Portador |  |  |  |
+| 2 | **IDEFV** (P10_EFVersion) | TEXT | PK · FK | S | Versão dos fatores |  |  |  |
+| 3 | `EFfuel` | REAL | — | S | Fator de emissão; é aqui que entram os fatores brasileiros (D13) | g CO₂e/MJ |  |  |
+| 4 | `EFfuelNotes` | TEXT | — | N | Rastreabilidade |  |  |  |
+
+### P26_MarketVehicle
+
+Veículos de mercado (guia Market Vehicles) · desde 0.10 · chave primária: **IDMV**
+
+Sua chave é usada em: D06_Analysis, D07_AnalysisVehicle, P27_MarketVehicleParam, P29_VehicleCategory, P47_MarketSales, P50_MarketVehiclePBEV.
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDMV** | INTEGER | PK | S | Veículo de mercado |  |  |  |
+| 2 | `DsMV` | TEXT | — | S | ID Vehicle da planilha (parâmetro 1), como `FIAT ARGO` |  |  |  |
+| 3 | `Brand` | TEXT | — | N | Marca |  |  |  |
+| 4 | `Model` | TEXT | — | N | Modelo |  |  |  |
+| 5 | `IDVPT` (P12_Powertrain) | TEXT | FK | S | Motorização |  |  |  |
+| 6 | `IDVDT` (P13_DesignType) | TEXT | FK | S | Carroceria |  |  |  |
+| 7 | `IDVS` (P14_VehicleSize) | TEXT | FK | S | Porte |  |  |  |
+| 8 | `IDLR` | TEXT | — | S | `Regular` ou `Luxury` |  | 'Regular', 'Luxury' |  |
+| 9 | `Fuel` | TEXT | — | N | Combustível declarado |  |  |  |
+| 10 | `MarketGroup` | TEXT | — | N | Grupo de mercado (`HATCH C`, `SUV C`, …, `Other`) |  |  |  |
+| 11 | `SalesClass` | TEXT | — | S | `V` (60 automóveis mais licenciados), `CL` (50 comerciais leves) ou `ND` |  | 'V', 'CL', 'ND' |  |
+| 12 | `SalesRefYear` | INTEGER | — | N | Ano dos licenciamentos gravados na planilha |  |  |  |
+| 13 | `SalesUnits` | INTEGER | — | N | Unidades licenciadas nesse ano. Substituído por `P47` na Fase B |  |  |  |
+| 14 | `IsSelecao` | INTEGER | — | S | 1 para os seis veículos SELEÇÃO |  | 0, 1 |  |
+| 15 | `IDMVRepresentative` (P26_MarketVehicle) | INTEGER | FK | N | Para um SELEÇÃO, o veículo real de que herda os parâmetros não ponderados |  |  |  |
+| 16 | `SheetRow` | INTEGER | — | N | Linha na planilha |  |  |  |
+| 17 | `NotesMV` | TEXT | — | N | Observação |  |  |  |
+| 18 | `SourceMV` | TEXT | — | N | Fonte dos dados |  |  |  |
+
+### P27_MarketVehicleParam
+
+Valores dos 58 parâmetros por veículo de mercado, com a classe do valor · desde 0.10 · chave primária: **IDMV + IDMP**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDMV** (P26_MarketVehicle) | INTEGER | PK · FK | S | Veículo |  |  |  |
+| 2 | **IDMP** (P54_MarketParam) | INTEGER | PK · FK | S | Parâmetro |  |  |  |
+| 3 | `Value` | REAL | — | N | Valor numérico |  |  |  |
+| 4 | `ValueText` | TEXT | — | N | Valor textual |  |  |  |
+| 5 | `ValueClass` | TEXT | — | S | Classe do valor: `Man` (fabricante), `Def` (regra de valor padrão), `Calc` (calculado), `Eng` (estimativa de engenharia), `PBEV`, `Avg` (média ponderada do SELEÇÃO) ou `Rep` (copiado do representativo) |  | 'Man', 'Def', 'Calc', 'Eng', 'PBEV', 'Avg', 'Rep' |  |
+
+### P28_PBEVRecord
+
+Registros do PBEV/INMETRO · desde 0.10 · chave primária: **IDPBR**
+
+Sua chave é usada em: P50_MarketVehiclePBEV, P55_PBEVRecordValue.
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDPBR** | INTEGER | PK | S | Registro |  |  |  |
+| 2 | `IDPBE` (P36_PBEVEdition) | TEXT | FK | S | Edição |  |  |  |
+| 3 | `MatchKey` | TEXT | — | S | Chave padronizada de cruzamento: marca, espaço, modelo, em maiúsculas |  |  |  |
+| 4 | `Brand` | TEXT | — | S | Marca |  |  |  |
+| 5 | `Model` | TEXT | — | S | Modelo |  |  |  |
+| 6 | `Version` | TEXT | — | N | Versão |  |  |  |
+| 7 | `SheetRow` | INTEGER | — | N | Linha na planilha |  |  |  |
+
+### P29_VehicleCategory
+
+Categorias A0 a A5, SELEÇÃO e veículo representativo · desde 0.10 · chave primária: **IDVC**
+
+Sua chave é usada em: D06_Analysis, P70_ReferenceSegment.
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDVC** | TEXT | PK | S | Categoria, de `A0` a `A5` |  |  |  |
+| 2 | `DsVC` | TEXT | — | S | Nome, como `Hatch Compact Regular` |  |  |  |
+| 3 | `CaseDigit` | INTEGER | — | S | Dígito da categoria no rótulo dos casos (`A0` → casos `A01` a `A06`) |  | 0 a 9 |  |
+| 4 | `IDVDT` (P13_DesignType) | TEXT | FK | S | Carroceria |  |  |  |
+| 5 | `IDVS` (P14_VehicleSize) | TEXT | FK | S | Porte |  |  |  |
+| 6 | `IDLR` | TEXT | — | S | `Regular` ou `Luxury` |  | 'Regular', 'Luxury' |  |
+| 7 | `MarketGroup` | TEXT | — | N | Grupo de mercado de onde saem os ICEV elegíveis como referência |  |  |  |
+| 8 | `IDMVSelecao` (P26_MarketVehicle) | INTEGER | FK | S | Veículo SELEÇÃO da categoria |  |  |  |
+| 9 | `IDMVRepresentative` (P26_MarketVehicle) | INTEGER | FK | N | Veículo real representativo |  |  |  |
+
+### P30_ControlParam
+
+Catálogo de parâmetros do i3ET Control Panel (Basic, Expert, Expanded) · desde 0.10 · chave primária: **IDCP**
+
+Sua chave é usada em: D08_ControlParamValue, P58_GenericBatteryModel, P61_BRRouteFactor, P62_BRRouteShare, P64_ParamRevision, P67_ParamAlertParam, P69_ParamRangeAccept.
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDCP** | TEXT | PK | S | Código do parâmetro, como `X23` |  |  |  |
+| 2 | `Cell` | TEXT | — | S | Célula do valor no Control Panel |  |  |  |
+| 3 | `Section` | TEXT | — | S | Seção (`UPP`, `PET`, `LMP`, `FEF`, `MEF`, `AUC`, `LWP`) |  |  |  |
+| 4 | `Level` | TEXT | — | S | `B` (Basic), `E` (Expert) ou `X` (Expanded) |  | 'B', 'E', 'X' |  |
+| 5 | `DsCP` | TEXT | — | S | Nome |  |  |  |
+| 6 | `utCP` | TEXT | — | N | Unidade |  |  |  |
+| 7 | `IsCalculated` | INTEGER | — | S | 1 quando a planilha calcula o valor |  | 0, 1 |  |
+| 8 | `DefaultValue` | REAL | — | N | Valor do Expert no arquivo de referência |  |  |  |
+| 9 | `DefaultText` | TEXT | — | N | Valor textual, para parâmetros de escolha |  |  |  |
+| 10 | `BasicValue` | REAL | — | N | Valor próprio do bloco Basic, quando existe |  |  |  |
+| 11 | `BasicCell` | TEXT | — | N | Célula do valor Basic |  |  |  |
+| 12 | `MinValue` | REAL | — | N | Mínimo da faixa usual |  |  |  |
+| 13 | `MostFrequent` | REAL | — | N | Valor mais frequente |  |  |  |
+| 14 | `MaxValue` | REAL | — | N | Máximo da faixa usual |  |  |  |
+| 15 | `Distribution` | TEXT | — | N | Distribuição de probabilidade |  |  |  |
+| 16 | `StdDev` | REAL | — | N | Desvio padrão |  |  |  |
+| 17 | `Reference` | TEXT | — | N | Fonte bibliográfica |  |  |  |
+| 18 | `UsedByModule` | TEXT | — | N | Módulo que consome o parâmetro: `M1M2`, `M3`, `M4`, `M5`, `M6` ou `UI` |  |  |  |
+
+### P31_MaintenanceItem
+
+Itens de reposição da manutenção · desde 0.11 · chave primária: **IDMI**
+
+Sua chave é usada em: C15_Replacement, D10_Item, P31b_MaintenancePartShare.
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDMI** | TEXT | PK | S | `TIRE`, `BATT_AUX`, `BATT_TRAC`, `FLD_77` a `FLD_83` |  |  |  |
+| 2 | `DsMI` | TEXT | — | S | Nome |  |  |  |
+| 3 | `ItemKind` | TEXT | — | S | `PART`, `BATTERY` ou `FLUID` |  | 'PART', 'BATTERY', 'FLUID' |  |
+| 4 | `IDGG` (P04_GreetGroup) | TEXT | FK | N | Grupo GREET reposto (`Iaux`, `Iprinc`, `K`) |  |  |  |
+| 5 | `IDM` (P09_Material) | TEXT | FK | N | Material do fluido (77 a 83) |  |  |  |
+| 6 | `IntervalKm` | REAL | — | N | Intervalo de reposição, km; nulo = item inativo |  |  |  |
+| 7 | `IntervalSource` | TEXT | — | S | `i3ET-compatible` ou `Entered` |  | 'i3ET-compatible', 'Entered' |  |
+| 8 | `RefCount` | REAL | — | N | Contagem da planilha (teste de paridade) |  |  |  |
+| 9 | `MassPerUnitKg` | REAL | — | N | Só `PART`: 9,0718 kg por jogo |  |  |  |
+| 10 | `NotesMI` | TEXT | — | N | Origem da célula |  |  |  |
+
+### P31b_MaintenancePartShare
+
+Composição do jogo de pneus · desde 0.11 · chave primária: **IDMI + IDM**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDMI** (P31_MaintenanceItem) | TEXT | PK · FK | S | FK→P31 |  |  |  |
+| 2 | **IDM** (P09_Material) | TEXT | PK · FK | S | FK→P09 |  |  |  |
+| 3 | `Share` | REAL | — | S | REAL; aço 1/3, borracha 2/3 |  |  |  |
+| 4 | `NotesMPS` | TEXT | — | N | Origem da participação |  |  |  |
+
+### P32_CorrectiveMaintenance
+
+Manutenção corretiva (extensão do aplicativo, 0% nesta fase) · desde 0.11 · chave primária: **IDCM**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDCM** | INTEGER | PK | S | Registro da manutenção corretiva |  |  |  |
+| 2 | `CorrectivePct` | REAL | — | S | REAL, 0 por padrão |  | >= 0 |  |
+| 3 | `Basis` | TEXT | — | S | `PART_MASS_SHARE` ou `PRODUCTION_GHG_SHARE` |  | 'PART_MASS_SHARE', 'PRODUCTION_GHG_SHARE' |  |
+| 4 | `SourceCM` | TEXT | — | S | texto; "extensão sem fonte" enquanto 0 |  |  |  |
+
+### P35_VehicleParamDefaultRule
+
+Regras de valor padrão dos parâmetros do veículo · desde 0.10 · chave primária: **IDDRV + IDMP + RuleSeq**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDDRV** (P49_DefaultRuleVersion) | TEXT | PK · FK | S | Versão da regra |  |  |  |
+| 2 | **IDMP** (P54_MarketParam) | INTEGER | PK · FK | S | Parâmetro que recebe o valor padrão |  |  |  |
+| 3 | **RuleSeq** | INTEGER | PK | S | Ordem de avaliação |  |  |  |
+| 4 | `IDVPT` (P12_Powertrain) | TEXT | FK | N | Critério: motorização |  |  |  |
+| 5 | `IDVDT` (P13_DesignType) | TEXT | FK | N | Critério: carroceria |  |  |  |
+| 6 | `IDVS` (P14_VehicleSize) | TEXT | FK | N | Critério: porte |  |  |  |
+| 7 | `IDLR` | TEXT | — | N | Critério: `Regular` ou `Luxury` |  |  |  |
+| 8 | `PowerMinHP` | REAL | — | N | Critério: potência do motor a combustão maior ou igual, em hp |  |  |  |
+| 9 | `PowerMaxHP` | REAL | — | N | Critério: potência menor que, em hp |  |  |  |
+| 10 | `AreaMin` | REAL | — | N | Critério: área (comprimento × largura) maior ou igual, em m² |  |  |  |
+| 11 | `AreaMax` | REAL | — | N | Critério: área menor que, em m² |  |  |  |
+| 12 | `Value` | REAL | — | N | Valor atribuído, ou multiplicador quando `FactorOfIDMP` está preenchido |  |  |  |
+| 13 | `ValueText` | TEXT | — | N | Valor textual atribuído (porte; fórmula da potência combinada) |  |  |  |
+| 14 | `FactorOfIDMP` (P54_MarketParam) | INTEGER | FK | N | Parâmetro que `Value` multiplica (partida = 0,03 × potência do motor a combustão) |  |  |  |
+| 15 | `SourceCell` | TEXT | — | N | Célula de origem |  |  |  |
+
+### P36_PBEVEdition
+
+Edições do PBEV/INMETRO · desde 0.10 · chave primária: **IDPBE**
+
+Sua chave é usada em: D07_AnalysisVehicle, P28_PBEVRecord, P50_MarketVehiclePBEV.
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDPBE** | TEXT | PK | S | Edição, como `PBEV2026` |  |  |  |
+| 2 | `EditionYear` | INTEGER | — | S | Ano |  |  |  |
+| 3 | `EditionVersion` | TEXT | — | N | Versão dentro do ano |  |  |  |
+| 4 | `SourcePBE` | TEXT | — | S | Fonte (arquivo ou endereço) |  |  |  |
+| 5 | `PublishedAt` | DATE | — | N | Data de publicação |  |  |  |
+| 6 | `ImportedAt` | TEXT | — | N | Data e hora da importação |  |  |  |
+| 7 | `RecordCount` | INTEGER | — | N | Registros da edição |  |  |  |
+| 8 | `NotesPBE` | TEXT | — | N | Observações |  |  |  |
+
+### P47_MarketSales
+
+Licenciamentos por modelo e motorização (FENABRAVE) · desde 0.12 · chave primária: **IDMS**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDMS** | INTEGER | PK | S | Linha de licenciamento (modelo e motorização numa edição) |  |  |  |
+| 2 | `IDMSE` (P48_MarketSalesEdition) | TEXT | FK | S | Edição de licenciamentos a que a linha pertence |  |  |  |
+| 3 | `SalesClass` | TEXT | — | S | Classe no boletim: V (automóveis) ou CL (comerciais leves) |  | 'V', 'CL' |  |
+| 4 | `Ranking` | INTEGER | — | N | Posição do modelo no boletim |  |  |  |
+| 5 | `Brand` | TEXT | — | S | Marca |  |  |  |
+| 6 | `Model` | TEXT | — | S | Modelo |  |  |  |
+| 7 | `MatchKey` | TEXT | — | S | Chave padronizada de cruzamento: marca, espaço, modelo, em maiúsculas |  |  |  |
+| 8 | `UnitsSource` | INTEGER | — | S | Unidades como estão no boletim |  | >= 0 |  |
+| 9 | `UnitsAdopted` | INTEGER | — | S | Unidades usadas pelo modelo como ponderador |  | >= 0 |  |
+| 10 | `IDMV` (P26_MarketVehicle) | INTEGER | FK | N | Veículo de mercado |  |  |  |
+| 11 | `AdjustmentNote` | TEXT | — | N | Nota do ajuste feito pelo Master |  |  |  |
+| 12 | `SheetRow` | INTEGER | — | N | Linha na planilha |  |  |  |
+| 13 | `UnitsReported` | INTEGER | — | N | Unidades por motorização informadas pela fonte, quando houver |  |  |  |
+| 14 | `UnitsPrevious` | INTEGER | — | N | Unidades por motorização da edição anterior |  |  |  |
+| 15 | `UnitsPBEV` | INTEGER | — | N | Unidades repartidas pela presença no PBEV |  |  |  |
+| 16 | `SplitMethod` | TEXT | — | N | Origem da divisão por motorização (Reported, Previous, PBEV, Master, Base) |  |  |  |
+| 17 | `SplitBasis` | TEXT | — | N | Explicação da divisão (linha própria no boletim, total do modelo, digitado pelo Master) |  |  |  |
+
+### P48_MarketSalesEdition
+
+Edições (boletins) da FENABRAVE importadas · desde 0.12 · chave primária: **IDMSE**
+
+Sua chave é usada em: P47_MarketSales.
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDMSE** | TEXT | PK | S | Edição de licenciamentos (por exemplo FEN2025) |  |  |  |
+| 2 | `SourceName` | TEXT | — | S | Fonte dos dados |  | 'FENABRAVE' |  |
+| 3 | `PeriodKind` | TEXT | — | S | Tipo de período: YTD (acumulado), Month ou Range |  | 'YTD', 'Month', 'Range' |  |
+| 4 | `PeriodStart` | TEXT | — | N | Início do período |  |  |  |
+| 5 | `PeriodEnd` | TEXT | — | S | Fim do período |  |  |  |
+| 6 | `EditionRef` | TEXT | — | N | Referência do boletim (número da edição) |  |  |  |
+| 7 | `SourceMSE` | TEXT | — | S | Fonte citada |  |  |  |
+| 8 | `PublishedAt` | DATE | — | N | Data de publicação |  |  |  |
+| 9 | `ImportedAt` | TEXT | — | N | Data e hora da importação |  |  |  |
+| 10 | `RecordCount` | INTEGER | — | N | Registros da edição |  |  |  |
+| 11 | `IsAdopted` | INTEGER | — | S | 1 = registro adotado pelo modelo; 0 = guardado só como histórico |  | 0, 1 |  |
+| 12 | `NotesMSE` | TEXT | — | N | Observações (por exemplo, dados parciais do ano corrente) |  |  |  |
+| 13 | `BulletinUnitsV` | INTEGER | — | N | Semitotal de automóveis lido no boletim |  |  |  |
+| 14 | `BulletinUnitsCL` | INTEGER | — | N | Semitotal de comerciais leves lido no boletim |  |  |  |
+
+### P49_DefaultRuleVersion
+
+Versões das regras de valor padrão · desde 0.10 · chave primária: **IDDRV**
+
+Sua chave é usada em: P35_VehicleParamDefaultRule.
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDDRV** | TEXT | PK | S | Versão: `TAB` (regra como tabulada em M257:AW299) ou `FML` (regra como as fórmulas da planilha a aplicam) |  |  |  |
+| 2 | `DsDRV` | TEXT | — | S | Descrição |  |  |  |
+| 3 | `IsDefault` | INTEGER | — | S | 1 para a versão que o aplicativo usa |  | 0, 1 |  |
+| 4 | `NotesDRV` | TEXT | — | N | Observações |  |  |  |
+
+### P50_MarketVehiclePBEV
+
+Vínculo veículo de mercado × registro do PBEV, por edição · desde 0.10 · chave primária: **IDMV + IDPBR**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDMV** (P26_MarketVehicle) | INTEGER | PK · FK | S | Veículo |  |  |  |
+| 2 | **IDPBR** (P28_PBEVRecord) | INTEGER | PK · FK | S | Registro |  |  |  |
+| 3 | `IDPBE` (P36_PBEVEdition) | TEXT | FK | S | Edição do registro |  |  |  |
+| 4 | `IsFirstMatch` | INTEGER | — | S | 1 para o registro que a busca da planilha devolve (a primeira versão) |  | 0, 1 |  |
+
+### P51_OutputIndicator
+
+Indicadores da tabela de saídas do Control Panel · desde 0.10 · chave primária: **IDInd**
+
+Sua chave é usada em: P52_ExcelReferenceValue, R45_PowertrainSummary.
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDInd** | TEXT | PK | S | Indicador: `O` mais a linha no Control Panel, como `O20` |  |  |  |
+| 2 | `DsInd` | TEXT | — | S | Nome |  |  |  |
+| 3 | `utInd` | TEXT | — | N | Unidade |  |  |  |
+| 4 | `SourceModule` | TEXT | — | N | Módulo de origem na planilha |  |  |  |
+| 5 | `PanelRow` | INTEGER | — | N | Linha no Control Panel |  |  |  |
+| 6 | `IsHeader` | INTEGER | — | S | 1 para título de bloco |  | 0, 1 |  |
+| 7 | `ValueKind` | TEXT | — | S | `Num` ou `Text` |  | 'Num', 'Text' |  |
+| 8 | `FuelScenario` | TEXT | — | N | Combustível a que a linha se refere, quando é específica de um |  |  |  |
+| 9 | `CalcStatus` | TEXT | — | S | `Calculated` quando o núcleo já calcula o indicador; `ExcelReference` enquanto o valor só existe na planilha |  | 'Calculated', 'ExcelReference' |  |
+
+### P52_ExcelReferenceValue
+
+Valores gravados na planilha, com a célula de origem · desde 0.10 · chave primária: **IDXR**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDXR** | INTEGER | PK | S | Valor de referência |  |  |  |
+| 2 | `RefSet` | TEXT | — | S | Conjunto: `CP_OUT_EC` (saídas da rodada equalizada gravada), `CP_OUT_FC` (saídas da livre escolha), `MV_AUX` (bloco auxiliar da Market Vehicles, B164:DC204) ou `M2_IN` (entradas que o M2, colunas ET:EY, usa nas seis configurações da rodada gravada) |  | 'CP_OUT_EC', 'CP_OUT_FC', 'MV_AUX', 'M2_IN' |  |
+| 3 | `CaseKey` | TEXT | — | S | Caso, como `A01` ou `SV3` |  |  |  |
+| 4 | `IDInd` (P51_OutputIndicator) | TEXT | FK | N | Indicador, nos conjuntos `CP_OUT_*` |  |  |  |
+| 5 | `IDMP` (P54_MarketParam) | INTEGER | FK | N | Parâmetro, nos conjuntos `MV_AUX` e `M2_IN` |  |  |  |
+| 6 | `Value` | REAL | — | N | Valor numérico |  |  |  |
+| 7 | `ValueText` | TEXT | — | N | Valor textual |  |  |  |
+| 8 | `Workbook` | TEXT | — | S | Arquivo, como `LCA_LV_i3ET_20261101.xlsx` |  |  |  |
+| 9 | `Sheet` | TEXT | — | S | Guia |  |  |  |
+| 10 | `Cell` | TEXT | — | S | Célula |  |  |  |
+
+### P53_CombinedPowerRule
+
+Fatores de uso combinado padrão por motorização · desde 0.10 · chave primária: **IDVPT**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDVPT** (P12_Powertrain) | TEXT | PK · FK | S | Motorização |  |  |  |
+| 2 | `FactorICE` | REAL | — | S | Fator de uso combinado do motor a combustão, de 0 a 1 |  | 0 a 1 |  |
+| 3 | `FactorEE` | REAL | — | S | Fator de uso combinado do motor elétrico, de 0 a 1 |  | 0 a 1 |  |
+| 4 | `IsProvisional` | INTEGER | — | S | 1 enquanto o valor for arbitrado até o fim da validação contra o Excel |  | 0, 1 |  |
+| 5 | `NotesCPR` | TEXT | — | N | Observação |  |  |  |
+
+### P54_MarketParam
+
+Catálogo dos 58 parâmetros da guia Market Vehicles · desde 0.10 · chave primária: **IDMP**
+
+Sua chave é usada em: P02_VehicleSubgroup, P27_MarketVehicleParam, P35_VehicleParamDefaultRule, P52_ExcelReferenceValue.
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDMP** | INTEGER | PK | S | Número do parâmetro na linha 4 da planilha, de 1 a 58 |  | 1 a 99 |  |
+| 2 | `DsMP` | TEXT | — | S | Nome, da linha 5 |  |  |  |
+| 3 | `utMP` | TEXT | — | N | Unidade, da linha 6 |  |  |  |
+| 4 | `SheetColumn` | TEXT | — | S | Coluna na planilha (`N` a `BS`) |  |  |  |
+| 5 | `IDVP` (P07_VehicleParam) | INTEGER | FK | N | Parâmetro correspondente do núcleo, quando existe |  |  |  |
+| 6 | `ValueKind` | TEXT | — | S | `Num` ou `Text` |  | 'Num', 'Text' |  |
+
+### P55_PBEVRecordValue
+
+Campos de cada registro do PBEV (formato longo) · desde 0.10 · chave primária: **IDPBR + FieldName**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDPBR** (P28_PBEVRecord) | INTEGER | PK · FK | S | Registro |  |  |  |
+| 2 | **FieldName** | TEXT | PK | S | Nome do campo, como no cabeçalho da edição |  |  |  |
+| 3 | `Value` | REAL | — | N | Valor numérico |  |  |  |
+| 4 | `ValueText` | TEXT | — | N | Valor textual, incluindo `ND` e `N.A.` |  |  |  |
+
+### P56_CombinedPowerFit
+
+Fatores de uso combinado arbitrados para igualar a planilha · desde 0.10 · chave primária: **CaseKey**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **CaseKey** | TEXT | PK | S | Configuração: `A01`…`A56` ou `SV1`…`SV4` |  |  |  |
+| 2 | `IDVPT` (P12_Powertrain) | TEXT | FK | S | Motorização |  |  |  |
+| 3 | `RefSet` | TEXT | — | S | Conjunto de `P52` de onde vieram as potências (`CP_OUT_*` quando a configuração está na rodada gravada; senão `MV_AUX`) |  |  |  |
+| 4 | `PowerICE` | REAL | — | S | Potência do motor a combustão gravada, kW |  |  |  |
+| 5 | `PowerEE` | REAL | — | S | Potência do motor elétrico gravada, kW |  |  |  |
+| 6 | `PowerCombined` | REAL | — | S | Potência combinada gravada, kW |  |  |  |
+| 7 | `FactorICE` | REAL | — | S | Fator arbitrado, de 0 a 1 |  | 0 a 1 |  |
+| 8 | `FactorEE` | REAL | — | S | Fator arbitrado, de 0 a 1 |  | 0 a 1 |  |
+| 9 | `FitKind` | TEXT | — | S | `Fixed` (ICEV, BEV, SHEV, SPHEV), `Sum` (1; 1), `ICE` (1; 0), `EE` (0; 1), `Tie` (motores iguais e combinada igual a eles: (1; 0), ambíguo) ou `NoFit` |  | 'Fixed', 'Sum', 'ICE', 'EE', 'Tie', 'NoFit' |  |
+| 10 | `IsProvisional` | INTEGER | — | S | 0 para `Fixed`; 1 para os demais |  | 0, 1 |  |
+| 11 | `NotesCPF` | TEXT | — | N | Observação, como a diferença entre `CP_OUT_*` e `MV_AUX` |  |  |  |
+
+### P57_MaterialEquivalence
+
+Equivalência de materiais entre versões do GREET (alumínio) · desde 0.10 · chave primária: **IDMParent + IDMChild**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDMParent** (P09_Material) | TEXT | PK · FK | S | Material que as versões antigas tratam como um só (alumínio forjado, IDM 4) |  |  |  |
+| 2 | **IDMChild** (P09_Material) | TEXT | PK · FK | S | Material em que as versões novas o dividem (4a chapa, 4b extrudado) |  |  |  |
+| 3 | `Weight` | REAL | — | S | Peso do filho na média ponderada, maior que 0 e até 1. Os pesos de um pai somam 1 |  |  |  |
+| 4 | `WeightSource` | TEXT | — | S | De onde veio o peso |  |  |  |
+| 5 | `NotesME` | TEXT | — | N | Observação |  |  |  |
+
+### P58_GenericBatteryModel
+
+Modelos genéricos de bateria de tração · desde 0.10 · chave primária: **IDBMd**
+
+Sua chave é usada em: C06_BatteryMassByMaterial, C07_BatteryGHGByMaterial.
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDBMd** | TEXT | PK | S | Identificador do modelo no i3ET (`PB-HEV-indefinido`, `PB-PHEV-indefinido`, `PB-BEV-indefinido`) |  |  |  |
+| 2 | `IDVPT` (P12_Powertrain) | TEXT | FK | S | Motorização do modelo |  |  |  |
+| 3 | `SizingBasis` | TEXT | — | S | `Power` (massa por kW da potência elétrica) ou `Energy` (massa por kWh da energia da bateria) |  | 'Power', 'Energy' |  |
+| 4 | `IDCPMass` (P30_ControlParam) | TEXT | FK | S | Parâmetro de controle com a massa por unidade (X72, X70, X67) |  |  |  |
+| 5 | `IDCPCarbon` (P30_ControlParam) | TEXT | FK | S | Parâmetro de controle com a intensidade de carbono em kg CO2e/kg (X88, X86, X83) |  |  |  |
+| 6 | `SourceGBM` | TEXT | — | S | Origem na planilha |  |  |  |
+| 7 | `NotesGBM` | TEXT | — | N | Observação |  |  |  |
+
+### P59_EquationConstant
+
+Constantes de equação tratadas como parâmetros · desde 0.10 · chave primária: **IDEC**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDEC** | TEXT | PK | S | Nome da constante (`STARTER_PER_KW`, `HP_PER_KW`) |  |  |  |
+| 2 | `ValueEC` | REAL | — | S | Valor |  |  |  |
+| 3 | `UnitEC` | TEXT | — | N | Unidade |  |  |  |
+| 4 | `SourceEC` | TEXT | — | S | Origem na planilha |  |  |  |
+| 5 | `NotesEC` | TEXT | — | N | Observação |  |  |  |
+| 6 | `IsProvisional` | INTEGER | — | S | 1 se o valor ainda depende de validação |  | 0, 1 |  |
+
+### P60_FleetLicensingTotal
+
+Totais de licenciamento por ano (ANFAVEA) · desde 0.12 · chave primária: **IDFL**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDFL** | INTEGER | PK | S | Registro de licenciamento total |  |  |  |
+| 2 | `SourceName` | TEXT | — | S | Fonte dos dados |  | 'ANFAVEA', 'FENABRAVE' |  |
+| 3 | `SourceEdition` | TEXT | — | S | Edição do documento de origem |  |  |  |
+| 4 | `RefYear` | INTEGER | — | S | Ano de referência |  |  |  |
+| 5 | `VehicleClass` | TEXT | — | S | Classe de veículo |  | 'LightVehicles', 'Automobiles', 'LightCommercials', 'Trucks', 'Buses', 'Total' |  |
+| 6 | `Units` | INTEGER | — | S | Unidades (veículos) |  | >= 0 |  |
+| 7 | `IsAdopted` | INTEGER | — | S | 1 = registro adotado pelo modelo; 0 = guardado só como histórico |  | 0, 1 |  |
+| 8 | `SourceFL` | TEXT | — | S | Fonte citada (tabela do Anuário ou boletim) |  |  |  |
+| 9 | `NotesFL` | TEXT | — | N | Observações |  |  |  |
+
+### P61_BRRouteFactor
+
+Fatores de emissão por rota da lista BR23 · desde 0.11 · chave primária: **IDM + Route**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDM** (P09_Material) | TEXT | PK · FK | S | Material (1, 3, 4a, 4b) |  |  |  |
+| 2 | **Route** | TEXT | PK | S | `RECYCLED` (M), `VIRGIN_MAIN` (N), `VIRGIN_ALT` (O), `GREEN` (P) |  | 'RECYCLED', 'VIRGIN_MAIN', 'VIRGIN_ALT', 'GREEN' |  |
+| 3 | `EFRoute` | REAL | — | N | kg CO₂e/kg da rota (blocos `AS:BD`) |  |  |  |
+| 4 | `EFGlobal` | REAL | — | N | FE 100% global (coluna L); repetido nas quatro rotas |  |  |  |
+| 5 | `LossGlobalAdjusted` | REAL | — | N | Perdas ajustadas no FE global (G) |  |  |  |
+| 6 | `LossGlobalAdopted` | REAL | — | N | Perdas adotadas no FE global (H) |  |  |  |
+| 7 | `LossNationalAdjusted` | REAL | — | N | Perdas ajustadas no FE nacional (I), quando constante |  |  |  |
+| 8 | `LossNationalAdjIDCP` (P30_ControlParam) | TEXT | FK | N | Parâmetro do painel que dá `I` (aço `X91`; alumínio `X97`) |  |  |  |
+| 9 | `LossNationalAdopted` | REAL | — | N | Perdas adotadas no FE nacional (J) |  |  |  |
+| 10 | `Origin` | TEXT | — | S | `Typed` (decisão 3) |  |  |  |
+| 11 | `SourceRF` | TEXT | — | N | Célula/guia de origem |  |  |  |
+
+### P62_BRRouteShare
+
+Participações das rotas e da fração importada (BR23) · desde 0.11 · chave primária: **IDM + Route**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDM** (P09_Material) | TEXT | PK · FK | S | Material |  |  |  |
+| 2 | **Route** | TEXT | PK | S | Rota ou fração importada |  | 'RECYCLED', 'VIRGIN_MAIN', 'VIRGIN_ALT', 'GREEN', 'IMP_ICEV', 'IMP_ICEV_SUV', 'IMP_HEV', 'IMP_PHEV', 'IMP_BEV' |  |
+| 3 | `ShareRule` | TEXT | — | S | `CONSTANT`, `PARAM` ou `FORMULA` |  | 'CONSTANT', 'PARAM', 'FORMULA' |  |
+| 4 | `IDCP` (P30_ControlParam) | TEXT | FK | N | Parâmetro `X91`…`X101`, quando `PARAM` |  |  |  |
+| 5 | `ShareValue` | REAL | — | N | Valor, quando `CONSTANT` |  |  |  |
+| 6 | `RuleExpr` | TEXT | — | N | Quando `FORMULA`: aritmética com números, `X92`…`X101` e `[IDM:ROTA]` (ex.: `(X92-0.1)/0.9`) |  |  |  |
+| 7 | `SourceRS` | TEXT | — | N | Células de origem |  |  |  |
+
+### P63_RecipeBodyChassisMass
+
+Massas de referência de carroceria e chassi por receita · desde 0.11 · chave primária: **IDVMR**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDVMR** (P15_VehicleMaterialRecipe) | TEXT | PK · FK | S | PK, FK→P15 |  |  |  |
+| 2 | `ColumnM2` | TEXT | — | S | Coluna da guia M2 de onde vêm as massas |  |  |  |
+| 3 | `BodyMassRefKg` | REAL | — | S | linha 54 |  | > 0 |  |
+| 4 | `ChassisMassRefKg` | REAL | — | S | linha 55 |  | > 0 |  |
+| 5 | `ChassisBodyRatio` | REAL | — | S | `k`, linha 627 "Parameter Chassi/Body weight", ID 620; = B/A |  | > 0 |  |
+| 6 | `BodyShareOfMassAdj` | REAL | — | S | Parcela da carroceria no ajuste de massa (0 a 1) |  | 0 a 1 |  |
+| 7 | `SourceNote` | TEXT | — | N | Origem dos valores |  |  |  |
+
+### P64_ParamRevision
+
+Revisões periódicas dos parâmetros (Painel de parâmetros) · desde 0.11 · chave primária: **IDRV**
+
+Sua chave é usada em: P65_ParamRevisionSource, P69_ParamRangeAccept.
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDRV** | INTEGER | PK | S | PK, FK→P64 |  |  |  |
+| 2 | `IDCP` (P30_ControlParam) | TEXT | FK | S | FK→P30 |  |  |  |
+| 3 | `ReviewDate` | TEXT | — | S | AAAA-MM-DD; primeira segunda-feira do mês |  |  |  |
+| 4 | `PanelNo` | INTEGER | — | S | nº do parâmetro no painel, a coluna # |  |  |  |
+| 5 | `Action` | TEXT | — | S | `keep`, `adjust` ou `verify` |  | 'keep', 'adjust', 'verify' |  |
+| 6 | `Field` | TEXT | — | N | `min`, `mf` ou `max`, nulo quando não há sugestão |  |  |  |
+| 7 | `SuggestedValue` | REAL | — | N | valor sugerido; sem efeito no cálculo |  |  |  |
+| 8 | `FromValue` | REAL | — | N | valor da planilha na data da revisão |  |  |  |
+| 9 | `LinkedAlerts` | INTEGER | — | N | nº de alertas de novos desenvolvimentos ligados |  |  |  |
+| 10 | `Rationale` | TEXT | — | S | Justificativa da recomendação |  |  |  |
+| 11 | `Caveat` | TEXT | — | N | Ressalva |  |  |  |
+| 12 | `Alert` | TEXT | — | N | alerta de consistência da fonte; o painel o recalcula do `P30` |  |  |  |
+| 13 | `Tag` | TEXT | — | N | `bat` bateria, `ice` motor a combustão |  |  |  |
+| 14 | `Spotlight` | INTEGER | — | S | 0/1 |  | 0, 1 |  |
+| 15 | `Accepted` | INTEGER | — | S | 0/1: sugestão já incorporada à planilha |  | 0, 1 |  |
+| 16 | `AcceptedDate` | TEXT | — | N | Data em que a régua sugerida foi aceita |  |  |  |
+| 17 | `BaselineDate` | TEXT | — | N | data-base dos valores abaixo |  |  |  |
+| 18 | `BaselineMin` | REAL | — | N | Mínimo da régua antes da revisão |  |  |  |
+| 19 | `BaselineMf` | REAL | — | N | Mais frequente antes da revisão |  |  |  |
+| 20 | `BaselineMax` | REAL | — | N | Máximo antes da revisão |  |  |  |
+| 21 | `BaselineValue` | REAL | — | N | Valor adotado antes da revisão |  |  |  |
+| 22 | `BaselineText` | TEXT | — | N | valores da planilha na data-base; o painel os mostra riscados quando o atual é diferente |  |  |  |
+
+### P65_ParamRevisionSource
+
+Fontes citadas em cada revisão · desde 0.11 · chave primária: **IDRV + Seq**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDRV** (P64_ParamRevision) | INTEGER | PK · FK | S | PK, FK→P64 |  |  |  |
+| 2 | **Seq** | INTEGER | PK | S | Ordem da fonte na revisão |  |  |  |
+| 3 | `Reference` | TEXT | — | S | Fonte do parâmetro |  |  |  |
+| 4 | `Year` | TEXT | — | N | Ano da fonte |  |  |  |
+
+### P66_ParamAlert
+
+Alertas da revisão de parâmetros · desde 0.11 · chave primária: **IDAL**
+
+Sua chave é usada em: P67_ParamAlertParam.
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDAL** | INTEGER | PK | S | Alerta da revisão periódica |  |  |  |
+| 2 | `ReviewDate` | TEXT | — | S | AAAA-MM-DD; primeira segunda-feira do mês |  |  |  |
+| 3 | `Severity` | TEXT | — | S | Gravidade: high, medium ou low |  | 'high', 'medium', 'low' |  |
+| 4 | `Title` | TEXT | — | S | Título do alerta |  |  |  |
+| 5 | `Context` | TEXT | — | N | Contexto |  |  |  |
+| 6 | `Reported` | TEXT | — | N | Valor relatado pela fonte |  |  |  |
+| 7 | `Adopted` | TEXT | — | N | Valor adotado no modelo |  |  |  |
+| 8 | `Body` | TEXT | — | N | Texto do alerta |  |  |  |
+| 9 | `Url` | TEXT | — | N | Endereço da fonte |  |  |  |
+
+### P67_ParamAlertParam
+
+Parâmetros ligados a cada alerta · desde 0.11 · chave primária: **IDAL + IDCP**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDAL** (P66_ParamAlert) | INTEGER | PK · FK | S | Alerta |  |  |  |
+| 2 | **IDCP** (P30_ControlParam) | TEXT | PK · FK | S | Código do parâmetro, como `X23` |  |  |  |
+
+### P68_ParamReviewNote
+
+Notas da revisão por parâmetro · desde 0.11 · chave primária: **ReviewDate + Kind + Seq**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **ReviewDate** | TEXT | PK | S | AAAA-MM-DD; primeira segunda-feira do mês |  |  |  |
+| 2 | **Kind** | TEXT | PK | S | note (nota de leitura) ou history (histórico) |  | 'note', 'history' |  |
+| 3 | **Seq** | INTEGER | PK | S | Ordem da nota |  |  |  |
+| 4 | `Body` | TEXT | — | S | Texto da nota |  |  |  |
+
+### P69_ParamRangeAccept
+
+Ajustes de faixa aceitos pelo Master · desde 0.11 · chave primária: **IDRV**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDRV** (P64_ParamRevision) | INTEGER | PK · FK | S | PK, FK→P64 |  |  |  |
+| 2 | `IDCP` (P30_ControlParam) | TEXT | FK | S | Código do parâmetro, como `X23` |  |  |  |
+| 3 | `Field` | TEXT | — | S | `min`, `mf` ou `max`, nulo quando não há sugestão |  | 'min', 'mf', 'max' |  |
+| 4 | `Value` | REAL | — | S | Valor numérico |  |  |  |
+| 5 | `AcceptedAt` | TEXT | — | S | Data e hora do aceite (ISO 8601) |  |  |  |
+| 6 | `AcceptedBy` | TEXT | — | S | Quem aceitou (conta Master) |  |  |  |
+
+### P70_ReferenceSegment
+
+Segmentos que compõem cada veículo de referência · desde 0.12 · chave primária: **IDRS**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDRS** | INTEGER | PK | S | Segmento de referência |  |  |  |
+| 2 | `IDVC` (P29_VehicleCategory) | TEXT | FK | N | Categoria, de `A0` a `A5` |  |  |  |
+| 3 | `IDVDT` (P13_DesignType) | TEXT | ref | S | Carroceria típica |  |  |  |
+| 4 | `IDVS` (P14_VehicleSize) | TEXT | ref | S | Porte típico |  |  |  |
+| 5 | `FuelGroup` | TEXT | — | S | Grupo de combustível: EG (etanol/gasolina), D (diesel) ou X (todos) |  | 'EG', 'D', 'X' |  |
+| 6 | `IDVPT` (P12_Powertrain) | TEXT | ref | S | Trem de força típico da receita |  |  |  |
+| 7 | `SheetRow` | INTEGER | — | N | Linha na planilha |  |  |  |
+| 8 | `NotesRS` | TEXT | — | N | Observações |  |  |  |
+| 9 | `Origin` | TEXT | — | S | `Typed` (decisão 3) |  | 'Workbook', 'Master' |  |
+
+### P71_FleetEstimate
+
+Frota estimada (ANFAVEA) · desde 0.12 · chave primária: **IDFE**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDFE** | INTEGER | PK | S | Registro de frota estimada |  |  |  |
+| 2 | `SourceName` | TEXT | — | S | Fonte dos dados |  | 'ANFAVEA' |  |
+| 3 | `SourceEdition` | TEXT | — | S | Edição do documento de origem |  |  |  |
+| 4 | `RefYear` | INTEGER | — | S | Ano de referência |  |  |  |
+| 5 | `VehicleClass` | TEXT | — | S | Classe de veículo |  | 'Automobiles', 'LightCommercials', 'Trucks', 'Buses', 'Total' |  |
+| 6 | `Units` | INTEGER | — | S | Unidades (veículos) |  | >= 0 |  |
+| 7 | `IsAdopted` | INTEGER | — | S | 1 = registro adotado pelo modelo; 0 = guardado só como histórico |  | 0, 1 |  |
+| 8 | `SourceFE` | TEXT | — | S | Fonte citada (tabela do Anuário) |  |  |  |
+| 9 | `NotesFE` | TEXT | — | N | Observações |  |  |  |
+
+### P72_FleetLicensingByPowertrain
+
+Emplacamento por combustível, tecnologia e cilindrada (ANFAVEA e i3EF) · desde 0.12 · chave primária: **IDFP**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDFP** | INTEGER | PK | S | Registro de emplacamento por dimensão |  |  |  |
+| 2 | `SourceName` | TEXT | — | S | Fonte dos dados |  | 'ANFAVEA', 'i3EF' |  |
+| 3 | `SourceEdition` | TEXT | — | S | Edição do documento de origem |  |  |  |
+| 4 | `SourceTable` | TEXT | — | S | Tabela de origem (por exemplo 2.2.8 do Anuário 2026) |  |  |  |
+| 5 | `RefYear` | INTEGER | — | S | Ano de referência |  |  |  |
+| 6 | `VehicleClass` | TEXT | — | S | Classe de veículo |  | 'Automobiles', 'LightCommercials', 'Trucks', 'Buses' |  |
+| 7 | `Dimension` | TEXT | — | S | Fuel (combustível), Electrified (tecnologia) ou Displacement (cilindrada) |  | 'Fuel', 'Electrified', 'Displacement' |  |
+| 8 | `Category` | TEXT | — | S | Categoria dentro da dimensão |  |  |  |
+| 9 | `Units` | INTEGER | — | S | Unidades (veículos) |  | >= 0 |  |
+| 10 | `IsAdopted` | INTEGER | — | S | 1 = registro adotado pelo modelo; 0 = guardado só como histórico |  | 0, 1 |  |
+| 11 | `NotesFP` | TEXT | — | N | Observações |  |  |  |
+
+## Tabelas do usuário (D) — arquivo de projeto
+
+### D01_Vehicle
+
+Veículos do projeto · desde 0.9 · chave primária: **IDV**
+
+Sua chave é usada em: C01_MassBySubgroup, C02_MassByGroup, C03_MassByMaterialGroup, C04_GHGByMaterialGroup, C05_GHGByGroup, C06_BatteryMassByMaterial, C07_BatteryGHGByMaterial, C10_MassGHGByGroup, C11_MassGHGByMaterial, C12_MassGHGByVehicle, C13_AssemblyGHG, C14_CradleToGate, C34_MassValidation, C35_VehicleLifeStage, D02_EvaluationAlternative, D03_VehicleParamValue.
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDV** | INTEGER | PK | S | Veículo |  |  |  |
+| 2 | `DsV` | TEXT | — | S | Nome (`BP01`…`BP12` na base de referência) |  |  |  |
+| 3 | `IDVPT` (P12_Powertrain) | TEXT | FK | S | Trem de força |  |  |  |
+| 4 | `IDVDT` (P13_DesignType) | TEXT | FK | S | Carroceria |  |  |  |
+| 5 | `IDVS` (P14_VehicleSize) | TEXT | FK | S | Porte |  |  |  |
+| 6 | `IDLR` | TEXT | — | S | `Regular` ou `Luxury` |  | 'Regular', 'Luxury' |  |
+| 7 | `IsUserDefined` | INTEGER | — | S | 1 quando criado pelo usuário |  | 0, 1 |  |
+| 8 | `NotesIDV` | TEXT | — | N | Observações |  |  |  |
+
+### D02_EvaluationAlternative
+
+Alternativas de avaliação do veículo (versões de massa, receita, fatores, montagem) · desde 0.9 · chave primária: **IDV + IDEA**
+
+Sua chave é usada em: C01_MassBySubgroup, C02_MassByGroup, C03_MassByMaterialGroup, C04_GHGByMaterialGroup, C05_GHGByGroup, C06_BatteryMassByMaterial, C07_BatteryGHGByMaterial, C10_MassGHGByGroup, C11_MassGHGByMaterial, C12_MassGHGByVehicle, C13_AssemblyGHG, C14_CradleToGate, C34_MassValidation, D07_AnalysisVehicle.
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDV** (D01_Vehicle) | INTEGER | PK · FK | S | Veículo |  |  |  |
+| 2 | **IDEA** | INTEGER | PK | S | Alternativa de avaliação |  |  |  |
+| 3 | `IDMPV` (P05_MassParamVersion) | INTEGER | ref | S | Versão dos parâmetros de massa |  |  |  |
+| 4 | `IDVMR` (P15_VehicleMaterialRecipe) | TEXT | FK | S | Receita de materiais **(prevalece sobre `P15`)** |  |  |  |
+| 5 | `IDEFV` (P10_EFVersion ou D04_UserEFVersion) | TEXT | ref | S | Versão dos fatores de emissão |  |  |  |
+| 6 | `IDAPV` (P23_AssemblyParamVersion) | TEXT | ref | S | Versão dos parâmetros de montagem |  |  |  |
+| 7 | `Boundary` | TEXT | — | S | Fronteira: `MAT` (só materiais) ou `MAT_ASM` (materiais + montagem, padrão) |  | 'MAT', 'MAT_ASM' |  |
+| 8 | `NotesIDEA` | TEXT | — | N | Observações |  |  |  |
+
+### D03_VehicleParamValue
+
+Valores dos parâmetros de cada veículo do projeto · desde 0.9 · chave primária: **IDV + IDVP**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDV** (D01_Vehicle) | INTEGER | PK · FK | S | Veículo |  |  |  |
+| 2 | **IDVP** (P07_VehicleParam) | INTEGER | PK · FK | S | Parâmetro |  |  |  |
+| 3 | `GC` | REAL | — | S | Valor do parâmetro | conf. `P07.utVP` |  |  |
+| 4 | `GCText` | TEXT | — | N | Valor textual, usado apenas por `IDVP 32` (`IDBMd`) |  |  |  |
+| 5 | `IsCalculated` | INTEGER | — | S | 1 quando `P07.ParamClass ≠ Exo`; o valor é recalculado a cada execução |  | 0, 1 |  |
+
+### D04_UserEFVersion
+
+Versões de fatores de emissão criadas pelo usuário · desde 0.9 · chave primária: **IDEFV**
+
+Sua chave é usada em: D02_EvaluationAlternative, D05_UserEmissionFactor, D06_Analysis, D19_EFChangeLog.
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDEFV** | TEXT | PK | S | Identificador da versão; **não pode colidir com `P10.IDEFV`** |  |  |  |
+| 2 | `DsEFV` | TEXT | — | S | Nome dado pelo usuário |  |  |  |
+| 3 | `DateIDEFV` | DATE | — | S | Data de referência |  |  |  |
+| 4 | `GWPSet` | TEXT | — | S | Conjunto de GWP declarado |  |  |  |
+| 5 | `SourceEFV` | TEXT | — | S | **Obrigatório**: origem dos valores. Sem procedência declarada, a versão não é aceita |  |  |  |
+| 6 | `LicenseEFV` | TEXT | — | N | Condições de uso declaradas pelo usuário |  |  |  |
+| 7 | `BasedOnIDEFV` (P10_EFVersion) | TEXT | FK | N | Versão da base cujos fatores são herdados para os materiais não informados em `D05` |  |  |  |
+| 8 | `Origin` | TEXT | — | S | Typed (digitada), Published (publicada) ou Own (do usuário) |  | 'Typed', 'Published', 'Own' | +0.11 |
+| 9 | `SourceDocTitle` | TEXT | — | N | Título do documento de origem da lista |  |  | +0.11 |
+| 10 | `SourceInstitution` | TEXT | — | N | Instituição que publica a lista |  |  | +0.11 |
+| 11 | `SourceEdition` | TEXT | — | N | Edição do documento de origem |  |  | +0.11 |
+| 12 | `SourceURL` | TEXT | — | N | Endereço do documento de origem |  |  | +0.11 |
+| 13 | `SourceAccessDate` | TEXT | — | N | Data de acesso ao documento de origem |  |  | +0.11 |
+| 14 | `ImportFile` | TEXT | — | N | Arquivo importado |  |  | +0.11 |
+| 15 | `ImportHash` | TEXT | — | N | Hash SHA-256 do arquivo importado |  |  | +0.11 |
+| 16 | `ImportedBy` | TEXT | — | N | Quem importou |  |  | +0.11 |
+| 17 | `ImportedAt` | TEXT | — | N | Data e hora da importação |  |  | +0.11 |
+
+### D05_UserEmissionFactor
+
+Fatores de emissão do usuário · desde 0.9 · chave primária: **IDM + IDEFV**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDM** (P09_Material) | TEXT | PK · FK | S | Material |  |  |  |
+| 2 | **IDEFV** (P10_EFVersion ou D04_UserEFVersion) | TEXT | PK · ref | S | Versão do usuário |  |  |  |
+| 3 | `EF` | REAL | — | S | Fator informado | conf. `P09.EFBasis` | >= 0 |  |
+| 4 | `EFnotes` | TEXT | — | N | Origem do valor |  |  |  |
+| 5 | `Author` | TEXT | — | N | Autor do registro ou da alteração (nome informado na tela) |  |  | +0.11 |
+| 6 | `ChangedAt` | TEXT | — | N | Data e hora da alteração (ISO 8601) |  |  | +0.11 |
+| 7 | `Reason` | TEXT | — | N | Motivo e procedência informados para a alteração |  |  | +0.11 |
+
+### D06_Analysis
+
+Configuração da análise (modo EC ou FC, categoria, combustível, versões) · desde 0.10 · chave primária: **IDA**
+
+Sua chave é usada em: D07_AnalysisVehicle, D08_ControlParamValue, D09_Run, D10_MaintenanceScenario.
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDA** | INTEGER | PK | S | Análise |  |  |  |
+| 2 | `DsA` | TEXT | — | S | Nome |  |  |  |
+| 3 | `Mode` | TEXT | — | S | `EC` (comparação equalizada) ou `FC` (comparação livre) |  | 'EC', 'FC' |  |
+| 4 | `AnalysisType` | TEXT | — | S | `GHG_LCA_LCC` (padrão), `SENSITIVITY`, `MONTE_CARLO` ou `LIGHTWEIGHTING` |  | 'GHG_LCA_LCC', 'SENSITIVITY', 'MONTE_CARLO', 'LIGHTWEIGHTING' |  |
+| 5 | `IDVC` (P29_VehicleCategory) | TEXT | FK | N | Categoria |  |  |  |
+| 6 | `IDMVRef` (P26_MarketVehicle) | INTEGER | FK | N | ICEV de referência |  |  |  |
+| 7 | `FuelScenario` | TEXT | — | S | Combustível da rodada |  |  |  |
+| 8 | `TestNorm` | TEXT | — | S | `NBR`, `EPA`, `NEDC` ou `WLTC` |  | 'NBR', 'EPA', 'NEDC', 'WLTC' |  |
+| 9 | `DistanceCurve` | TEXT | — | S | Curva de distância diária |  |  |  |
+| 10 | `IDEFV` (P10_EFVersion ou D04_UserEFVersion) | TEXT | ref | S | Versão dos fatores de emissão (`P10` ou `D04`; sem chave estrangeira, como em `D02`) |  |  |  |
+| 11 | `IDMPV` (P05_MassParamVersion) | INTEGER | ref | S | Versão dos parâmetros de massa |  |  |  |
+| 12 | `IDAPV` (P23_AssemblyParamVersion) | TEXT | ref | S | Versão dos parâmetros de montagem |  |  |  |
+| 13 | `Boundary` | TEXT | — | S | `MAT` ou `MAT_ASM` (padrão) |  | 'MAT', 'MAT_ASM' |  |
+| 14 | `SPHEVEco` | INTEGER | — | S | 0 (padrão) ou 1 |  | 0, 1 |  |
+| 15 | `LightweightingOn` | INTEGER | — | S | 0 (padrão) ou 1 |  | 0, 1 |  |
+| 16 | `ParamProfile` | TEXT | — | S | `Basic`, `Expert` (padrão) ou `Expanded` |  | 'Basic', 'Expert', 'Expanded' |  |
+| 17 | `CombinedPowerRule` | TEXT | — | S | `Default` (padrão: fatores de `P53`) ou `ExcelParity` (fatores de `P56` onde existirem) |  | 'Default', 'ExcelParity' |  |
+| 18 | `NotesIDA` | TEXT | — | N | Observações |  |  |  |
+| 19 | `EoLMethod` | TEXT | — | S | Método de fim de vida (B1, T17): `GLIDER_BATTERY` (padrão), `AGGREGATE_VEHICLE` ou `EXCLUDED`. Coluna acrescentada na 0.11 |  | 'GLIDER_BATTERY', 'AGGREGATE_VEHICLE', 'EXCLUDED' | +0.11 |
+
+### D07_AnalysisVehicle
+
+Casos da análise (um por motorização ou veículo escolhido) · desde 0.10 · chave primária: **IDA + IDCase**
+
+Sua chave é usada em: C15_Replacement, C16_EndOfLife, C34_MassValidation, C35_VehicleLifeStage, D12_CombinedPowerOverride.
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDA** (D06_Analysis) | INTEGER | PK · FK | S | Análise |  |  |  |
+| 2 | **IDCase** | INTEGER | PK | S | Ordem do caso, de 1 a 7 |  | 1 a 7 |  |
+| 3 | `CaseKey` | TEXT | — | S | Rótulo estável: `A01`…`A56` em EC, `SV1`…`SV7` em FC |  |  |  |
+| 4 | `CaseRole` | TEXT | — | S | `REF`, `EQ` ou `FC` |  | 'REF', 'EQ', 'FC' |  |
+| 5 | `IDVPT` (P12_Powertrain) | TEXT | FK | S | Motorização |  |  |  |
+| 6 | `IDMV` (P26_MarketVehicle) | INTEGER | FK | N | Veículo de mercado de origem |  |  |  |
+| 7 | `IDV` (D02_EvaluationAlternative) | INTEGER | FK | S | Veículo do projeto |  |  |  |
+| 8 | `IDEA` (D02_EvaluationAlternative) | INTEGER | FK | S | Alternativa de avaliação do veículo |  |  |  |
+| 9 | `FuelBlend` | TEXT | — | N | Combustível ou mistura do caso. Nulo herda `D06.FuelScenario` |  |  |  |
+| 10 | `IDPBE` (P36_PBEVEdition) | TEXT | FK | N | Edição do PBEV usada |  |  |  |
+| 11 | `SizingOrigin` | TEXT | — | S | `Manufacturer`, `ExcelReference`, `Calculated` ou `Pending` |  | 'Manufacturer', 'ExcelReference', 'Calculated', 'Pending' |  |
+| 12 | `DeclaredMassKg` | REAL | — | N | Massa declarada do caso, kg (B1, T38). Nulo: sem declarada. Coluna da 0.11 |  |  | +0.11 |
+| 13 | `MassAdjustmentKg` | REAL | — | S | Diferença de massa alocada a carroceria e chassi, kg com sinal; padrão 0. Coluna da 0.11 |  |  | +0.11 |
+| 14 | `MassBodyShare` | REAL | — | N | Parcela `s` da diferença para a carroceria, 0 a 1. Nulo: `P63` da receita. Coluna da 0.11 |  |  | +0.11 |
+| 15 | `DeclaredSource` | TEXT | — | N | Origem da massa declarada. Coluna da 0.11 |  |  | +0.11 |
+| 16 | `MassCalibrationMode` | TEXT | — | N | Calibração automática da massa: nulo = regra padrão (automática só para `SizingOrigin = Manufacturer`), `ON` liga, `OFF` desliga. Coluna da 0.11 (20/11/2026) |  |  | +0.11 |
+
+### D08_ControlParamValue
+
+Parâmetros do Control Panel alterados pelo usuário · desde 0.10 · chave primária: **IDA + IDCP + Profile**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDA** (D06_Analysis) | INTEGER | PK · FK | S | Análise |  |  |  |
+| 2 | **IDCP** (P30_ControlParam) | TEXT | PK · FK | S | Parâmetro |  |  |  |
+| 3 | **Profile** | TEXT | PK | S | Perfil a que a alteração pertence: `Basic`, `Expert` ou `Expanded` |  | 'Basic', 'Expert', 'Expanded' |  |
+| 4 | `Value` | REAL | — | N | Valor numérico |  |  |  |
+| 5 | `ValueText` | TEXT | — | N | Valor textual |  |  |  |
+| 6 | `ValueSource` | TEXT | — | S | Origem do valor. Não pode ser vazia |  |  |  |
+| 7 | `UpdatedAt` | TEXT | — | S | Data e hora da alteração |  |  |  |
+
+### D09_Run
+
+Rodada congelada (entradas, hash e estado) · desde 0.10 · chave primária: **RunID**
+
+Sua chave é usada em: C15_Replacement, C16_EndOfLife, C34_MassValidation, C35_VehicleLifeStage, R45_PowertrainSummary.
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **RunID** (M01_RunMetadata) | TEXT | PK · FK | S | Execução |  |  |  |
+| 2 | `IDA` (D06_Analysis) | INTEGER | FK | S | Análise |  |  |  |
+| 3 | `RunSeq` | INTEGER | — | S | Número de ordem, a partir de 1 (`S1`, `S2`, …) |  | >= 1 |  |
+| 4 | `FrozenAt` | TEXT | — | S | Data e hora do congelamento |  |  |  |
+| 5 | `InputSnapshot` | TEXT | — | S | JSON canônico de tudo o que entrou no cálculo |  |  |  |
+| 6 | `InputHash` | TEXT | — | S | SHA-256 de `InputSnapshot`, em 64 caracteres hexadecimais |  |  |  |
+| 7 | `ParamBaseHash` | TEXT | — | S | Impressão digital da base |  |  |  |
+| 8 | `ReferenceWorkbook` | TEXT | — | S | Arquivo de validação |  |  |  |
+| 9 | `CalculatorVersion` | TEXT | — | S | Versão do programa |  |  |  |
+| 10 | `Status` | TEXT | — | S | `Frozen` (padrão), `Calculated` ou `Failed` |  | 'Frozen', 'Calculated', 'Failed' |  |
+| 11 | `NotesRun` | TEXT | — | N | Observações |  |  |  |
+
+### D10_Item
+
+Itens do cenário de manutenção do usuário · desde 0.11 · chave primária: **IDMS + IDMI**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDMS** (D10_MaintenanceScenario) | INTEGER | PK · FK | S | Cenário de manutenção a que o item pertence |  |  |  |
+| 2 | **IDMI** (P31_MaintenanceItem) | TEXT | PK · FK | S | `TIRE`, `BATT_AUX`, `BATT_TRAC`, `FLD_77` a `FLD_83` |  |  |  |
+| 3 | `IntervalKm` | REAL | — | N | Intervalo de reposição, km; nulo = item inativo |  |  |  |
+| 4 | `Active` | INTEGER | — | S | 1 = item reposto; 0 = desligado pelo usuário |  | 0, 1 |  |
+
+### D10_MaintenanceScenario
+
+Cenário de manutenção e vida útil da análise · desde 0.11 · chave primária: **IDMS**
+
+Sua chave é usada em: D10_Item.
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDMS** | INTEGER | PK | S | Cenário de manutenção (um por análise) |  |  |  |
+| 2 | `IDA` (D06_Analysis) | INTEGER | FK | S | FK→D06, uma linha por análise |  |  |  |
+| 3 | `MaintenanceMode` | TEXT | — | S | `Sim`, `Sim Bat`, `Não`; padrão `Sim` |  | 'Sim', 'Sim Bat', 'Não' |  |
+| 4 | `Scenario` | TEXT | — | S | `REFERENCE` ou `USER` |  | 'REFERENCE', 'USER' |  |
+| 5 | `VehicleLifeKm` | REAL | — | N | Vida do veículo; vazio usa o valor do painel (km) |  |  |  |
+| 6 | `BatteryLifeKm` | REAL | — | N | opcionais; padrão `X74` e `X75` do painel |  |  |  |
+| 7 | `Author` | TEXT | — | N | Autor do registro ou da alteração (nome informado na tela) |  |  |  |
+| 8 | `ChangedAt` | TEXT | — | N | Data e hora da alteração (ISO 8601) |  |  |  |
+
+### D12_CombinedPowerOverride
+
+Ajuste do usuário dos fatores de uso combinado por caso · desde 0.10 · chave primária: **IDA + IDCase**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDA** (D07_AnalysisVehicle) | INTEGER | PK · FK | S | Análise |  |  |  |
+| 2 | **IDCase** (D07_AnalysisVehicle) | INTEGER | PK · FK | S | Caso |  |  |  |
+| 3 | `FactorICE` | REAL | — | S | Fator de uso combinado do motor a combustão, de 0 a 1 |  | 0 a 1 |  |
+| 4 | `FactorEE` | REAL | — | S | Fator de uso combinado do motor elétrico, de 0 a 1 |  | 0 a 1 |  |
+| 5 | `NotesCPO` | TEXT | — | N | Justificativa |  |  |  |
+
+### D13_UserRecipe
+
+Receita de materiais do usuário (cabeçalho) · desde 0.11 · chave primária: **IDVMRU**
+
+Sua chave é usada em: D14_UserMaterialShare.
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDVMRU** | TEXT | PK | S | FK→D13 |  |  |  |
+| 2 | `DsVMRU` | TEXT | — | S | Nome da receita do usuário |  |  |  |
+| 3 | `IDVMRBase` (P15_VehicleMaterialRecipe) | TEXT | FK | S | S, FK→P15 |  |  |  |
+| 4 | `IDVPT` (P12_Powertrain) | TEXT | FK | S | S, FK→P12 |  |  |  |
+| 5 | `IDVDT` (P13_DesignType) | TEXT | ref | S | Carroceria típica |  |  |  |
+| 6 | `IDVS` (P14_VehicleSize) | TEXT | ref | S | Porte típico |  |  |  |
+| 7 | `Author` | TEXT | — | N | Autor do registro ou da alteração (nome informado na tela) |  |  |  |
+| 8 | `CreatedAt` | TEXT | — | N | Data e hora ISO 8601 |  |  |  |
+| 9 | `UpdatedAt` | TEXT | — | S | Data e hora da alteração |  |  |  |
+| 10 | `NotesU` | TEXT | — | N | Observações |  |  |  |
+
+### D14_UserMaterialShare
+
+Linhas da receita do usuário · desde 0.11 · chave primária: **IDVMRU + IDGG + IDM**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDVMRU** (D13_UserRecipe) | TEXT | PK · FK | S | FK→D13 |  |  |  |
+| 2 | **IDGG** (P04_GreetGroup) | TEXT | PK · FK | S | FK→P04 |  |  |  |
+| 3 | **IDM** (P09_Material) | TEXT | PK · FK | S | FK→P09 |  |  |  |
+| 4 | `MshareGG` | REAL | — | S | REAL, ≥ 0 |  | >= 0 |  |
+| 5 | `SourceU` | TEXT | — | N | obrigatório quando difere da receita-base |  |  |  |
+| 6 | `ChangedBy` | TEXT | — | N | Autor da alteração |  |  |  |
+| 7 | `ChangedAt` | TEXT | — | N | Data e hora da alteração (ISO 8601) |  |  |  |
+
+### D15_UserBatteryModel
+
+Modelo de bateria do usuário · desde 0.11 · chave primária: **IDBMdU**
+
+Sua chave é usada em: D16_UserBatteryShare.
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDBMdU** | TEXT | PK | S | Modelo de bateria do usuário (prefixo UB-) |  |  |  |
+| 2 | `DsBMdU` | TEXT | — | S | Nome do modelo de bateria do usuário |  |  |  |
+| 3 | `IDBMdBase` (P19_BatteryModel) | TEXT | FK | S | FK→P19 |  |  |  |
+| 4 | `IDVPT` (P12_Powertrain) | TEXT | FK | N | Trem de força típico da receita |  |  |  |
+| 5 | `IDBTe` (P18_BatteryTechnology) | TEXT | FK | N | Tecnologia |  |  |  |
+| 6 | `RefEnergy` | REAL | — | N | Capacidade de referência | kWh |  |  |
+| 7 | `RefPower` | REAL | — | N | Potência de referência | kW |  |  |
+| 8 | `RefWeight` | REAL | — | N | `HEV`: `RefPower × PowerDensity`; demais: `RefEnergy × EnergyDensity` | kg |  |  |
+| 9 | `Origin` | TEXT | — | S | `Typed` (decisão 3) |  |  |  |
+| 10 | `Author` | TEXT | — | N | Autor do registro ou da alteração (nome informado na tela) |  |  |  |
+| 11 | `CreatedAt` | TEXT | — | N | Data e hora ISO 8601 |  |  |  |
+| 12 | `UpdatedAt` | TEXT | — | N | Data e hora da alteração |  |  |  |
+
+### D16_UserBatteryShare
+
+Composição do modelo de bateria do usuário · desde 0.11 · chave primária: **IDBMdU + IDGG + IDM**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDBMdU** (D15_UserBatteryModel) | TEXT | PK · FK | S | Modelo de bateria do usuário |  |  |  |
+| 2 | **IDGG** (P04_GreetGroup) | TEXT | PK · FK | S | Grupo GREET: `A`, `B`, `C`, `D`, `E`, `F`, `G`, `H`, `Iaux`, `Iprinc`, `J`, `K` |  |  |  |
+| 3 | **IDM** (P09_Material) | TEXT | PK · FK | S | Material. **É texto**: além de códigos numéricos, a base usa `4a`, `4b`, `46a` e `46b` |  |  |  |
+| 4 | `BMshareGG` | REAL | — | S | Participação mássica; renomeada de `BMshare` (divergência 1) | fração | >= 0 |  |
+
+### D17_UserAssemblyVersion
+
+Versão de montagem do usuário · desde 0.11 · chave primária: **IDAPVU**
+
+Sua chave é usada em: D18_UserAssemblyEnergy.
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDAPVU** | TEXT | PK | S | Versão de montagem do usuário (prefixo UA-) |  |  |  |
+| 2 | `DsAPVU` | TEXT | — | S | Nome da versão de montagem do usuário |  |  |  |
+| 3 | `Method` | TEXT | — | S | `fixed`, `from_EF`, `process` |  | 'fixed', 'from_EF', 'process' |  |
+| 4 | `FixedGHGPerVehicle` | REAL | — | N | Valor agregado, quando `Method = fixed` | kg CO₂e/veículo |  |  |
+| 5 | `Origin` | TEXT | — | S | `Typed` (decisão 3) |  |  |  |
+| 6 | `Author` | TEXT | — | N | Autor do registro ou da alteração (nome informado na tela) |  |  |  |
+| 7 | `CreatedAt` | TEXT | — | N | Data e hora ISO 8601 |  |  |  |
+| 8 | `UpdatedAt` | TEXT | — | N | Data e hora da alteração |  |  |  |
+
+### D18_UserAssemblyEnergy
+
+Energia de montagem da versão do usuário · desde 0.11 · chave primária: **IDAPVU + IDAP + IDFuel**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDAPVU** (D17_UserAssemblyVersion) | TEXT | PK · FK | S | Versão de montagem do usuário |  |  |  |
+| 2 | **IDAP** (P21_AssemblyProcess) | INTEGER | PK · FK | S | Processo de montagem |  |  |  |
+| 3 | **IDFuel** (P24_EnergyCarrier) | TEXT | PK · FK | S | Portador de energia |  |  |  |
+| 4 | `EnergyPerVehicle` | REAL | — | S | Energia do processo por veículo | MJ/veículo | >= 0 |  |
+| 5 | `FuelShare` | REAL | — | S | Participação do portador no processo | fração | 0 a 1 |  |
+
+### D19_EFChangeLog
+
+Histórico de alterações dos fatores de emissão · desde 0.11 · chave primária: **IDLog**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDLog** | INTEGER | PK | S | Número da alteração no histórico |  |  |  |
+| 2 | `IDEFV` (P10_EFVersion ou D04_UserEFVersion) | TEXT | ref | S | Versão dos fatores: `G22`, `G23`, `G24`, `BR25BR`, `BR25m`, `BR25GLO`, … |  |  |  |
+| 3 | `IDM` (P09_Material) | TEXT | ref | S | Material. **É texto**: além de códigos numéricos, a base usa `4a`, `4b`, `46a` e `46b` |  |  |  |
+| 4 | `Action` | TEXT | — | S | `edit`, `override`, `restore`, `remove`, `import` |  | 'edit', 'override', 'restore', 'remove', 'import' |  |
+| 5 | `OldEF` | REAL | — | N | Fator anterior (kg CO₂e por unidade) |  |  |  |
+| 6 | `NewEF` | REAL | — | N | Fator novo (kg CO₂e por unidade) |  |  |  |
+| 7 | `Author` | TEXT | — | N | Autor do registro ou da alteração (nome informado na tela) |  |  |  |
+| 8 | `ChangedAt` | TEXT | — | S | Data e hora da alteração (ISO 8601) |  |  |  |
+| 9 | `Reason` | TEXT | — | N | Motivo e procedência informados para a alteração |  |  |  |
+
+### D20_UserMassParamVersion
+
+Conjunto de parâmetros de massa do usuário · desde 0.11 · chave primária: **IDMPVU**
+
+Sua chave é usada em: D21_UserMassParam.
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDMPVU** | TEXT | PK | S | Conjunto de parâmetros de massa do usuário (prefixo UM-) |  |  |  |
+| 2 | `DsMPVU` | TEXT | — | S | Nome do conjunto |  |  |  |
+| 3 | `IDMPVBase` (P05_MassParamVersion) | INTEGER | FK | S | FK→P05 |  |  |  |
+| 4 | `Origin` | TEXT | — | S | `Own` |  |  |  |
+| 5 | `Author` | TEXT | — | N | Autor do registro ou da alteração (nome informado na tela) |  |  |  |
+| 6 | `CreatedAt` | TEXT | — | N | Data e hora ISO 8601 |  |  |  |
+| 7 | `NotesMPV` | TEXT | — | N | Observações |  |  |  |
+
+### D21_UserMassParam
+
+Valores do conjunto de parâmetros de massa do usuário · desde 0.11 · chave primária: **IDMPVU + IDSG**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDMPVU** (D20_UserMassParamVersion) | TEXT | PK · FK | S | Conjunto de parâmetros de massa do usuário |  |  |  |
+| 2 | **IDSG** (P02_VehicleSubgroup) | INTEGER | PK · FK | S | Subgrupo do veículo (1 a 43) |  |  |  |
+| 3 | `Beta` | REAL | — | N | Expoente da lei de escala; `Beta ≥ 0` |  |  |  |
+| 4 | `GCR` | REAL | — | N | Valor de referência do parâmetro; `GCR > 0` | conf. `utGCR` |  |  |
+| 5 | `utGCR` | TEXT | — | N | Unidade de `GCR` |  |  |  |
+| 6 | `MR` | REAL | — | N | Massa de referência; `MR ≥ 0` | kg |  |  |
+| 7 | `fLM` | REAL | — | N | Fator de leveza; padrão `1,0`; ver §15.3 do Documento 1 |  |  |  |
+| 8 | `Reference` | TEXT | — | N | Fonte do parâmetro |  |  |  |
+| 9 | `ChangedBy` | TEXT | — | N | Autor da alteração |  |  |  |
+| 10 | `ChangedAt` | TEXT | — | N | Data e hora da alteração (ISO 8601) |  |  |  |
+
+### D22_FormatSetting
+
+Formato de exibição dos números (T47) · desde 0.11 · chave primária: **SettingKey**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **SettingKey** | TEXT | PK | S | PK; hoje só `format` |  |  |  |
+| 2 | `SettingValue` | TEXT | — | S | Valor da configuração de formato (casas, unidade, separador) |  |  |  |
+
+## Tabelas de cálculo (C) — derivadas, recalculáveis
+
+### C01_MassBySubgroup
+
+Massa por subgrupo · desde 0.9 · chave primária: **IDV + IDEA + IDSG**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDV** (D01_Vehicle) | INTEGER | PK · ref | S | Veículo |  |  |  |
+| 2 | **IDEA** (D02_EvaluationAlternative) | INTEGER | PK · ref | S | Alternativa de avaliação |  |  |  |
+| 3 | **IDSG** (P02_VehicleSubgroup) | INTEGER | PK · ref | S | Subgrupo do veículo (1 a 43) |  |  |  |
+| 4 | `IDGG` (P04_GreetGroup) | TEXT | ref | S | Grupo GREET: `A`, `B`, `C`, `D`, `E`, `F`, `G`, `H`, `Iaux`, `Iprinc`, `J`, `K` |  |  |  |
+| 5 | `IDVP` (P07_VehicleParam) | INTEGER | ref | S | Parâmetro do veículo (2 a 42) |  |  |  |
+| 6 | `GC` | REAL | — | S | Valor do parâmetro | conf. `P07.utVP` |  |  |
+| 7 | `Beta` | REAL | — | S | Expoente da lei de escala; `Beta ≥ 0` |  |  |  |
+| 8 | `GCR` | REAL | — | S | Valor de referência do parâmetro; `GCR > 0` | conf. `utGCR` |  |  |
+| 9 | `MR` | REAL | — | S | Massa de referência; `MR ≥ 0` | kg |  |  |
+| 10 | `fLM` | REAL | — | S | Fator de leveza; padrão `1,0`; ver §15.3 do Documento 1 |  |  |  |
+| 11 | `ME` | REAL | — | S | Massa estimada do subgrupo, ME = MR·(GC/GCR)^β·fLM (kg) |  |  |  |
+
+### C02_MassByGroup
+
+Massa por grupo GREET, com a calibração · desde 0.9 · chave primária: **IDV + IDEA + IDGG**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDV** (D01_Vehicle) | INTEGER | PK · ref | S | Veículo |  |  |  |
+| 2 | **IDEA** (D02_EvaluationAlternative) | INTEGER | PK · ref | S | Alternativa de avaliação |  |  |  |
+| 3 | **IDGG** (P04_GreetGroup) | TEXT | PK · ref | S | Grupo GREET: `A`, `B`, `C`, `D`, `E`, `F`, `G`, `H`, `Iaux`, `Iprinc`, `J`, `K` |  |  |  |
+| 4 | `MassIDGG` | REAL | — | S | Massa do grupo GREET usada no cálculo (kg) |  |  |  |
+| 5 | `EstimatedMassKg` | REAL | — | N | Massa estimada do grupo antes da calibração (kg) |  |  | +0.11 |
+| 6 | `CalibrationKg` | REAL | — | S | Parcela da calibração de massa atribuída ao grupo (só carroceria e chassi; kg) |  |  | +0.11 |
+| 7 | `FinalMassKg` | REAL | — | N | Massa final do grupo após a calibração (kg) |  |  | +0.11 |
+
+### C03_MassByMaterialGroup
+
+Massa por material e grupo · desde 0.9 · chave primária: **IDV + IDEA + IDGG + IDM**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDV** (D01_Vehicle) | INTEGER | PK · ref | S | Veículo |  |  |  |
+| 2 | **IDEA** (D02_EvaluationAlternative) | INTEGER | PK · ref | S | Alternativa de avaliação |  |  |  |
+| 3 | **IDGG** (P04_GreetGroup) | TEXT | PK · ref | S | Grupo GREET: `A`, `B`, `C`, `D`, `E`, `F`, `G`, `H`, `Iaux`, `Iprinc`, `J`, `K` |  |  |  |
+| 4 | **IDM** (P09_Material) | TEXT | PK · ref | S | Material. **É texto**: além de códigos numéricos, a base usa `4a`, `4b`, `46a` e `46b` |  |  |  |
+| 5 | `MshareGG` | REAL | — | S | Participação mássica; `0 ≤ MshareGG ≤ 1` | fração |  |  |
+| 6 | `MassIDMpGG` | REAL | — | S | Massa do material no grupo GREET (kg) |  |  |  |
+
+### C04_GHGByMaterialGroup
+
+GEE por material e grupo · desde 0.9 · chave primária: **IDV + IDEA + IDGG + IDM**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDV** (D01_Vehicle) | INTEGER | PK · ref | S | Veículo |  |  |  |
+| 2 | **IDEA** (D02_EvaluationAlternative) | INTEGER | PK · ref | S | Alternativa de avaliação |  |  |  |
+| 3 | **IDGG** (P04_GreetGroup) | TEXT | PK · ref | S | Grupo GREET: `A`, `B`, `C`, `D`, `E`, `F`, `G`, `H`, `Iaux`, `Iprinc`, `J`, `K` |  |  |  |
+| 4 | **IDM** (P09_Material) | TEXT | PK · ref | S | Material. **É texto**: além de códigos numéricos, a base usa `4a`, `4b`, `46a` e `46b` |  |  |  |
+| 5 | `EF` | REAL | — | N | Fator de emissão; `EF ≥ 0` | conf. `P09.EFBasis` |  |  |
+| 6 | `GHGIDMpGG` | REAL | — | S | Emissão do material no grupo (kg CO₂e) |  |  |  |
+| 7 | `HasFactor` | INTEGER | — | S | 1 se o material tem fator de emissão na versão escolhida |  |  |  |
+
+### C05_GHGByGroup
+
+GEE por grupo · desde 0.9 · chave primária: **IDV + IDEA + IDGG**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDV** (D01_Vehicle) | INTEGER | PK · ref | S | Veículo |  |  |  |
+| 2 | **IDEA** (D02_EvaluationAlternative) | INTEGER | PK · ref | S | Alternativa de avaliação |  |  |  |
+| 3 | **IDGG** (P04_GreetGroup) | TEXT | PK · ref | S | Grupo GREET: `A`, `B`, `C`, `D`, `E`, `F`, `G`, `H`, `Iaux`, `Iprinc`, `J`, `K` |  |  |  |
+| 4 | `GHGIDGG` | REAL | — | S | Emissão do grupo GREET (kg CO₂e) |  |  |  |
+
+### C06_BatteryMassByMaterial
+
+Massa da bateria por material · desde 0.9 · chave primária: **IDV + IDEA + IDBMd + IDGG + IDM**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDV** (D01_Vehicle) | INTEGER | PK · ref | S | Veículo |  |  |  |
+| 2 | **IDEA** (D02_EvaluationAlternative) | INTEGER | PK · ref | S | Alternativa de avaliação |  |  |  |
+| 3 | **IDBMd** (P19_BatteryModel ou P58_GenericBatteryModel) | TEXT | PK · ref | S | Modelo de bateria; `'NA'` = veículo sem bateria de tração |  |  |  |
+| 4 | **IDGG** (P04_GreetGroup) | TEXT | PK · ref | S | Grupo GREET: `A`, `B`, `C`, `D`, `E`, `F`, `G`, `H`, `Iaux`, `Iprinc`, `J`, `K` |  |  |  |
+| 5 | **IDM** (P09_Material) | TEXT | PK · ref | S | Material. **É texto**: além de códigos numéricos, a base usa `4a`, `4b`, `46a` e `46b` |  |  |  |
+| 6 | `BMshareGG` | REAL | — | S | Participação mássica; renomeada de `BMshare` (divergência 1) | fração |  |  |
+| 7 | `MassIDMpGGB` | REAL | — | S | Massa do material na bateria (kg) |  |  |  |
+
+### C07_BatteryGHGByMaterial
+
+GEE da bateria por material · desde 0.9 · chave primária: **IDV + IDEA + IDBMd + IDGG + IDM**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDV** (D01_Vehicle) | INTEGER | PK · ref | S | Veículo |  |  |  |
+| 2 | **IDEA** (D02_EvaluationAlternative) | INTEGER | PK · ref | S | Alternativa de avaliação |  |  |  |
+| 3 | **IDBMd** (P19_BatteryModel ou P58_GenericBatteryModel) | TEXT | PK · ref | S | Modelo de bateria; `'NA'` = veículo sem bateria de tração |  |  |  |
+| 4 | **IDGG** (P04_GreetGroup) | TEXT | PK · ref | S | Grupo GREET: `A`, `B`, `C`, `D`, `E`, `F`, `G`, `H`, `Iaux`, `Iprinc`, `J`, `K` |  |  |  |
+| 5 | **IDM** (P09_Material) | TEXT | PK · ref | S | Material. **É texto**: além de códigos numéricos, a base usa `4a`, `4b`, `46a` e `46b` |  |  |  |
+| 6 | `EF` | REAL | — | N | Fator de emissão; `EF ≥ 0` | conf. `P09.EFBasis` |  |  |
+| 7 | `GHGIDMpGGB` | REAL | — | S | Emissão do material na bateria (kg CO₂e) |  |  |  |
+| 8 | `HasFactor` | INTEGER | — | S | 1 se o material tem fator de emissão na versão escolhida |  |  |  |
+
+### C10_MassGHGByGroup
+
+Massa e GEE por grupo · desde 0.9 · chave primária: **IDV + IDEA + IDGG**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDV** (D01_Vehicle) | INTEGER | PK · ref | S | Veículo |  |  |  |
+| 2 | **IDEA** (D02_EvaluationAlternative) | INTEGER | PK · ref | S | Alternativa de avaliação |  |  |  |
+| 3 | **IDGG** (P04_GreetGroup) | TEXT | PK · ref | S | Grupo GREET: `A`, `B`, `C`, `D`, `E`, `F`, `G`, `H`, `Iaux`, `Iprinc`, `J`, `K` |  |  |  |
+| 4 | `MassIDGG` | REAL | — | S | Massa do grupo GREET, veículo e bateria (kg) |  |  |  |
+| 5 | `GHGIDGG` | REAL | — | S | Emissão do grupo GREET (kg CO₂e) |  |  |  |
+
+### C11_MassGHGByMaterial
+
+Massa e GEE por material · desde 0.9 · chave primária: **IDV + IDEA + IDM**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDV** (D01_Vehicle) | INTEGER | PK · ref | S | Veículo |  |  |  |
+| 2 | **IDEA** (D02_EvaluationAlternative) | INTEGER | PK · ref | S | Alternativa de avaliação |  |  |  |
+| 3 | **IDM** (P09_Material) | TEXT | PK · ref | S | Material. **É texto**: além de códigos numéricos, a base usa `4a`, `4b`, `46a` e `46b` |  |  |  |
+| 4 | `MassIDM` | REAL | — | S | Massa do material no veículo (kg) |  |  |  |
+| 5 | `GHGIDM` | REAL | — | S | Emissão do material no veículo (kg CO₂e) |  |  |  |
+
+### C12_MassGHGByVehicle
+
+Massa e GEE do veículo · desde 0.9 · chave primária: **IDV + IDEA**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDV** (D01_Vehicle) | INTEGER | PK · ref | S | Veículo |  |  |  |
+| 2 | **IDEA** (D02_EvaluationAlternative) | INTEGER | PK · ref | S | Alternativa de avaliação |  |  |  |
+| 3 | `MassIDV` | REAL | — | S | Massa total do veículo (kg) |  |  |  |
+| 4 | `GHGIDV` | REAL | — | S | Emissão dos materiais do veículo (kg CO₂e) |  |  |  |
+
+### C13_AssemblyGHG
+
+GEE da montagem por processo · desde 0.9 · chave primária: **IDV + IDEA + IDAP**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDV** (D01_Vehicle) | INTEGER | PK · ref | S | Veículo |  |  |  |
+| 2 | **IDEA** (D02_EvaluationAlternative) | INTEGER | PK · ref | S | Alternativa de avaliação |  |  |  |
+| 3 | **IDAP** (P21_AssemblyProcess) | INTEGER | PK · ref | S | Processo de montagem |  |  |  |
+| 4 | `EnergyPerVehicle` | REAL | — | S | Energia do processo por veículo | MJ/veículo |  |  |
+| 5 | `GHGAssembly` | REAL | — | S | Emissão do processo de montagem (kg CO₂e por veículo) |  |  |  |
+
+### C14_CradleToGate
+
+Total do berço ao portão · desde 0.9 · chave primária: **IDV + IDEA**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDV** (D01_Vehicle) | INTEGER | PK · ref | S | Veículo |  |  |  |
+| 2 | **IDEA** (D02_EvaluationAlternative) | INTEGER | PK · ref | S | Alternativa de avaliação |  |  |  |
+| 3 | `MassIDV` | REAL | — | S | Massa total do veículo (kg) |  |  |  |
+| 4 | `GHGMaterials` | REAL | — | S | Emissão dos materiais (kg CO₂e) |  |  |  |
+| 5 | `GHGAssembly` | REAL | — | S | Emissão da montagem (kg CO₂e) |  |  |  |
+| 6 | `GHGCradleToGate` | REAL | — | S | Total do berço ao portão, materiais + montagem (kg CO₂e) |  |  |  |
+| 7 | `GHGperKg` | REAL | — | N | Intensidade: total dividido pela massa (kg CO₂e/kg) |  |  |  |
+| 8 | `MassNoFactor` | REAL | — | S | Massa de materiais sem fator de emissão (kg) |  |  |  |
+| 9 | `ShareNoFactor` | REAL | — | S | Fração da massa sem fator de emissão |  |  |  |
+
+### C15_Replacement
+
+Reposições da manutenção (T16) · desde 0.11 · chave primária: **RunID + IDCase + IDMI + EventIndex**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **RunID** (D09_Run) | TEXT | PK · FK | S | Identificador da execução (UUID) |  |  |  |
+| 2 | `IDA` (D07_AnalysisVehicle) | INTEGER | FK | S | Análise |  |  |  |
+| 3 | **IDCase** (D07_AnalysisVehicle) | INTEGER | PK · FK | S | Ordem do caso, de 1 a 7 |  |  |  |
+| 4 | **IDMI** (P31_MaintenanceItem) | TEXT | PK · FK | S | `TIRE`, `BATT_AUX`, `BATT_TRAC`, `FLD_77` a `FLD_83` |  |  |  |
+| 5 | **EventIndex** | INTEGER | PK | S | Número da reposição ao longo da vida (1, 2, …) |  | >= 1 |  |
+| 6 | `EventKm` | REAL | — | S | Quilometragem em que a reposição ocorre (km) |  |  |  |
+| 7 | `GHGkg` | REAL | — | S | Emissão da reposição (kg CO₂e) |  |  |  |
+
+### C16_EndOfLife
+
+Fim de vida (T17) · desde 0.11 · chave primária: **RunID + IDCase**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **RunID** (D09_Run) | TEXT | PK · FK | S | Identificador da execução (UUID) |  |  |  |
+| 2 | `IDA` (D07_AnalysisVehicle) | INTEGER | FK | S | Análise |  |  |  |
+| 3 | **IDCase** (D07_AnalysisVehicle) | INTEGER | PK · FK | S | Ordem do caso, de 1 a 7 |  |  |  |
+| 4 | `EoLMethod` | TEXT | — | S | Método de fim de vida (B1, T17): `GLIDER_BATTERY` (padrão), `AGGREGATE_VEHICLE` ou `EXCLUDED`. Coluna acrescentada na 0.11 |  | 'GLIDER_BATTERY', 'AGGREGATE_VEHICLE', 'EXCLUDED' |  |
+| 5 | `GliderMassKg` | REAL | — | N | Massa do glider (veículo sem bateria de tração; kg) |  |  |  |
+| 6 | `BatteryKWh` | REAL | — | N | Energia da bateria de tração (kWh) |  |  |  |
+| 7 | `FactorGlider` | REAL | — | N | Fator de fim de vida do glider (kg CO₂e/kg) |  |  |  |
+| 8 | `FactorBattery` | REAL | — | N | Fator de fim de vida da bateria (kg CO₂e/kWh) |  |  |  |
+| 9 | `FactorVehicle` | REAL | — | N | Fator agregado por veículo da lista BR23, quando o método é AGGREGATE_VEHICLE |  |  |  |
+| 10 | `GHGEoL` | REAL | — | S | Emissão de fim de vida (kg CO₂e) |  |  |  |
+
+### C34_MassValidation
+
+Validação de massa contra o fabricante (T38) · desde 0.11 · chave primária: **RunID + IDCase**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **RunID** (D09_Run) | TEXT | PK · FK | S | Identificador da execução (UUID) |  |  |  |
+| 2 | `IDA` (D07_AnalysisVehicle) | INTEGER | FK | S | Análise |  |  |  |
+| 3 | **IDCase** (D07_AnalysisVehicle) | INTEGER | PK · FK | S | Ordem do caso, de 1 a 7 |  |  |  |
+| 4 | `IDV` (D01_Vehicle) | INTEGER | ref | S | Veículo |  |  |  |
+| 5 | `IDEA` (D02_EvaluationAlternative) | INTEGER | ref | S | Alternativa de avaliação |  |  |  |
+| 6 | `MassBasis` | TEXT | — | N | Declared quando há massa declarada pelo fabricante; Estimated quando não há |  |  |  |
+| 7 | `DeclaredMassKg` | REAL | — | N | Massa declarada do caso, kg (B1, T38). Nulo: sem declarada. Coluna da 0.11 |  |  |  |
+| 8 | `CalculatedMassKg` | REAL | — | S | Massa estimada pelo M1 (kg) |  |  |  |
+| 9 | `DiffKg` | REAL | — | N | Diferença declarada − estimada (kg) |  |  |  |
+| 10 | `DiffPct` | REAL | — | N | Diferença relativa à massa declarada |  |  |  |
+| 11 | `AdjustmentKg` | REAL | — | S | Ajuste aplicado (automático ou manual, com sinal; kg) |  |  |  |
+| 12 | `ResidualKg` | REAL | — | N | Diferença que resta depois do ajuste (kg) |  |  |  |
+| 13 | `DeclaredSource` | TEXT | — | N | Origem da massa declarada. Coluna da 0.11 |  |  |  |
+| 14 | `BodyShare` | REAL | — | N | s usado |  |  |  |
+| 15 | `BodyShareEstimated` | REAL | — | N | Parcela s da carroceria no ajuste, pelas massas estimadas (0 a 1) |  |  |  |
+| 16 | `BodyShareReference` | REAL | — | N | s do GREET para a receita, `P63`; só referência, nulo se a receita não está em `P63` |  |  |  |
+| 17 | `BodyChassisMassBefore` | REAL | — | N | Massa de carroceria + chassi antes do ajuste (kg) |  |  |  |
+| 18 | `BodyChassisMassAfter` | REAL | — | N | Massa de carroceria + chassi depois do ajuste (kg) |  |  |  |
+
+### C35_VehicleLifeStage
+
+Vida do veículo por estágio (T18) · desde 0.11 · chave primária: **RunID + IDCase + Stage + SubStage**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **RunID** (D09_Run) | TEXT | PK · FK | S | Identificador da execução (UUID) |  |  |  |
+| 2 | `IDA` (D07_AnalysisVehicle) | INTEGER | FK | S | Análise |  |  |  |
+| 3 | **IDCase** (D07_AnalysisVehicle) | INTEGER | PK · FK | S | Ordem do caso, de 1 a 7 |  |  |  |
+| 4 | `IDV` (D01_Vehicle) | INTEGER | ref | S | Veículo |  |  |  |
+| 5 | **Stage** | TEXT | PK | S | `INITIAL_PRODUCTION`, `LIFETIME_REPLACEMENTS`, `END_OF_LIFE` |  | 'INITIAL_PRODUCTION', 'LIFETIME_REPLACEMENTS', 'END_OF_LIFE' |  |
+| 6 | **SubStage** | TEXT | PK | S | Subestágio dentro do estágio (vazio quando não há) |  |  |  |
+| 7 | `GHGkg` | REAL | — | S | Emissão do estágio (kg CO₂e) |  |  |  |
+| 8 | `SourceCell` | TEXT | — | N | Célula de origem |  |  |  |
+| 9 | `Method` | TEXT | — | N | `from_EF` (lê o `IDM 99` de `P11` na versão `IDEFV` do cenário — **padrão**), `process` (calcula por `P22` × `P25`) ou `fixed` (usa o valor agregado) |  |  |  |
+| 10 | `Note` | TEXT | — | N | Observação do cálculo |  |  |  |
+
+## Tabelas de resultado (R)
+
+### R45_PowertrainSummary
+
+Resultado da rodada por caso e indicador · desde 0.10 · chave primária: **RunID + CaseKey + IDInd**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **RunID** (D09_Run) | TEXT | PK · FK | S | Rodada |  |  |  |
+| 2 | **CaseKey** | TEXT | PK | S | Caso, como congelado na rodada |  |  |  |
+| 3 | `IDVPT` (P12_Powertrain) | TEXT | FK | S | Motorização do caso |  |  |  |
+| 4 | **IDInd** (P51_OutputIndicator) | TEXT | PK · FK | S | Indicador |  |  |  |
+| 5 | `Value` | REAL | — | N | Valor numérico |  |  |  |
+| 6 | `ValueText` | TEXT | — | N | Valor textual |  |  |  |
+| 7 | `ValueOrigin` | TEXT | — | S | Selo de origem: `Calculated`, `ExcelReference` ou `Preview` |  | 'Calculated', 'ExcelReference', 'Preview' |  |
+
+## Tabelas de metadados (M)
+
+### M00_BaseInfo
+
+Identificação da base de referência (versão do esquema, hash, origem) · desde 0.9 · chave primária: **Key**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **Key** | TEXT | PK | S | Chave da informação (SchemaVersion, ParamBaseHash, SourceWorkbook, BuiltAt…) |  |  |  |
+| 2 | `Value` | TEXT | — | N | Valor da informação |  |  |  |
+
+### M01_RunMetadata
+
+Metadados de cada execução do cálculo · desde 0.9 · chave primária: **RunID**
+
+Sua chave é usada em: D09_Run, M02_ValidationLog.
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **RunID** | TEXT | PK | S | Identificador da execução (UUID) |  |  |  |
+| 2 | `RunTimestamp` | TEXT | — | S | Data e hora ISO 8601 |  |  |  |
+| 3 | `CalculatorVersion` | TEXT | — | S | Versão da calculadora |  |  |  |
+| 4 | `ParamBaseHash` | TEXT | — | S | SHA-256 da base de parâmetros |  |  |  |
+| 5 | `ProjectName` | TEXT | — | N | Nome do projeto do usuário |  |  |  |
+| 6 | `ValidationStatus` | TEXT | — | S | `OK` ou `FALHA`, com a lista de invariantes violados |  |  |  |
+
+### M02_ValidationLog
+
+Registro das verificações de cada execução · desde 0.9 · chave primária: **—**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | `RunID` (M01_RunMetadata) | TEXT | FK | S | Identificador da execução (UUID) |  |  |  |
+| 2 | `Severity` | TEXT | — | S | Gravidade: INFO, AVISO ou ERRO |  | 'INFO', 'AVISO', 'ERRO' |  |
+| 3 | `RuleID` | TEXT | — | S | Regra de integridade verificada (I1, I2, …) |  |  |  |
+| 4 | `Message` | TEXT | — | S | Mensagem da verificação |  |  |  |
+| 5 | `Context` | TEXT | — | N | Contexto (tabela, chave) |  |  |  |
+
+### M03_Project
+
+Identidade do projeto (uma linha) · desde 0.10 · chave primária: **ProjectID**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **ProjectID** | TEXT | PK | S | `PRJ-` mais oito caracteres. O alfabeto exclui `0`, `O`, `1` e `I`, que se confundem |  |  |  |
+| 2 | `ProjectName` | TEXT | — | S | Nome dado pelo usuário |  |  |  |
+| 3 | `Domain` | TEXT | — | S | `LV` |  | 'LV' |  |
+| 4 | `OwnerLabel` | TEXT | — | N | Rótulo de quem criou. Não é credencial |  |  |  |
+| 5 | `CreatedAt` | TEXT | — | S | Data e hora ISO 8601 |  |  |  |
+| 6 | `CopiedFromProjectID` | TEXT | — | N | Projeto de origem, quando criado por *Save as* |  |  |  |
+| 7 | `SchemaVersion` | TEXT | — | S | Versão do esquema (`0.10`) |  |  |  |
+| 8 | `IsExample` | INTEGER | — | S | 1 para projeto de exemplo, aberto em leitura |  | 0, 1 |  |
+
+## Contas (arquivo separado, fora do Git)
+
+### Account
+
+Contas locais e papéis Master/User (arquivo de contas, fora do Git) · desde 0.12 · chave primária: **Email**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **Email** | TEXT | PK | S | E-mail da conta (identificador, normalizado em minúsculas) |  |  |  |
+| 2 | `PasswordHash` | TEXT | — | S | Hash da senha (PBKDF2-SHA256) |  |  |  |
+| 3 | `Salt` | TEXT | — | S | Sal aleatório do hash |  |  |  |
+| 4 | `Iterations` | INTEGER | — | S | Número de iterações do PBKDF2 (200.000) |  |  |  |
+| 5 | `Role` | TEXT | — | S | Papel: Master ou User |  | 'Master', 'User' |  |
+| 6 | `Failures` | INTEGER | — | S | Tentativas de senha erradas seguidas |  |  |  |
+| 7 | `LockedUntil` | REAL | — | S | Instante até o qual a conta fica bloqueada (5 falhas → 300 s) |  |  |  |
+| 8 | `CreatedAt` | REAL | — | S | Instante de criação da conta (época Unix) |  |  |  |
+
+## Observações
+
+- `IDEFV` vem de `P10_EFVersion` (listas da base) ou de `D04_UserEFVersion` (listas do usuário); `IDBMd`, de `P19_BatteryModel` ou de `P58_GenericBatteryModel`.
+- `IDMS` tem dois sentidos sem ligação entre si: cenário de manutenção (`D10_MaintenanceScenario`) e linha de licenciamento (`P47_MarketSales`).
+- `CaseKey`, `Route`, `Seq` e `ReviewDate` repetem nomes entre tabelas sem formar vínculo de chave.
+- `M00_BaseInfo` é criada pelo carregador da base (`tools/make_db.py`); `Account` fica no arquivo de contas local (`local_accounts.sqlite`), fora do Git.
+- `M02_ValidationLog` não tem chave primária declarada: é um registro sequencial por execução.

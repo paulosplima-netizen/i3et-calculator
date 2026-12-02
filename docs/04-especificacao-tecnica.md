@@ -229,9 +229,11 @@ elif basis == "vehicle":ghg = ef                            # ex.: IDM 99 (monta
 
 ## 4. Interface do usuário
 
-**A interface é em inglês.** A documentação permanece em português, e os nomes de tabelas e colunas já eram em inglês — de modo que a tela, o dado e o relatório falam a mesma língua. Um glossário português–inglês dos termos de tela está previsto em `docs/glossario.md` (ainda não escrito — ver §4.9), para que o material didático em português possa apontar para os rótulos que o usuário vê.
+> **Telas em uso: ver `docs/14-catalogo-de-telas.md`.** Desde 02/12/2026 a descrição das telas como estão no aplicativo — uma ficha por tela, com captura, blocos e controles, tabelas lidas e gravadas e a comparação com a tela revisada — fica no catálogo de telas, gerado a partir do código (`tools/doc_screens/`) e refeito a cada versão publicada (§8.1). A especificação-alvo de navegação e funções é o pacote *Interfaces Revisadas para o i3ET_T01-T46_20261116* (16/11/2026); toda tela criada ou alterada é comparada com a tela revisada correspondente (regra de 18/11/2026). A composição das tabelas lidas e gravadas está em `docs/13-inventario-de-tabelas.md`.
+>
+> Este capítulo mantém o que vale para todas as telas — princípios (§4.1), elementos comuns (§4.3), cadastro de veículo (§4.5), versões de fatores do usuário (§4.6) e sistema visual (§4.7) — e o registro das sete telas da 0.9.0 (§4.4), duas das quais seguem em uso como T09 e T10.
 
-Este capítulo descreve a interface com detalhe suficiente para reconstruí-la sem o código e sem ferramentas externas: a ordem dos blocos de cada tela, os controles, os textos, os valores padrão e o sistema visual. As capturas em `docs/interface/telas/` mostram o resultado na versão 0.9.0, no estado de referência (projeto recém-criado, veículo BP01).
+**A interface é em inglês.** A documentação permanece em português, e os nomes de tabelas e colunas já eram em inglês — de modo que a tela, o dado e o relatório falam a mesma língua. O glossário português–inglês dos rótulos de tela está em `docs/glossario.md` e na tela T07.
 
 ### 4.1 Princípios
 
@@ -242,30 +244,11 @@ Este capítulo descreve a interface com detalhe suficiente para reconstruí-la s
 
 ### 4.2 Estrutura e navegação
 
-`app.py` declara a navegação e nada mais; cada tela é um script em `pages/`, na ordem em que a análise acontece. O estado do projeto e os componentes compartilhados ficam em `ui/` (`ui/state.py`, `ui/components.py`), que importa `core` — nunca o contrário.
+`app.py` declara a navegação e nada mais; cada tela é um script em `pages/`. Os menus e a lista de telas ficam em `ui/navigation.py` (`SCREENS` e `MENUS`): cinco grupos na barra lateral — **Home**, **Analysis Parameters Setup**, **Results**, **Auxiliary Data** e **Help and export** — e cada tela tem um só menu de origem; os demais acessos são atalhos (`st.page_link`). O mapa completo, com o arquivo de cada tela, está no catálogo (`docs/14`, "Mapa de navegação"). O estado do projeto e os componentes compartilhados ficam em `ui/`, que importa `core` — nunca o contrário.
 
-| # | Tela | Arquivo | Ícone | Doc. 1 | Captura |
-|---|---|---|---|---|---|
-| 1 | **Home** | `pages/1_Home.py` | 🏠 | §1 | `interface/telas/1_Home.png` |
-| 2 | **Vehicles** | `pages/2_Vehicles.py` | 🚗 | §7 | `interface/telas/2_Vehicles.png` |
-| 3 | **Vehicle parameters** | `pages/3_Vehicle_parameters.py` | 🔧 | §7.2 | `interface/telas/3_Vehicle_parameters.png` |
-| 4 | **Scenario** | `pages/4_Scenario.py` | 🎛 | §3 e §6 | `interface/telas/4_Scenario.png` |
-| 5 | **Results** | `pages/5_Results.py` | 📊 | §8 a §14 | `interface/telas/5_Results.png` |
-| 6 | **Emission factors** | `pages/6_Emission_factors.py` | 🏭 | §16.4 | `interface/telas/6_Emission_factors.png` |
-| 7 | **Export** | `pages/7_Export.py` | 📤 | §6 deste documento | `interface/telas/7_Export.png` |
+**Primitivas.** O Streamlit não posiciona elementos livremente: a tela é uma coluna de blocos empilhados. As telas são montadas só com barra lateral, `st.columns` (com pesos), `st.tabs`, `st.expander`, `st.form`, `st.divider`, controles de entrada, `st.metric`, `st.dataframe`/`st.data_editor` e alertas (`st.info`, `st.success`, `st.warning`, `st.error`). A camada visual dos protótipos entra no fim do projeto, por `ui/theme.css`, `ui/theme.py` e `ui/blocks.py`, sem tocar `core/` (piloto na T01).
 
-A navegação fica na barra lateral, com a Home como página padrão. Todas as telas usam `layout="wide"`; o título de aba é `"<Tela> · i3ET Calculator"` (na Home, só `"i3ET Calculator"`).
-
-**Cabeçalho padrão** (`components.page`), nas telas 2 a 7, nesta ordem:
-
-1. `st.title` com o nome da tela;
-2. `st.caption` "Specified in docs/01-especificacao-funcional.md, <seção>";
-3. a *version bar* (§4.3);
-4. o painel de validação compacto (§4.3).
-
-Sem projeto aberto, o cabeçalho mostra só o título, a legenda e o aviso `st.info` "Open or create a project on the **Home** page first." — e a tela para aí.
-
-**Primitivas.** O Streamlit não posiciona elementos livremente: a tela é uma coluna de blocos empilhados. Toda tela desta calculadora é montada só com barra lateral, `st.columns` (com pesos), `st.tabs`, `st.expander`, `st.form`, `st.divider`, controles de entrada, `st.metric`, `st.dataframe`/`st.data_editor` e alertas (`st.info`, `st.success`, `st.warning`, `st.error`). `st.divider` separa blocos de assunto diferente; `st.subheader` abre cada bloco.
+**Cabeçalho das telas da 0.9.0** (`components.page`), ainda usado pela T09 e pela T10: `st.title` com o nome da tela; `st.caption` "Specified in docs/01-especificacao-funcional.md, <seção>"; a *version bar* (§4.3); o painel de validação compacto (§4.3). As telas da Fase A em diante usam `ui/flow.begin`: título, nome e `ProjectID` do projeto aberto e o modo (edição ou leitura), com o motivo quando a tela é de edição e o projeto está em leitura; a análise é escolhida por `flow.pick_analysis`.
 
 ### 4.3 Elementos comuns
 
@@ -295,7 +278,10 @@ Sem projeto aberto, o cabeçalho mostra só o título, a legenda e o aviso `st.i
 
 **Gráficos.** SVG em linha, gerado por `core/charts.py`, com o estilo de `ESTILO_GRAFICO` (`ui/components.py`) — ver §4.7. Sem dados: `st.caption` "Nothing to plot for this selection."
 
-### 4.4 As sete telas
+### 4.4 As sete telas da 0.9.0 (registro)
+
+As telas abaixo foram as da versão 0.9.0. Na 0.10.0 elas foram substituídas pelas telas T01 a T48 (`docs/14`), com esta correspondência: `1_Home` → T01; `2_Vehicles` → T09 (mesmo código); `3_Vehicle_parameters` → T10 (mesmo código); `4_Scenario` → absorvida pela T03; `5_Results` → T18; `6_Emission_factors` → T15; `7_Export` → T08. A descrição a seguir continua valendo para a T09 e a T10.
+
 
 Em cada tabela abaixo, os blocos estão na ordem em que aparecem, de cima para baixo. "Cabeçalho" é o cabeçalho padrão do §4.2.
 
@@ -449,17 +435,15 @@ Regras:
 
 ### 4.8 Como a interface é documentada e alterada
 
-Os arquivos de `docs/interface/`:
-
-| Caminho | O que é |
+| O quê | Onde |
 |---|---|
-| `telas/0_Home_sem_projeto.png` e `telas/1_Home.png` … `telas/7_Export.png` | capturas da 0.9.0 a 1440 px de largura, no estado de referência |
-| `sistema-visual/tokens.json`, `sistema-visual/README.md` | o sistema visual completo e suas regras |
-| `canvas/` | as pranchetas editáveis das sete telas, no formato do Claude Design (`.dc.html` e `canvas.json`) |
+| Telas em uso, uma ficha por tela, com captura e comparação com o protótipo | `docs/14-catalogo-de-telas.md` e `docs/interface/catalogo/` |
+| Gerador do catálogo (código, percurso do aplicativo, protótipos, montagem) | `tools/doc_screens/` (ver o `README.md` da pasta) |
+| Especificação-alvo das telas | pacote *Interfaces Revisadas para o i3ET_T01-T46_20261116*, na pasta Documentação |
+| Sistema visual | `docs/interface/sistema-visual/` e, para a camada final, `ui/theme.css` |
+| Capturas e pranchetas da 0.9.0 (registro) | `docs/interface/telas/` e `docs/interface/canvas/` |
 
-**A referência é este capítulo, junto com o código.** As pranchetas de `canvas/` são a superfície de trabalho para propor ajustes visuais — cor, tamanho, ordem, texto — e ficam também publicadas no Claude (artefatos "Telas da Calculadora Berço ao Portão" e "i3ET Calculator"). Elas não são necessárias para reconstruir a interface: tudo o que definem precisa estar dito aqui.
-
-**Fluxo de uma alteração:** ajustar ou comentar a prancheta → levar a mudança ao código (`.streamlit/config.toml`, `ui/components.py`, `core/export.py` ou `pages/`) → atualizar este capítulo, o `tokens.json` e as capturas → atualizar as pranchetas para voltarem a coincidir com o aplicativo.
+**Fluxo de uma alteração de tela:** especificar no documento do bloco (comparando com a tela revisada; acréscimos livres, descartes só com aprovação do autor) → programar em `pages/` e `ui/` → atualizar em `tools/doc_screens/fichas.py` a ficha da tela → na publicação da versão, refazer o catálogo (§8.1, passo 7).
 
 ### 4.9 Divergências entre a especificação anterior e a versão 0.9.0
 
@@ -686,6 +670,9 @@ Conforme §17.3 do Documento 1: implementar o núcleo apenas a partir destes qua
 4. Streamlit Community Cloud apontando para app.py na branch main
 5. cada push na main republica a aplicacao
 6. tags de versao e DOI via Zenodo para citacao academica
+7. antes da tag, regenerar a documentacao gerada a partir do codigo:
+   python tools/doc_inventory.py          (docs/13, inventario de tabelas)
+   tools/doc_screens/  -> docs/14         (catalogo de telas; ver o README da pasta)
 ```
 
 **Configuração no Streamlit Community Cloud.** Repositório

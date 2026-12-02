@@ -1,0 +1,1071 @@
+# Catálogo de telas do aplicativo i3ET Calculator
+
+**Gerado por** `tools/doc_screens/` · **código** 5ae73da 2026-11-24 · **data** 2026-12-02 · **telas em uso:** 26 · **referência de interface:** Interfaces Revisadas para o i3ET_T01-T46_20261116
+
+Este catálogo documenta as telas **como estão no aplicativo**, uma ficha por tela, e compara cada uma com a tela revisada que é a especificação-alvo desde 16/11/2026. Ele substitui, para as telas em uso, a descrição das sete telas da 0.9.0 no §4 de `docs/04` e completa as descrições por fase (`docs/06` §8 e as especificações do B1 e do B2), que registram como cada tela foi especificada, e não como ficou.
+
+## Como foi feito e como manter
+
+- **Capturas do aplicativo:** o código do repositório rodou com a base de referência mais as tabelas do B2 (`tools/load_b2.py`), uma conta Master e o projeto de exemplo “Excel Model LCA_LV_i3ET_20261119”, que é somente leitura; por isso os controles de edição aparecem desabilitados e as telas mostram o aviso de cópia editável. Largura 1440 px.
+- **Capturas dos protótipos:** os arquivos HTML do pacote Interfaces Revisadas, abertos no navegador na mesma largura.
+- **Blocos e controles:** lidos do código de cada tela (seções, abas, campos, botões e atalhos, na ordem do arquivo). Os rótulos ficam em inglês, como na interface; o glossário (`docs/glossario.md`) traz a tradução.
+- **Tabelas lidas:** registradas durante a navegação, pelo rastro das consultas ao banco. **Tabelas gravadas:** lidas do código da tela e das funções de `core/` e `ui/` que ela chama. `M03_Project` e `D22_FormatSetting` são lidas por todas as telas (cabeçalho do projeto e formato dos números) e não se repetem nas fichas. A composição de cada tabela está em `docs/13-inventario-de-tabelas.md`.
+- **Comparação com o protótipo:** redigida a partir das duas capturas, dos títulos e botões de cada protótipo e das decisões registradas. “Ainda não no aplicativo” não quer dizer descartado: pela regra de 18/11, descartar algo do protótipo depende da aprovação do autor; adiar é decisão do Claude.
+- **Para atualizar:** `tools/doc_screens/README.md` explica a sequência (`pages_ast.py` e `writes.py` leem o código; `tour.py` percorre o aplicativo com o rastro de SQL ligado; `reads.py` cruza o rastro com as telas; `proto.py` captura os protótipos; `fichas.py` guarda o texto redigido de cada ficha; `build_catalog.py` monta este arquivo). A cada versão publicada (§8.1 de `docs/04`), refazer as capturas e revisar em `fichas.py` as fichas das telas alteradas.
+
+## Mapa de navegação
+
+| Menu | Tela | Arquivo | Protótipo | Situação |
+|---|---|---|---|---|
+| Home | [T01 · Home](#t01) | `pages/T01_Home.py` | T01 · Home | Segue o protótipo com acréscimos |
+| Home | [T02 · Vehicle picker](#t02) | `pages/T02_Vehicle_picker.py` | Vehicle picker | Simplificada em relação ao protótipo |
+| Home | [T03 · Project Configuration](#t03) | `pages/T03_Project_configuration.py` | Analysis setup | Segue o protótipo com acréscimos |
+| Analysis Parameters Setup | [T04 · Selected Parameters](#t04) | `pages/T04_Selected_parameters.py` | Parameters | Segue o protótipo com acréscimos |
+| Analysis Parameters Setup | [T10 · Vehicle parameters](#t10) | `pages/3_Vehicle_parameters.py` | Vehicle parameters | Tela da 0.9.0 mantida |
+| Analysis Parameters Setup | [T11 · Default parameters](#t11) | `pages/T11_Default_parameters.py` | Default parameters | Simplificada em relação ao protótipo |
+| Analysis Parameters Setup | [T16 · Maintenance](#t16) | `pages/T16_Maintenance.py` | T16 — Maintenance | Simplificada em relação ao protótipo |
+| Analysis Parameters Setup | [T17 · End of life](#t17) | `pages/T17_End_of_life.py` | T17 — End of life | Simplificada em relação ao protótipo |
+| Analysis Parameters Setup | [T38 · Mass validation](#t38) | `pages/T38_Mass_validation.py` | T38 · Mass validation | Segue o protótipo com acréscimos |
+| Analysis Parameters Setup | [T41 · Validate and Freeze Inputs](#t41) | `pages/T41_Validate_and_freeze.py` | T41 · Validate and freeze inputs | Segue o protótipo com acréscimos |
+| Results | [T05 · Dashboard](#t05) | `pages/T05_Dashboard.py` | Results dashboard | Simplificada em relação ao protótipo |
+| Results | [T06 · Multiple Projects](#t06) | `pages/T06_Multiple_projects.py` | Runs comparison | Simplificada em relação ao protótipo |
+| Results | [T18 · Vehicle life](#t18) | `pages/T18_Vehicle_life.py` | T18 — Vehicle life results | Segue o protótipo com acréscimos |
+| Auxiliary Data | [T09 · Market Vehicles](#t09) | `pages/2_Vehicles.py` | Vehicle register | Tela da 0.9.0 mantida |
+| Auxiliary Data | [T12 · Subsystems](#t12) | `pages/T12_Subsystems.py` | Systems and subsystems | Simplificada em relação ao protótipo |
+| Auxiliary Data | [T13 · Mass parameters](#t13) | `pages/T13_Mass_parameters.py` | Mass estimation | Segue o protótipo com acréscimos |
+| Auxiliary Data | [T14 · Materials and recipes](#t14) | `pages/T14_Materials_recipes.py` | Materials and recipes | Segue o protótipo com acréscimos |
+| Auxiliary Data | [T15 · Emission factors](#t15) | `pages/T15_Emission_factors.py` | T15 — Emission factors | Segue o protótipo com acréscimos |
+| Auxiliary Data | [T46 · Battery and assembly](#t46) | `pages/T46_Battery_assembly.py` | T46 · Battery and assembly | Segue o protótipo com acréscimos |
+| Auxiliary Data | [T48 · Parameter review](#t48) | `pages/T48_Parameter_review.py` | — | Nova, sem protótipo |
+| Auxiliary Data | [T39 · PBEV import](#t39) | `pages/T39_PBEV_import.py` | T39 · PBEV import | Segue o protótipo com acréscimos |
+| Auxiliary Data | [T40 · FENABRAVE import](#t40) | `pages/T40_FENABRAVE_import.py` | T40 · FENABRAVE import | Segue o protótipo com acréscimos |
+| Auxiliary Data | [T42 · Concept vehicles and weighted references](#t42) | `pages/T42_Weighted_references.py` | T42 · Weighted references | Segue o protótipo com acréscimos |
+| Help and export | [T07 · Equations & glossary](#t07) | `pages/T07_Equations_and_glossary.py` | Equations and glossary | Simplificada em relação ao protótipo |
+| Help and export | [T08 · Export](#t08) | `pages/T08_Export.py` | Export | Segue o protótipo com acréscimos |
+| Help and export | [T47 · Display format](#t47) | `pages/T47_Display_format.py` | — | Nova, sem protótipo |
+
+Resumo: 14 seguem o protótipo com acréscimos; 8 estão simplificadas em relação ao protótipo; 2 são telas da 0.9.0 mantidas; 2 são novas, sem protótipo. T09 e T10 ainda executam as páginas da 0.9.0 (`pages/2_Vehicles.py` e `pages/3_Vehicle_parameters.py`). T39, T40 e T42 só mostram conteúdo para quem entrou com conta Master.
+
+## Telas do plano que ainda não existem
+
+Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os blocos indicados.
+
+| Telas | Bloco | Conteúdo |
+|---|---|---|
+| T19–T25, T44 | B3 · M3 energia e dimensionamento | Ciclos de teste, desempenho, arquitetura, energia, dimensionamento de potência e de bateria, equalização, varredura de autonomia |
+| T26–T31 | B4 · M4 uso e ciclo de vida | Combustíveis e misturas, fatores poço à roda, distância diária e fator de utilização, deslocamento de ponto de carga, degradação, fase de uso |
+| T32, T33 | B5 · M5 leveza | Redução de massa e materiais leves |
+| T34, T35, T45 | B6 · M6 custo | Parâmetros e resultado do custo de ciclo de vida; custo de abatimento |
+| T36, T37 | Etapas finais | Sensibilidade e Monte Carlo |
+| T43 | Transversal | Biblioteca de relatórios |
+
+## Fichas das telas
+
+### Menu Home
+
+#### T01
+
+**T01 · Home** · menu Home · arquivo `pages/T01_Home.py` (247 linhas)
+
+**Finalidade.** Ponto de partida: conta (Master ou User), projetos (criar, abrir, copiar, renomear, baixar, fechar), tipo de análise, base de referência e o diagrama “How i3ET works”, que leva às telas de cada bloco.
+
+| Aplicativo (02/12/2026) | Protótipo revisado (16/11/2026) |
+|---|---|
+| ![T01 no aplicativo](interface/catalogo/aplicativo/T01.jpg) | ![T01 no protótipo](interface/catalogo/prototipo/T01.jpg) |
+
+**Blocos e controles** (na ordem do código)
+
+- **Project**
+  - Botão: “Open selection”
+  - Atalho → T06 · Multiple Projects
+  - Download: “Download project”
+  - Campo: “Rename selected project”
+  - Botão: “Save name”
+  - Campo: “Name for the copy”
+  - Botão: “Save a copy”
+  - Botão: “Close project”
+  - Campo: “Name”
+  - Opção: “Comparison mode”
+  - Lista: “Copy from”
+  - Botão: “Create project / Save as”
+  - Lista: “Open a saved project”
+  - Botão: “Open saved project”
+  - Envio de arquivo: “…or open an existing project (.sqlite)”
+  - Botão: “Open … (read-only)”
+  - Lista: “Analysis”
+  - Botão: “Open analysis”
+- **Reference base**
+  - Indicador: “Parameter hash”
+  - Indicador: “Vehicles in the project”
+  - Indicador: “Program version”
+- **How i3ET works**
+
+**Tabelas lidas:** D06_Analysis
+
+**Tabelas gravadas:** M03_Project
+
+**Comparação com o protótipo — segue o protótipo com acréscimos**
+
+| | |
+|---|---|
+| No protótipo | Cabeçalho com logotipo; seleção de projetos; escolha do tipo de análise; diagrama “How i3ET works” com entradas, cálculos e saídas. |
+| Acrescentado no aplicativo | Entrada por e-mail e senha com papéis Master e User e gestão de usuários (23/11, antecipada da Fase C); pasta fixa de projetos salvos (21/11); cópia, renomear e fechar projeto; quadro “Reference base” com hash, número de veículos e versão do programa. |
+| Do protótipo, ainda não no aplicativo | Botão “Start local session” do protótipo (substituído pela conta local); a ilustração do modelo original fica para a camada visual do fim do projeto. |
+
+**Referências:** docs/06 §8 (T01); EspecificacaoB2_…_20261123c §4d (contas); FaseB_Plano (21/11, pasta de projetos).
+
+#### T02
+
+**T02 · Vehicle picker** · menu Home · arquivo `pages/T02_Vehicle_picker.py` (42 linhas)
+
+**Finalidade.** Catálogo dos 154 veículos de mercado (P26) com filtros de motorização, carroceria, porte e busca; escolhe o ICEV de referência (EC) ou os casos da comparação livre (FC) e devolve a escolha à T03.
+
+| Aplicativo (02/12/2026) | Protótipo revisado (16/11/2026) |
+|---|---|
+| ![T02 no aplicativo](interface/catalogo/aplicativo/T02.jpg) | ![T02 no protótipo](interface/catalogo/prototipo/T02.jpg) |
+
+**Blocos e controles** (na ordem do código)
+
+  - Lista: “Powertrain”
+  - Lista: “Body”
+  - Lista: “Size”
+  - Campo: “Search make or model”
+  - Atalho → T03 · Project Configuration
+
+**Tabelas lidas:** P26_MarketVehicle
+
+**Tabelas gravadas:** nenhuma (somente consulta)
+
+**Comparação com o protótipo — simplificada em relação ao protótipo**
+
+| | |
+|---|---|
+| No protótipo | Catálogo de mercado com filtros e lista de escolhidos. |
+| Acrescentado no aplicativo | Licenciamentos do ano de referência (FENABRAVE) no catálogo, com a fonte citada. |
+| Do protótipo, ainda não no aplicativo | Atribuição de papel a cada veículo escolhido (“Assign vehicle”) dentro da própria tela; visão por categoria A0–A5 com o SELEÇÃO de cada uma. |
+
+**Referências:** docs/06 §8 (T02); etapa-telas-t01-t05 (debate de 11/11).
+
+#### T03
+
+**T03 · Project Configuration** · menu Home · arquivo `pages/T03_Project_configuration.py` (132 linhas)
+
+**Finalidade.** Configuração da análise: modo (EC ou FC), categoria e referência, combustível, norma, curva de distância, versões (fatores, massa, montagem), perfil de parâmetros, regra de potência combinada, receita por caso e fatores de uso combinado de HEV e PHEV.
+
+| Aplicativo (02/12/2026) | Protótipo revisado (16/11/2026) |
+|---|---|
+| ![T03 no aplicativo](interface/catalogo/aplicativo/T03.jpg) | ![T03 no protótipo](interface/catalogo/prototipo/T03.jpg) |
+
+**Blocos e controles** (na ordem do código)
+
+- **New analysis**
+  - Opção: “Mode”
+  - Campo: “Analysis name”
+  - Lista: “Category (EC)”
+  - Lista: “Vehicles (FC)”
+  - Campo: “Fuel scenario”
+  - Lista: “Test norm”
+  - Campo: “Distance curve”
+  - Lista: “Emission factors”
+  - Lista: “Mass parameters”
+  - Lista: “Assembly”
+  - Caixa: “SPHEV Eco”
+  - Lista: “Parameter profile”
+  - Lista: “Combined power rule”
+  - Botão: “Create analysis”
+- **Cases**
+- **Material recipe per case**
+  - Lista: “Recipe”
+- **Combined power factors**
+  - Número: “kICE”
+  - Número: “kEE”
+  - Botão: “Save”
+  - Botão: “Restore default”
+  - Atalho → T04 · Selected Parameters
+  - Atalho → T41 · Validate and Freeze Inputs
+
+**Tabelas lidas:** D01_Vehicle, D02_EvaluationAlternative, D04_UserEFVersion, D06_Analysis, D07_AnalysisVehicle, D12_CombinedPowerOverride, D13_UserRecipe, D17_UserAssemblyVersion, D20_UserMassParamVersion, P06_MassEstimationParam, P10_EFVersion, P15_VehicleMaterialRecipe, P23_AssemblyParamVersion, P26_MarketVehicle, P29_VehicleCategory, P53_CombinedPowerRule
+
+**Tabelas gravadas:** D01_Vehicle, D02_EvaluationAlternative, D03_VehicleParamValue, D06_Analysis, D07_AnalysisVehicle, D12_CombinedPowerOverride
+
+**Comparação com o protótipo — segue o protótipo com acréscimos**
+
+| | |
+|---|---|
+| No protótipo | Modo de comparação, escolha da referência, motorizações da análise, quatro veículos de mercado e resumo da análise. |
+| Acrescentado no aplicativo | Receita de materiais escolhida caso a caso (16/11); tabela dos fatores de uso combinado kICE e kEE com restaurar padrão (17/11); versões de usuário de fatores, massa e montagem nas listas. |
+| Do protótipo, ainda não no aplicativo | Resumo da análise em cartão, como no protótipo (hoje a frase-resumo aparece nas telas seguintes); botão “Confirm setup” separado do salvar. |
+
+**Referências:** docs/06 §5.1–5.2 e §6; docs/09 (versões do usuário).
+
+### Menu Analysis Parameters Setup
+
+#### T04
+
+**T04 · Selected Parameters** · menu Analysis Parameters Setup · arquivo `pages/T04_Selected_parameters.py` (105 linhas)
+
+**Finalidade.** Os 205 parâmetros do Control Panel (P30) em três profundidades (Basic, Expert, Expanded), com faixa, fonte, módulo que usa e o valor alterado pelo usuário (D08).
+
+| Aplicativo (02/12/2026) | Protótipo revisado (16/11/2026) |
+|---|---|
+| ![T04 no aplicativo](interface/catalogo/aplicativo/T04.jpg) | ![T04 no protótipo](interface/catalogo/prototipo/T04.jpg) |
+
+**Blocos e controles** (na ordem do código)
+
+  - Opção: “Depth”
+  - Campo: “Search parameter”
+  - Caixa: “Changed only”
+  - Botão: “Restore all changes”
+- Painel recolhível: *… · …*
+  - Atalho → T03 · Project Configuration
+  - Campo: “Value”
+  - Número: “Value”
+  - Botão: “Save”
+  - Botão: “Restore”
+
+**Tabelas lidas:** D06_Analysis, D08_ControlParamValue, P30_ControlParam
+
+**Tabelas gravadas:** D08_ControlParamValue
+
+**Comparação com o protótipo — segue o protótipo com acréscimos**
+
+| | |
+|---|---|
+| No protótipo | Parâmetros por seção do Control Panel, com contagem por seção e restauração do perfil. |
+| Acrescentado no aplicativo | Busca por parâmetro; filtro “Changed only”; restaurar uma alteração ou todas; aviso “Recorded — not used until Mx” para módulos ainda não implementados. |
+| Do protótipo, ainda não no aplicativo | Nada essencial; as seções seguem a mesma divisão do protótipo. |
+
+**Referências:** docs/06 §5.3 e §8 (T04).
+
+#### T10
+
+**T10 · Vehicle parameters** · menu Analysis Parameters Setup · arquivo `pages/3_Vehicle_parameters.py` (104 linhas)
+
+**Finalidade.** Valores que descrevem cada veículo do projeto: exógenos (informados) e endógenos (calculados), com a massa resultante e o total do berço ao portão.
+
+| Aplicativo (02/12/2026) | Protótipo revisado (16/11/2026) |
+|---|---|
+| ![T10 no aplicativo](interface/catalogo/aplicativo/T10.jpg) | ![T10 no protótipo](interface/catalogo/prototipo/T10.jpg) |
+
+**Blocos e controles** (na ordem do código)
+
+  - Lista: “Vehicle”
+- **Exogenous — what you set**
+  - Botão: “Save values”
+- **Endogenous — computed from the above**
+- **Resulting mass**
+  - Indicador: “Vehicle mass (kg)”
+  - Indicador: “Cradle to gate (kg CO₂e)”
+
+**Tabelas lidas:** C01_MassBySubgroup, D01_Vehicle, D03_VehicleParamValue, P07_VehicleParam (a tela carrega a base inteira pelo `core.loader`; listadas as tabelas que ela usa)
+
+**Tabelas gravadas:** D03_VehicleParamValue
+
+**Comparação com o protótipo — tela da 0.9.0 mantida**
+
+| | |
+|---|---|
+| No protótipo | Parâmetros do veículo por grupo e massa resultante. |
+| Acrescentado no aplicativo | — |
+| Do protótipo, ainda não no aplicativo | Procedência de cada valor (fabricante, padrão, calculado, PBEV), escolha da edição e versão do PBEV, abas Engineering, Battery e Identification e “Create editable copy”, todos previstos na Fase A (docs/06 §8, T10) e ainda não levados para esta tela; também a parte do usuário comum da decisão 21 do B2. |
+
+**Referências:** docs/04 §4.4 (tela 3 da 0.9.0); docs/06 §8 (T10).
+
+#### T11
+
+**T11 · Default parameters** · menu Analysis Parameters Setup · arquivo `pages/T11_Default_parameters.py` (28 linhas)
+
+**Finalidade.** Regras que preenchem os valores ausentes de um veículo (91 regras, versão TAB, P35/P49) e os fatores padrão de uso combinado (P53), só para consulta.
+
+| Aplicativo (02/12/2026) | Protótipo revisado (16/11/2026) |
+|---|---|
+| ![T11 no aplicativo](interface/catalogo/aplicativo/T11.jpg) | ![T11 no protótipo](interface/catalogo/prototipo/T11.jpg) |
+
+**Blocos e controles** (na ordem do código)
+
+  - Lista: “Inspect parameter”
+- **Combined power factors**
+
+**Tabelas lidas:** P35_VehicleParamDefaultRule, P49_DefaultRuleVersion, P53_CombinedPowerRule, P54_MarketParam
+
+**Tabelas gravadas:** nenhuma (somente consulta)
+
+**Comparação com o protótipo — simplificada em relação ao protótipo**
+
+| | |
+|---|---|
+| No protótipo | Regras de valor padrão. |
+| Acrescentado no aplicativo | Quadro dos fatores padrão de potência combinada por motorização. |
+| Do protótipo, ainda não no aplicativo | Comparação entre a regra tabulada e o que as fórmulas da planilha produziram (“Default rules and Excel comparison”) e os casos de validação. |
+
+**Referências:** docs/06 §8 (T11); docs/07 (P35, P49).
+
+#### T16
+
+**T16 · Maintenance** · menu Analysis Parameters Setup · arquivo `pages/T16_Maintenance.py` (68 linhas)
+
+**Finalidade.** Manutenção: modo (Sim, Sim Bat, Não), cenário (referência ou do usuário), vida do veículo e intervalo de reposição de cada item; grava em D10.
+
+| Aplicativo (02/12/2026) | Protótipo revisado (16/11/2026) |
+|---|---|
+| ![T16 no aplicativo](interface/catalogo/aplicativo/T16.jpg) | ![T16 no protótipo](interface/catalogo/prototipo/T16.jpg) |
+
+**Blocos e controles** (na ordem do código)
+
+  - Opção: “Maintenance”
+  - Opção: “Scenario”
+  - Número: “Vehicle life (km) — empty uses the panel value”
+  - Botão: “Save maintenance choices”
+  - Atalho → T18 · Vehicle life
+
+**Tabelas lidas:** D06_Analysis, D10_MaintenanceScenario, P31_MaintenanceItem
+
+**Tabelas gravadas:** D10_Item, D10_MaintenanceScenario
+
+**Comparação com o protótipo — simplificada em relação ao protótipo**
+
+| | |
+|---|---|
+| No protótipo | Cronograma de reposições ao longo da vida, cenário de referência ou do usuário. |
+| Acrescentado no aplicativo | Modos Sim, Sim Bat e Não; vida do veículo editável com padrão do painel. |
+| Do protótipo, ainda não no aplicativo | Separação preventiva × corretiva com teste da contribuição adicional (a corretiva fica em 0% até o B6); detalhe por item (pneus, baterias, fluidos) em abas; rastreabilidade da referência. |
+
+**Referências:** B1_T16_Manutencao_20261119a; docs/09 (D10, P31, P32).
+
+#### T17
+
+**T17 · End of life** · menu Analysis Parameters Setup · arquivo `pages/T17_End_of_life.py` (47 linhas)
+
+**Finalidade.** Método de fim de vida (glider e bateria com fatores do painel, fator agregado da BR23 ou excluído) e o resultado da última rodada.
+
+| Aplicativo (02/12/2026) | Protótipo revisado (16/11/2026) |
+|---|---|
+| ![T17 no aplicativo](interface/catalogo/aplicativo/T17.jpg) | ![T17 no protótipo](interface/catalogo/prototipo/T17.jpg) |
+
+**Blocos e controles** (na ordem do código)
+
+  - Opção: “Method”
+  - Botão: “Save end-of-life method”
+- **Last run (…)**
+  - Atalho → T18 · Vehicle life
+
+**Tabelas lidas:** C16_EndOfLife, D06_Analysis, D07_AnalysisVehicle, D09_Run
+
+**Tabelas gravadas:** D06_Analysis
+
+**Comparação com o protótipo — simplificada em relação ao protótipo**
+
+| | |
+|---|---|
+| No protótipo | Fatores de descarte e reciclagem e a fronteira considerada. |
+| Acrescentado no aplicativo | Resultado da última rodada por caso (C16). |
+| Do protótipo, ainda não no aplicativo | Prévia da contribuição antes de rodar; abas de fontes e premissas, edições anteriores e cenário do usuário. |
+
+**Referências:** B1_T17_FimDeVidaERotasBR23_20261120a; docs/09 (C16, P61, P62).
+
+#### T38
+
+**T38 · Mass validation** · menu Analysis Parameters Setup · arquivo `pages/T38_Mass_validation.py` (173 linhas)
+
+**Finalidade.** Validação de massa: compara a massa declarada pelo fabricante com a estimada e reparte a diferença entre carroceria e chassi (calibração automática ou ajuste manual).
+
+| Aplicativo (02/12/2026) | Protótipo revisado (16/11/2026) |
+|---|---|
+| ![T38 no aplicativo](interface/catalogo/aplicativo/T38.jpg) | ![T38 no protótipo](interface/catalogo/prototipo/T38.jpg) |
+
+**Blocos e controles** (na ordem do código)
+
+- **Vehicles**
+  - Lista: “Vehicle”
+  - Número: “Declared mass (kg)”
+  - Campo: “Source of the declared mass”
+  - Caixa: “Calibrate automatically to the declared mass (the gap goes to Body and Chassis)”
+  - Botão: “Fix the gap of the last run as a manual adjustment”
+  - Número: “Manual adjustment (kg, signed; overrides the automatic one)”
+  - Caixa: “Set the Body share s myself”
+  - Controle: “Body share s (Chassis gets 1 − s)”
+  - Botão: “Save”
+  - Botão: “Reset”
+  - Download: “Download CSV”
+  - Atalho → T04 · Selected Parameters
+
+**Tabelas lidas:** C34_MassValidation, D01_Vehicle, D02_EvaluationAlternative, D03_VehicleParamValue, D06_Analysis, D07_AnalysisVehicle, D09_Run
+
+**Tabelas gravadas:** D07_AnalysisVehicle
+
+**Comparação com o protótipo — segue o protótipo com acréscimos**
+
+| | |
+|---|---|
+| No protótipo | Comparação por veículo, ajuste carroceria + chassi e exportação em CSV. |
+| Acrescentado no aplicativo | Fonte da massa declarada; calibração automática ligável; ajuste manual com sinal; parcela s da carroceria definida pelo usuário. |
+| Do protótipo, ainda não no aplicativo | — |
+
+**Referências:** B1_T38_ValidacaoDeMassa_20261120a; docs/05c (decisão 1).
+
+#### T41
+
+**T41 · Validate and Freeze Inputs** · menu Analysis Parameters Setup · arquivo `pages/T41_Validate_and_freeze.py` (40 linhas)
+
+**Finalidade.** Lista de verificações antes do cálculo e o botão que congela as entradas (D09, com hash) e executa a rodada.
+
+| Aplicativo (02/12/2026) | Protótipo revisado (16/11/2026) |
+|---|---|
+| ![T41 no aplicativo](interface/catalogo/aplicativo/T41.jpg) | ![T41 no protótipo](interface/catalogo/prototipo/T41.jpg) |
+
+**Blocos e controles** (na ordem do código)
+
+  - Botão: “Freeze and run”
+  - Atalho → T05 · Dashboard
+- **Previous runs**
+
+**Tabelas lidas:** D02_EvaluationAlternative, D04_UserEFVersion, D05_UserEmissionFactor, D06_Analysis, D07_AnalysisVehicle, D08_ControlParamValue, D09_Run, D12_CombinedPowerOverride, D17_UserAssemblyVersion, D20_UserMassParamVersion, M00_BaseInfo, P05_MassParamVersion, P10_EFVersion, P23_AssemblyParamVersion, P26_MarketVehicle, P29_VehicleCategory, P30_ControlParam
+
+**Tabelas gravadas:** C15_Replacement, C16_EndOfLife, C34_MassValidation, C35_VehicleLifeStage, D09_Run, M01_RunMetadata, R45_PowertrainSummary
+
+**Comparação com o protótipo — segue o protótipo com acréscimos**
+
+| | |
+|---|---|
+| No protótipo | Revisar e congelar as entradas; lista de instantâneos. |
+| Acrescentado no aplicativo | Mensagem do que será e do que não será calculado em casos pendentes. |
+| Do protótipo, ainda não no aplicativo | “Download project and snapshots” nesta tela (a exportação fica na T08). |
+
+**Referências:** docs/06 §5.4 e §8 (T41).
+
+### Menu Results
+
+#### T05
+
+**T05 · Dashboard** · menu Results · arquivo `pages/T05_Dashboard.py` (78 linhas)
+
+**Finalidade.** Resultados de uma rodada congelada (R45), com selo de origem em cada número, e gráficos por caso que levam à T18.
+
+| Aplicativo (02/12/2026) | Protótipo revisado (16/11/2026) |
+|---|---|
+| ![T05 no aplicativo](interface/catalogo/aplicativo/T05.jpg) | ![T05 no protótipo](interface/catalogo/prototipo/T05.jpg) |
+
+**Blocos e controles** (na ordem do código)
+
+  - Atalho → T41 · Validate and Freeze Inputs
+  - Lista: “Run”
+- **Results**
+- **Charts**
+  - Atalho → T18 · Vehicle life
+  - Atalho → T08 · Export
+
+**Tabelas lidas:** D01_Vehicle, D06_Analysis, D07_AnalysisVehicle, D09_Run, P29_VehicleCategory, P51_OutputIndicator, R45_PowertrainSummary
+
+**Tabelas gravadas:** nenhuma (somente consulta)
+
+**Comparação com o protótipo — simplificada em relação ao protótipo**
+
+| | |
+|---|---|
+| No protótipo | Tabela de indicadores por caso e gráficos com o selo da rodada. |
+| Acrescentado no aplicativo | Gráficos de massa, potência combinada, GEE de fabricação e energia da bateria que abrem o detalhe na T18. |
+| Do protótipo, ainda não no aplicativo | Gráficos de emissões no ciclo de vida, acumuladas, custo × emissões e custo nivelado: dependem de M3, M4 e M6 (blocos B3, B4 e B6). |
+
+**Referências:** docs/06 §8 (T05).
+
+#### T06
+
+**T06 · Multiple Projects** · menu Results · arquivo `pages/T06_Multiple_projects.py` (38 linhas)
+
+**Finalidade.** Rodadas de vários projetos lado a lado, em leitura (visão R46).
+
+| Aplicativo (02/12/2026) | Protótipo revisado (16/11/2026) |
+|---|---|
+| ![T06 no aplicativo](interface/catalogo/aplicativo/T06.jpg) | ![T06 no protótipo](interface/catalogo/prototipo/T06.jpg) |
+
+**Blocos e controles** (na ordem do código)
+
+  - Lista: “Projects”
+
+**Tabelas lidas:** R46_RunComparison
+
+**Tabelas gravadas:** nenhuma (somente consulta)
+
+**Comparação com o protótipo — simplificada em relação ao protótipo**
+
+| | |
+|---|---|
+| No protótipo | Comparação de rodadas de projetos diferentes. |
+| Acrescentado no aplicativo | — |
+| Do protótipo, ainda não no aplicativo | Gráfico das diferenças por motorização, quadro “o que difere entre as entradas” e “Swap A and B”. |
+
+**Referências:** docs/06 §8 (T06).
+
+#### T18
+
+**T18 · Vehicle life** · menu Results · arquivo `pages/T18_Vehicle_life.py` (213 linhas)
+
+**Finalidade.** Vida do veículo: estágios (produção inicial, reposições, fim de vida), detalhe do berço ao portão por grupo GREET, material, bateria e montagem, e comparação entre veículos.
+
+| Aplicativo (02/12/2026) | Protótipo revisado (16/11/2026) |
+|---|---|
+| ![T18 no aplicativo](interface/catalogo/aplicativo/T18.jpg) | ![T18 no protótipo](interface/catalogo/prototipo/T18.jpg) |
+
+**Blocos e controles** (na ordem do código)
+
+  - Atalho → T41 · Validate and Freeze Inputs
+  - Lista: “Run”
+  - Opção: “Unit”
+  - Lista: “Vehicle”
+  - Indicador: “Vehicle mass (kg)”
+  - Indicador: “Materials (kg CO₂e)”
+  - Indicador: “Assembly (kg CO₂e)”
+  - Indicador: “Cradle to gate (kg CO₂e)”
+- Abas: *Life stages · Initial production · By GREET group · By material · Battery · Assembly · Compare vehicles · Traceability*
+  - Caixa: “Show the material × group detail, with shares and factors”
+- Painel recolhível: *Which materials have mass but no emission factor?*
+  - Download: “Download CSV”
+  - Atalho → T05 · Dashboard
+
+**Tabelas lidas:** C03_MassByMaterialGroup, C07_BatteryGHGByMaterial, C10_MassGHGByGroup, C11_MassGHGByMaterial, C13_AssemblyGHG, C15_Replacement, C16_EndOfLife, C35_VehicleLifeStage, D01_Vehicle, D07_AnalysisVehicle (a tela carrega a base inteira pelo `core.loader`; listadas as tabelas que ela usa)
+
+**Tabelas gravadas:** nenhuma (somente consulta)
+
+**Comparação com o protótipo — segue o protótipo com acréscimos**
+
+| | |
+|---|---|
+| No protótipo | Contribuição por estágio, inventário da produção inicial, comparação de veículos, fontes e exportação CSV. |
+| Acrescentado no aplicativo | Unidade por veículo ou por km; abas por grupo GREET, material, bateria e montagem, com a matriz material × grupo; lista dos materiais com massa e sem fator de emissão. |
+| Do protótipo, ainda não no aplicativo | — |
+
+**Referências:** B1_T18_FabricacaoEVidaDoVeiculo_20261120a; docs/09 (C35).
+
+### Menu Auxiliary Data
+
+#### T09
+
+**T09 · Market Vehicles** · menu Auxiliary Data · arquivo `pages/2_Vehicles.py` (97 linhas)
+
+**Finalidade.** Veículos do projeto: criar um veículo a partir de outro e remover os do usuário.
+
+| Aplicativo (02/12/2026) | Protótipo revisado (16/11/2026) |
+|---|---|
+| ![T09 no aplicativo](interface/catalogo/aplicativo/T09.jpg) | ![T09 no protótipo](interface/catalogo/prototipo/T09.jpg) |
+
+**Blocos e controles** (na ordem do código)
+
+- **Create a vehicle**
+  - Lista: “Copy from”
+  - Campo: “Name”
+  - Lista: “Size”
+  - Lista: “Powertrain”
+  - Lista: “Body”
+  - Lista: “Material recipe”
+  - Botão: “Create”
+- **Remove a vehicle of yours**
+  - Lista: “Vehicle”
+  - Botão: “Remove”
+
+**Tabelas lidas:** D01_Vehicle, D02_EvaluationAlternative, D03_VehicleParamValue, P12_Powertrain, P13_DesignType, P14_VehicleSize, P15_VehicleMaterialRecipe
+
+**Tabelas gravadas:** D01_Vehicle, D02_EvaluationAlternative, D03_VehicleParamValue
+
+**Comparação com o protótipo — tela da 0.9.0 mantida**
+
+| | |
+|---|---|
+| No protótipo | Lista de veículos do projeto. |
+| Acrescentado no aplicativo | — |
+| Do protótipo, ainda não no aplicativo | Botão “Add from Market Vehicles” (abrir a T02) e cadastro a partir de dados publicados, com links de pesquisa das especificações que faltam. Pendente também a parte do usuário comum da decisão 21 do B2: veículos de mercado e de referência oferecidos como sugestão copiável. |
+
+**Referências:** docs/04 §4.4 (tela 2 da 0.9.0); docs/06 §8 (T09).
+
+#### T12
+
+**T12 · Subsystems** · menu Auxiliary Data · arquivo `pages/T12_Subsystems.py` (40 linhas)
+
+**Finalidade.** Consulta da correlação do M1: subgrupo → grupo genérico → grupo GREET, e o parâmetro do veículo usado como GC.
+
+| Aplicativo (02/12/2026) | Protótipo revisado (16/11/2026) |
+|---|---|
+| ![T12 no aplicativo](interface/catalogo/aplicativo/T12.jpg) | ![T12 no protótipo](interface/catalogo/prototipo/T12.jpg) |
+
+**Blocos e controles** (na ordem do código)
+
+  - Lista: “GREET group”
+  - Campo: “Search subsystem”
+  - Atalho → T13 · Mass parameters
+
+**Tabelas lidas:** P02_VehicleSubgroup, P03_GenericGroup, P04_GreetGroup, P07_VehicleParam, P08_SubgroupCorrelation (a tela carrega a base inteira pelo `core.loader`; listadas as tabelas que ela usa)
+
+**Tabelas gravadas:** nenhuma (somente consulta)
+
+**Comparação com o protótipo — simplificada em relação ao protótipo**
+
+| | |
+|---|---|
+| No protótipo | Sistemas, subsistemas e grupos GREET. |
+| Acrescentado no aplicativo | Busca por subsistema. |
+| Do protótipo, ainda não no aplicativo | Agrupamento visual por sistema (1 Corpo … 9 Célula de combustível), quadro de regras de mapeamento e “Create mapping draft”. |
+
+**Referências:** docs/09; docs/02 (P02, P03, P08).
+
+#### T13
+
+**T13 · Mass parameters** · menu Auxiliary Data · arquivo `pages/T13_Mass_parameters.py` (79 linhas)
+
+**Finalidade.** Parâmetros de massa MR, GCR e β de cada subsistema, com prévia da massa e cópias do usuário (prefixo UM-).
+
+| Aplicativo (02/12/2026) | Protótipo revisado (16/11/2026) |
+|---|---|
+| ![T13 no aplicativo](interface/catalogo/aplicativo/T13.jpg) | ![T13 no protótipo](interface/catalogo/prototipo/T13.jpg) |
+
+**Blocos e controles** (na ordem do código)
+
+  - Campo: “Your name”
+  - Lista: “Version”
+- **Preview**
+  - Lista: “Subsystem”
+  - Número: “GC (value of the vehicle parameter)”
+  - Indicador: “ME”
+- **Your copies**
+  - Campo: “Identifier (starts with UM-)”
+  - Lista: “Copy from”
+  - Campo: “Name”
+  - Botão: “Create copy”
+  - Lista: “Edit copy”
+  - Botão: “Save parameters”
+  - Atalho → T12 · Subsystems
+
+**Tabelas lidas:** D20_UserMassParamVersion, D21_UserMassParam, P02_VehicleSubgroup, P05_MassParamVersion, P06_MassEstimationParam, P08_SubgroupCorrelation (a tela carrega a base inteira pelo `core.loader`; listadas as tabelas que ela usa)
+
+**Tabelas gravadas:** D20_UserMassParamVersion, D21_UserMassParam
+
+**Comparação com o protótipo — segue o protótipo com acréscimos**
+
+| | |
+|---|---|
+| No protótipo | Tabela de parâmetros, prévia do escalonamento e cópia editável. |
+| Acrescentado no aplicativo | Regra I58 (MR ≥ 0, GCR > 0, fLM ≥ 0) aplicada ao salvar. |
+| Do protótipo, ainda não no aplicativo | Aba “Data checks & sources” com os dados de origem a revisar. |
+
+**Referências:** docs/09 (D20, D21).
+
+#### T14
+
+**T14 · Materials and recipes** · menu Auxiliary Data · arquivo `pages/T14_Materials_recipes.py` (178 linhas)
+
+**Finalidade.** Receitas de materiais por grupo GREET: consultar, comparar duas receitas e editar cópias do usuário (prefixo U-), com normalização das participações.
+
+| Aplicativo (02/12/2026) | Protótipo revisado (16/11/2026) |
+|---|---|
+| ![T14 no aplicativo](interface/catalogo/aplicativo/T14.jpg) | ![T14 no protótipo](interface/catalogo/prototipo/T14.jpg) |
+
+**Blocos e controles** (na ordem do código)
+
+  - Lista: “Run”
+  - Lista: “Vehicle”
+  - Caixa: “Include the traction battery materials”
+  - Indicador: “Total mass in the list (kg)”
+  - Indicador: “Battery included”
+  - Campo: “Your name”
+- Abas: *Recipe · Compare · Copy and edit*
+  - Lista: “Recipe”
+  - Lista: “Group”
+  - Caixa: “Hide zero entries”
+  - Lista: “Compare with”
+  - Campo: “Identifier (starts with U-)”
+  - Lista: “Copy from”
+  - Campo: “Name”
+  - Campo: “Notes and sources”
+  - Botão: “Create copy”
+  - Lista: “Your recipe”
+  - Lista: “Group to edit”
+  - Botão: “Save group”
+  - Botão: “Normalize material shares”
+  - Atalho → T04 · Selected Parameters
+
+**Tabelas lidas:** C03_MassByMaterialGroup, C07_BatteryGHGByMaterial, D13_UserRecipe, D14_UserMaterialShare, P04_GreetGroup, P09_Material, P15_VehicleMaterialRecipe, P16_MaterialShare (a tela carrega a base inteira pelo `core.loader`; listadas as tabelas que ela usa)
+
+**Tabelas gravadas:** D13_UserRecipe, D14_UserMaterialShare
+
+**Comparação com o protótipo — segue o protótipo com acréscimos**
+
+| | |
+|---|---|
+| No protótipo | Composição por grupo, comparação de receitas, fechamento por grupo e normalização. |
+| Acrescentado no aplicativo | Lista acumulada de materiais do veículo de uma rodada, com ou sem a bateria de tração (opção “All groups”). |
+| Do protótipo, ainda não no aplicativo | Aba de catálogo de materiais com famílias e papéis. |
+
+**Referências:** B1_T14_MateriaisEReceitas_20261120a; docs/09 (D13, D14).
+
+#### T15
+
+**T15 · Emission factors** · menu Auxiliary Data · arquivo `pages/T15_Emission_factors.py` (156 linhas)
+
+**Finalidade.** Listas de fatores de emissão: consultar, comparar versões, ver cobertura e origem (Digitada ou Publicada), corrigir fatores de listas digitadas ou próprias com histórico (D19) e criar versões do usuário.
+
+| Aplicativo (02/12/2026) | Protótipo revisado (16/11/2026) |
+|---|---|
+| ![T15 no aplicativo](interface/catalogo/aplicativo/T15.jpg) | ![T15 no protótipo](interface/catalogo/prototipo/T15.jpg) |
+
+**Blocos e controles** (na ordem do código)
+
+  - Campo: “Your name”
+- Abas: *Factors · Compare versions · Versions & coverage · History*
+  - Lista: “Version”
+  - Indicador: “Materials”
+  - Indicador: “Without a published factor”
+  - Indicador: “Origin”
+  - Lista: “Application basis”
+  - Caixa: “Only materials without a factor”
+  - Campo: “Search material”
+- **Correct a factor in …**
+  - Lista: “Material”
+  - Número: “kg CO₂e per unit”
+  - Campo: “Reason and provenance of this value”
+  - Caixa: “I confirm an explicit zero (documented above)”
+  - Botão: “Save factor”
+  - Botão: “Use inherited factor”
+  - Lista: “Version A”
+  - Lista: “Version B”
+- **Copy a list to a typed version**
+  - Lista: “Copy from”
+  - Campo: “Identifier of the copy”
+  - Campo: “Why do you need to change values? (required)”
+  - Botão: “Copy”
+- **Create a version of your own**
+  - Campo: “Identifier”
+  - Lista: “Inherit from”
+  - Campo: “Description”
+  - Campo: “Where do these values come from? (required)”
+  - Botão: “Create version”
+  - Download: “Download CSV”
+- **Corrections to take back to the workbook and the base**
+  - Download: “Download corrections (CSV)”
+  - Atalho → T18 · Vehicle life
+
+**Tabelas lidas:** D04_UserEFVersion, D19_EFChangeLog, P09_Material, P10_EFVersion (a tela carrega a base inteira pelo `core.loader`; listadas as tabelas que ela usa)
+
+**Tabelas gravadas:** D04_UserEFVersion, D05_UserEmissionFactor, D19_EFChangeLog
+
+**Comparação com o protótipo — segue o protótipo com acréscimos**
+
+| | |
+|---|---|
+| No protótipo | Fatores por material, comparação de versões, fonte e cobertura, criação de versão do usuário. |
+| Acrescentado no aplicativo | Origem por lista com bloqueio das Publicadas (18/11); aba de histórico; exportação das correções para levar à planilha e à base; confirmação explícita de zero. |
+| Do protótipo, ainda não no aplicativo | — |
+
+**Referências:** B1_T15_FatoresDeEmissao_20261120a; docs/09 (D19).
+
+#### T46
+
+**T46 · Battery and assembly** · menu Auxiliary Data · arquivo `pages/T46_Battery_assembly.py` (114 linhas)
+
+**Finalidade.** Registro de baterias e montagem usado pelo cálculo: composição dos modelos de bateria, energia por versão de montagem, baterias genéricas e cópias do usuário (UB- e UA-).
+
+| Aplicativo (02/12/2026) | Protótipo revisado (16/11/2026) |
+|---|---|
+| ![T46 no aplicativo](interface/catalogo/aplicativo/T46.jpg) | ![T46 no protótipo](interface/catalogo/prototipo/T46.jpg) |
+
+**Blocos e controles** (na ordem do código)
+
+  - Campo: “Your name”
+- Abas: *Batteries · Assembly · Generic batteries · Your copies*
+  - Opção: “Method”
+  - Lista: “Composition of”
+  - Lista: “Energy of version”
+  - Campo: “Identifier (starts with UB-)”
+  - Lista: “Copy from”
+  - Campo: “Name”
+  - Botão: “Create battery copy”
+  - Campo: “Identifier (starts with UA-)”
+  - Botão: “Create assembly copy”
+  - Lista: “Edit battery copy”
+  - Botão: “Save battery shares”
+  - Atalho → T04 · Selected Parameters
+
+**Tabelas lidas:** D15_UserBatteryModel, D16_UserBatteryShare, D17_UserAssemblyVersion, P09_Material, P19_BatteryModel, P20_BatteryMaterialShare, P21_AssemblyProcess, P22_AssemblyEnergy, P23_AssemblyParamVersion, P58_GenericBatteryModel (a tela carrega a base inteira pelo `core.loader`; listadas as tabelas que ela usa)
+
+**Tabelas gravadas:** D15_UserBatteryModel, D16_UserBatteryShare, D17_UserAssemblyVersion, D18_UserAssemblyEnergy
+
+**Comparação com o protótipo — segue o protótipo com acréscimos**
+
+| | |
+|---|---|
+| No protótipo | Registro de baterias e montagem. |
+| Acrescentado no aplicativo | Abas Batteries, Assembly, Generic batteries e Your copies; método de avaliação da bateria. |
+| Do protótipo, ainda não no aplicativo | — |
+
+**Referências:** B1_T46_BateriaEMontagem_20261119a; docs/09 (D15–D18).
+
+#### T48
+
+**T48 · Parameter review** · menu Auxiliary Data · arquivo `pages/T48_Parameter_review.py` (426 linhas)
+
+**Finalidade.** Painel de parâmetros do bloco Expert com a revisão periódica da literatura: faixas, recomendações, fontes, alertas, notas e histórico; o Master aceita sugestões de régua e edita valores adotados com fonte.
+
+![T48 no aplicativo](interface/catalogo/aplicativo/T48.jpg)
+
+**Blocos e controles** (na ordem do código)
+
+- Painel recolhível: *Suggestions to accept (…)*
+  - Botão: “Accept”
+  - Botão: “Undo”
+  - Botão: “Undo acceptance”
+  - Botão: “Accept suggested ruler”
+- **Adopted value**
+  - Chave: “Enable editing of the adopted values”
+  - Campo: “New value”
+  - Número: “New value”
+  - Campo: “Source of the value (required)”
+  - Botão: “Apply change”
+  - Botão: “Restore catalogue value”
+  - Indicador: “Parameters”
+  - Indicador: “Battery”
+  - Indicador: “Combustion engines”
+  - Indicador: “Distinct sources”
+  - Indicador: “Alerts”
+  - Indicador: “Adjustments”
+- Painel recolhível: *New developments (… · baseline …)*
+  - Campo: “Search”
+  - Lista: “Block”
+  - Opção: “Filter”
+- **Reading notes**
+- **Revision history**
+- **Parameter detail**
+  - Lista: “Parameter”
+  - Botão: “Open in Selected Parameters”
+
+**Tabelas lidas:** D06_Analysis, D08_ControlParamValue, P30_ControlParam, P64_ParamRevision, P65_ParamRevisionSource, P66_ParamAlert, P67_ParamAlertParam, P68_ParamReviewNote, P69_ParamRangeAccept
+
+**Tabelas gravadas:** D08_ControlParamValue, P69_ParamRangeAccept
+
+**Comparação com o protótipo — nova, sem protótipo**
+
+| | |
+|---|---|
+| No protótipo | — |
+| Acrescentado no aplicativo | Tela inteira (21/11), a partir do artefato “I3et Parametros Expert”. |
+| Do protótipo, ainda não no aplicativo | — |
+
+**Referências:** EspecificacaoPainelDeParametros_20261121h; docs/09 (P64–P69).
+
+#### T39
+
+**T39 · PBEV import** · menu Auxiliary Data · arquivo `pages/T39_PBEV_import.py` (68 linhas) · **só Master**
+
+**Finalidade.** Só para o Master: edições do PBEV/INMETRO na base e comparação de uma edição nova (PDF) com a da base. Não grava.
+
+| Aplicativo (02/12/2026) | Protótipo revisado (16/11/2026) |
+|---|---|
+| ![T39 no aplicativo](interface/catalogo/aplicativo/T39.jpg) | ![T39 no protótipo](interface/catalogo/prototipo/T39.jpg) |
+
+**Blocos e controles** (na ordem do código)
+
+- **Editions in the reference base**
+- **Compare a new edition**
+  - Envio de arquivo: “PBEV table (PDF from Inmetro)”
+  - Indicador: “Records in the file”
+  - Indicador: “Added vs base”
+  - Indicador: “Removed vs base”
+  - Indicador: “Energy use changed”
+- Abas: *Added · Removed · Changed*
+
+**Tabelas lidas:** P26_MarketVehicle, P36_PBEVEdition, P50_MarketVehiclePBEV
+
+**Tabelas gravadas:** nenhuma (somente consulta)
+
+**Comparação com o protótipo — segue o protótipo com acréscimos**
+
+| | |
+|---|---|
+| No protótipo | Importação do PBEV e edições publicadas. |
+| Acrescentado no aplicativo | Leitura direta do PDF do Inmetro (22/11); quadro de adicionados, removidos e alterados. |
+| Do protótipo, ainda não no aplicativo | Importar a edição nova para a base: o protótipo prevê a importação; hoje a tela só compara; a gravação de edições do PBEV não entrou no B2 e a carga é feita por `tools/import_pbev.py`. |
+
+**Referências:** EspecificacaoB2_ImportacoesEVeiculos_20261123c; docs/11.
+
+#### T40
+
+**T40 · FENABRAVE import** · menu Auxiliary Data · arquivo `pages/T40_FENABRAVE_import.py` (179 linhas) · **só Master**
+
+**Finalidade.** Só para o Master: edição de licenciamentos na base (P48, P47) e importação de um boletim da FENABRAVE, com divisão por motorização, conferência dos totais e gravação da edição.
+
+| Aplicativo (02/12/2026) | Protótipo revisado (16/11/2026) |
+|---|---|
+| ![T40 no aplicativo](interface/catalogo/aplicativo/T40.jpg) | ![T40 no protótipo](interface/catalogo/prototipo/T40.jpg) |
+
+**Blocos e controles** (na ordem do código)
+
+- **Editions in the reference base**
+- Abas: *All models · Adjusted by the author*
+- **Match a new bulletin**
+  - Envio de arquivo: “FENABRAVE bulletin (PDF or text)”
+  - Lista: “Table”
+  - Opção: “Show”
+- **Split by powertrain**
+  - Caixa: “Only models with more than one powertrain”
+  - Campo: “Edition ID”
+  - Caixa: “Adopt this edition (use it as the weighting for the reference vehicles)”
+  - Botão: “Save edition to the reference base”
+  - Download: “Export this split to Excel”
+
+**Tabelas lidas:** P26_MarketVehicle, P47_MarketSales, P48_MarketSalesEdition
+
+**Tabelas gravadas:** P47_MarketSales, P48_MarketSalesEdition
+
+**Comparação com o protótipo — segue o protótipo com acréscimos**
+
+| | |
+|---|---|
+| No protótipo | Importação da FENABRAVE e edições publicadas. |
+| Acrescentado no aplicativo | Divisão de cada modelo por motorização com origem (Reported, Previous, PBEV, Master, Base); quadro boletim × adotado por classe; modelos fora do catálogo; exportação em Excel. |
+| Do protótipo, ainda não no aplicativo | — |
+
+**Referências:** EspecificacaoB2_ImportacoesEVeiculos_20261123c; docs/12 (roteiro de teste).
+
+#### T42
+
+**T42 · Concept vehicles and weighted references** · menu Auxiliary Data · arquivo `pages/T42_Weighted_references.py` (147 linhas) · **só Master**
+
+**Finalidade.** Veículos de referência ponderados por categoria (C33), com os segmentos que compõem cada referência, os níveis de cobertura do mercado e a comparação com a planilha.
+
+| Aplicativo (02/12/2026) | Protótipo revisado (16/11/2026) |
+|---|---|
+| ![T42 no aplicativo](interface/catalogo/aplicativo/T42.jpg) | ![T42 no protótipo](interface/catalogo/prototipo/T42.jpg) |
+
+**Blocos e controles** (na ordem do código)
+
+  - Lista: “Sales year (FENABRAVE)”
+  - Indicador: “Six reference segments”
+  - Indicador: “Top 50 + top 50 (FENABRAVE)”
+  - Indicador: “Market total, 2025 (FENABRAVE)”
+  - Indicador: “Segments / market”
+- **Licensed units by design group and powertrain**
+  - Download: “Export comparison to Excel (Excel model × recalculation)”
+  - Lista: “Category”
+- **Segments**
+  - Botão: “Save segments (master)”
+  - Botão: “Restore the Excel model's segments”
+  - Lista: “Powertrain of the reference”
+- **Market vehicles closest to the weighted reference**
+- **Weighted parameters**
+- **Vehicles in the segments**
+
+**Tabelas lidas:** P26_MarketVehicle, P27_MarketVehicleParam, P29_VehicleCategory, P47_MarketSales, P48_MarketSalesEdition, P54_MarketParam, P59_EquationConstant, P60_FleetLicensingTotal, P70_ReferenceSegment
+
+**Tabelas gravadas:** P70_ReferenceSegment
+
+**Comparação com o protótipo — segue o protótipo com acréscimos**
+
+| | |
+|---|---|
+| No protótipo | Referências SELEÇÃO da planilha. |
+| Acrescentado no aplicativo | Três níveis de cobertura (referências, ranking 50+50, total FENABRAVE); segmentos editáveis pelo Master com restauração; veículos de mercado mais próximos da referência; exportação Excel planilha × recálculo. |
+| Do protótipo, ainda não no aplicativo | Aba “My concept vehicles” (veículos-conceito do usuário). |
+
+**Referências:** EspecificacaoB2_ImportacoesEVeiculos_20261123c; docs/11.
+
+### Menu Help and export
+
+#### T07
+
+**T07 · Equations & glossary** · menu Help and export · arquivo `pages/T07_Equations_and_glossary.py` (19 linhas)
+
+**Finalidade.** Equações (Documento 1) e glossário português–inglês dos rótulos das telas.
+
+| Aplicativo (02/12/2026) | Protótipo revisado (16/11/2026) |
+|---|---|
+| ![T07 no aplicativo](interface/catalogo/aplicativo/T07.jpg) | ![T07 no protótipo](interface/catalogo/prototipo/T07.jpg) |
+
+**Blocos e controles** (na ordem do código)
+
+- Abas: *Glossary · Equations (Document 1)*
+
+**Tabelas lidas:** —
+
+**Tabelas gravadas:** nenhuma (somente consulta)
+
+**Comparação com o protótipo — simplificada em relação ao protótipo**
+
+| | |
+|---|---|
+| No protótipo | Equações e glossário. |
+| Acrescentado no aplicativo | — |
+| Do protótipo, ainda não no aplicativo | Índice de equações por módulo (M1-01, M1-02…), fichas por símbolo e convenções do modelo (fronteiras, unidades, versões). |
+
+**Referências:** docs/glossario.md; docs/01.
+
+#### T08
+
+**T08 · Export** · menu Help and export · arquivo `pages/T08_Export.py` (68 linhas)
+
+**Finalidade.** Exportação de uma rodada (JSON canônico, Excel, CSV e relatório HTML) e do projeto inteiro (JSON), seguindo o formato da T47.
+
+| Aplicativo (02/12/2026) | Protótipo revisado (16/11/2026) |
+|---|---|
+| ![T08 no aplicativo](interface/catalogo/aplicativo/T08.jpg) | ![T08 no protótipo](interface/catalogo/prototipo/T08.jpg) |
+
+**Blocos e controles** (na ordem do código)
+
+- **A run**
+  - Lista: “Run”
+  - Download: “Download run (JSON)”
+- **The run as tables and report**
+  - Botão: “Prepare Excel, CSV and report”
+  - Download: “Excel (.xlsx)”
+  - Download: “CSV (.zip)”
+  - Download: “Report (.html)”
+- **The project**
+  - Download: “Download project (JSON)”
+
+**Tabelas lidas:** D01_Vehicle, D02_EvaluationAlternative, D03_VehicleParamValue, D06_Analysis, D07_AnalysisVehicle, D08_ControlParamValue, D09_Run, D12_CombinedPowerOverride, M00_BaseInfo, P51_OutputIndicator, R45_PowertrainSummary
+
+**Tabelas gravadas:** nenhuma (somente consulta)
+
+**Comparação com o protótipo — segue o protótipo com acréscimos**
+
+| | |
+|---|---|
+| No protótipo | Escolha de formatos, convenção do CSV e área de download. |
+| Acrescentado no aplicativo | Formato de exibição da T47 aplicado às tabelas e ao relatório. |
+| Do protótipo, ainda não no aplicativo | Prévia do pacote e quadro “Validation & precision”. |
+
+**Referências:** docs/04 §6; docs/06 §8 (T08).
+
+#### T47
+
+**T47 · Display format** · menu Help and export · arquivo `pages/T47_Display_format.py` (88 linhas)
+
+**Finalidade.** Formato de exibição: casas decimais por grandeza, unidades, notação científica e separadores, gravado no projeto (D22) e usado por todas as telas e relatórios.
+
+![T47 no aplicativo](interface/catalogo/aplicativo/T47.jpg)
+
+**Blocos e controles** (na ordem do código)
+
+  - Opção: “Profile”
+- **Decimals by quantity**
+- **Units and notation**
+  - Lista: “Mass”
+  - Lista: “GHG emissions”
+  - Lista: “Shares”
+  - Número: “Scientific notation below (0 = never)”
+- **Separators**
+  - Lista: “Decimal”
+  - Lista: “Thousands”
+  - Lista: “CSV field separator”
+  - Caixa: “Round the numbers in the CSV export too”
+- **Preview**
+  - Botão: “Save format”
+
+**Tabelas lidas:** —
+
+**Tabelas gravadas:** D22_FormatSetting
+
+**Comparação com o protótipo — nova, sem protótipo**
+
+| | |
+|---|---|
+| No protótipo | — |
+| Acrescentado no aplicativo | Tela inteira (20–21/11). |
+| Do protótipo, ainda não no aplicativo | — |
+
+**Referências:** docs/09 (D22); decisões de 20–21/11.

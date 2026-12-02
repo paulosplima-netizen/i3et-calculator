@@ -238,3 +238,6 @@ projetos/
 # Contas locais (e-mail e hash de senha): nunca versionar
 local_accounts.sqlite
 local_accounts.sqlite-journal
+
+# Gerador do catalogo de telas (docs/14): area de trabalho
+tools/doc_screens/_work/
