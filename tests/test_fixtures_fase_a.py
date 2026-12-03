@@ -61,7 +61,10 @@ def test_dicionario_em_dados_cobre_as_tabelas_novas(conn):
 
 
 def test_dicionario_em_dados_cobre_todas_as_tabelas_da_base(conn):
-    """0.12: a P01 descreve todas as tabelas do programa, coluna por coluna (tools/load_dictionary.py)."""
+    """0.12: a P01 descreve todas as tabelas do programa, coluna por coluna.
+
+    Gerada por tools/load_dictionary.py.
+    """
     mem = _esquema_do_programa()
     tabelas = [r[0] for r in mem.execute(
         "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")]
