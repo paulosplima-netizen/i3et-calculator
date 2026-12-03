@@ -321,4 +321,6 @@ def csv_text(df: pd.DataFrame, columns: dict[str, str] | None = None, f: Format 
     out = df
     if f.csv_rounded and columns:
         out = frame(df, columns, f)
-    return out.to_csv(index=False, sep=f.csv_sep, decimal=f.decimal_sep)
+    # "\n" fixo: sem ele o pandas usa o fim de linha do sistema (\r\n no Windows) e o
+    # mesmo projeto exportaria arquivos diferentes conforme a maquina
+    return out.to_csv(index=False, sep=f.csv_sep, decimal=f.decimal_sep, lineterminator="\n")

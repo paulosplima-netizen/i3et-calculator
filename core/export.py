@@ -109,12 +109,13 @@ def to_csv_zip(R: dict[str, pd.DataFrame], path: str, *, dialect: str = "br",
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
         buf = io.StringIO()
         index_table(R).to_csv(buf, index=False, sep=cfg["sep"],
-                              decimal=cfg["decimal"], quoting=csv.QUOTE_MINIMAL)
+                              decimal=cfg["decimal"], quoting=csv.QUOTE_MINIMAL,
+                              lineterminator="\n")
         z.writestr("INDICE.csv", buf.getvalue().encode(cfg["encoding"]))
         for nome, df in sorted(R.items()):
             buf = io.StringIO()
             df.to_csv(buf, index=False, sep=cfg["sep"], decimal=cfg["decimal"],
-                      quoting=csv.QUOTE_MINIMAL)
+                      quoting=csv.QUOTE_MINIMAL, lineterminator="\n")
             z.writestr(f"{nome}.csv", buf.getvalue().encode(cfg["encoding"]))
     return path
 

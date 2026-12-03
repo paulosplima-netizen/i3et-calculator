@@ -1,6 +1,6 @@
 # Inventário de tabelas do aplicativo i3ET Calculator
 
-**Gerado por** `tools/doc_inventory.py` · **SCHEMA_VERSION no código** 0.11, mais as tabelas do B2 (bloco 0.12) · **código** 5ae73da 2026-11-24 · **data** 2026-12-02
+**Gerado por** `tools/doc_inventory.py` · **SCHEMA_VERSION no código** 0.11, mais as tabelas do B2 (bloco 0.12) · **código** 600501e 2026-11-24 · **data** 2026-12-03
 
 Este documento unifica os dicionários de dados por fase (`docs/02`, `docs/07`, `docs/09` e `docs/11`). Não é escrito à mão: é gerado do esquema que o próprio aplicativo cria, por isso mostra a composição atual de cada tabela, com as colunas acrescentadas nas versões 0.10, 0.11 e 0.12. As regras e equações detalhadas continuam nos dicionários por fase e na especificação funcional. Refazer a cada versão publicada (§8.1 de `docs/04`).
 
@@ -20,11 +20,11 @@ Este documento unifica os dicionários de dados por fase (`docs/02`, `docs/07`, 
 
 Prefixos: **P** parâmetros da base de referência (imutável) · **D** dados do usuário no arquivo de projeto · **C** cálculo, derivado · **R** resultado · **M** metadados. Versões do esquema: 0.9 (setembro), 0.10 (Fase A), 0.11 (B1 e Painel de parâmetros), 0.12 (B2).
 
-## Índice — 105 tabelas, 803 colunas
+## Índice — 105 tabelas, 804 colunas
 
 | Tabela | Conteúdo | Desde | Colunas | Chave primária |
 |---|---|---|---|---|
-| [P01_DataDictionary](#p01_datadictionary) | Dicionário de dados dentro da base: uma linha por coluna de tabela | 0.9 | 13 | IDTable + ColumnName |
+| [P01_DataDictionary](#p01_datadictionary) | Dicionário de dados dentro da base: uma linha por coluna de tabela; editorial (fora do ParamBaseHash desde a 0.12), regerado por tools/load_dictionary.py da mesma fonte deste inventário | 0.9 | 13 | IDTable + ColumnName |
 | [P02_VehicleSubgroup](#p02_vehiclesubgroup) | Subgrupos do veículo (43) usados na estimativa de massa | 0.9 | 5 | IDSG |
 | [P03_GenericGroup](#p03_genericgroup) | Grupos genéricos de sistemas do veículo | 0.9 | 2 | IDG |
 | [P04_GreetGroup](#p04_greetgroup) | Grupos do GREET (A a K) que recebem receita de materiais | 0.9 | 3 | IDGG |
@@ -49,7 +49,7 @@ Prefixos: **P** parâmetros da base de referência (imutável) · **D** dados do
 | [P23_AssemblyParamVersion](#p23_assemblyparamversion) | Versões dos parâmetros de montagem | 0.9 | 8 | IDAPV |
 | [P24_EnergyCarrier](#p24_energycarrier) | Vetores energéticos da montagem | 0.9 | 2 | IDFuel |
 | [P25_FuelEmissionFactor](#p25_fuelemissionfactor) | Fatores de emissão dos vetores energéticos | 0.9 | 4 | IDFuel + IDEFV |
-| [P26_MarketVehicle](#p26_marketvehicle) | Veículos de mercado (guia Market Vehicles) | 0.10 | 18 | IDMV |
+| [P26_MarketVehicle](#p26_marketvehicle) | Veículos de mercado (guia Market Vehicles) | 0.10 | 19 | IDMV |
 | [P27_MarketVehicleParam](#p27_marketvehicleparam) | Valores dos 58 parâmetros por veículo de mercado, com a classe do valor | 0.10 | 5 | IDMV + IDMP |
 | [P28_PBEVRecord](#p28_pbevrecord) | Registros do PBEV/INMETRO | 0.10 | 7 | IDPBR |
 | [P29_VehicleCategory](#p29_vehiclecategory) | Categorias A0 a A5, SELEÇÃO e veículo representativo | 0.10 | 9 | IDVC |
@@ -136,7 +136,7 @@ Visões (montadas a partir das tabelas): `EF_Effective`, `R46_RunComparison`.
 
 ### P01_DataDictionary
 
-Dicionário de dados dentro da base: uma linha por coluna de tabela · desde 0.9 · chave primária: **IDTable + ColumnName**
+Dicionário de dados dentro da base: uma linha por coluna de tabela; editorial (fora do ParamBaseHash desde a 0.12), regerado por tools/load_dictionary.py da mesma fonte deste inventário · desde 0.9 · chave primária: **IDTable + ColumnName**
 
 | # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
 |---|---|---|---|---|---|---|---|---|
@@ -514,6 +514,7 @@ Sua chave é usada em: D06_Analysis, D07_AnalysisVehicle, P27_MarketVehicleParam
 | 16 | `SheetRow` | INTEGER | — | N | Linha na planilha |  |  |  |
 | 17 | `NotesMV` | TEXT | — | N | Observação |  |  |  |
 | 18 | `SourceMV` | TEXT | — | N | Fonte dos dados |  |  |  |
+| 19 | `IsPending` | INTEGER | — | S | 0 = veículo da planilha ou completo; 1 = incluído pelo Master a partir de um boletim da FENABRAVE (T40), ainda sem parâmetros em `P27`. Pendente pareia com o boletim, mas fica fora das listas do usuário (T02, T03), da ponderação (T42) e do `ParamBaseHash`. Coluna do B2 (24/11/2026) |  | 0, 1 | +0.12 |
 
 ### P27_MarketVehicleParam
 

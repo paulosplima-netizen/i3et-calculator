@@ -42,14 +42,44 @@ def test_base_integra_e_com_impressao_digital_atual(conn):
     assert um(conn, "SELECT COUNT(*) FROM M03_Project") == 0      # a base nao e projeto
 
 
+def _esquema_do_programa():
+    """As tabelas como o programa as cria (um projeto aberto e migrado tem exatamente estas)."""
+    mem = sqlite3.connect(":memory:")
+    schema.create_schema(mem)
+    return mem
+
+
 def test_dicionario_em_dados_cobre_as_tabelas_novas(conn):
+    mem = _esquema_do_programa()
     for tabela in schema.TABLES_010:
         n = um(conn, "SELECT COUNT(*) FROM P01_DataDictionary WHERE IDTable = ?",
                tabela.split("_")[0])
-        assert n == len(conn.execute(f"PRAGMA table_info({tabela})").fetchall()), tabela
+        assert n == len(mem.execute(f"PRAGMA table_info({tabela})").fetchall()), tabela
     assert um(conn, "SELECT COUNT(*) FROM P01_DataDictionary WHERE IDTable IN "
                     "('P26','P30','D06','M03') AND DsColumnName IS NULL") == 0
 
+
+
+def test_dicionario_em_dados_cobre_todas_as_tabelas_da_base(conn):
+    """0.12: a P01 descreve todas as tabelas do programa, coluna por coluna (tools/load_dictionary.py)."""
+    mem = _esquema_do_programa()
+    tabelas = [r[0] for r in mem.execute(
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")]
+    esperado = sum(len(mem.execute(f"PRAGMA table_info({t})").fetchall()) for t in tabelas)
+    esperado += len(conn.execute("PRAGMA table_info(M00_BaseInfo)").fetchall())
+    assert um(conn, "SELECT COUNT(*) FROM P01_DataDictionary") == esperado
+    assert um(conn, "SELECT COUNT(*) FROM P01_DataDictionary WHERE DsColumnName IS NULL") == 0
+
+
+def test_dicionario_em_dados_fica_fora_do_hash(tmp_path):
+    """Regravar a P01 nao muda a identidade da base (EDITORIAL_TABLES, decisao de 03/12/2026)."""
+    copia = str(tmp_path / "b.sqlite")
+    shutil.copy(DB, copia)
+    c = sqlite3.connect(copia)
+    antes = schema.param_base_hash(c)
+    c.execute("UPDATE P01_DataDictionary SET DsColumnName = 'alterado'")
+    assert schema.param_base_hash(c) == antes
+    c.close()
 
 # --------------------------------------------------------------------------
 # Market Vehicles (P54, P26, P27)

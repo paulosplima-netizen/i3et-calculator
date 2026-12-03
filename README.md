@@ -102,6 +102,7 @@ python tools/validate_core.py        # the acceptance table against the i3ET
 python tools/report_divergences.py   # regenerates docs/05
 python tools/export_results.py       # XLSX, CSV, HTML and PDF into saidas/
 python tools/load_fase_a.py          # reloads data/csv/fase_a into the reference base
+python tools/load_dictionary.py      # rewrites P01, the data dictionary inside the base (outside the hash)
 python tools/doc_inventory.py        # regenerates docs/13 (table inventory)
 ```
 

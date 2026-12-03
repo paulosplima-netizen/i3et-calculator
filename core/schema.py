@@ -1380,7 +1380,11 @@ PARAM_TABLES_011 = ["P31_MaintenanceItem", "P31b_MaintenancePartShare",
 #: Tabelas de parametros que so informam (revisao periodica dos parametros): nao entram
 #: no calculo e por isso ficam fora do ParamBaseHash. Uma revisao nova nao muda a
 #: identidade da base nem invalida rodadas congeladas.
-EDITORIAL_TABLES = ("P64_ParamRevision", "P65_ParamRevisionSource",
+EDITORIAL_TABLES = (# 0.12: o dicionario de dados so descreve as tabelas; regenerado a cada
+                    # versao por tools/load_dictionary.py (mesma fonte de docs/13). Saiu do
+                    # hash uma vez, na 0.12.0 (decisao de 03/12/2026).
+                    "P01_DataDictionary",
+                    "P64_ParamRevision", "P65_ParamRevisionSource",
                     "P66_ParamAlert", "P67_ParamAlertParam", "P68_ParamReviewNote",
                     "P69_ParamRangeAccept",
                     # B2: dados de mercado importados (so a tela do master e a referencia

@@ -2,6 +2,11 @@
 
 ## Unreleased - Bloco B2 (imports and reference vehicles; in progress)
 
+## B2e (03/12/2026)
+
+- P01 (dicionário de dados dentro da base) passa a ser editorial: sai do `ParamBaseHash` e é regenerada por `tools/load_dictionary.py` da mesma fonte do inventário de tabelas (`docs/13`). Agora cobre as 104 tabelas da base (796 colunas; antes, 54 tabelas e 358 colunas), e a R44 das exportações sai completa. O `ParamBaseHash` mudou uma única vez, de `c972269f…` para `b1f91456…`, só pela saída da P01; nenhum resultado mudou (regressão recongelada: só o hash difere; o projeto de exemplo foi refeito e o `R45` é idêntico, 263 valores). Atualizações futuras da P01 não mudam o hash.
+- CSV com fim de linha `\n` em qualquer sistema (`core/formatting.py`, `core/export.py`): no Windows o pandas gravava `\r\n` e o mesmo projeto exportava arquivos diferentes conforme a máquina (falha de `test_csv_nao_arredonda_salvo_pedido` no Windows).
+
 ## B2d (23/11/2026)
 
 - T40: seletor "Select a bulletin to view or adjust" (qualquer edicao gravada, a adotada ou so da biblioteca); as abas "All models" e "Adjusted by the author" passam a mostrar a edicao escolhida; nova aba "Adjust the units of this bulletin" para redistribuir unidades entre as motorizacoes de um modelo (o total do modelo nao muda; grava como `Master`); botao "Adopt ... as the weighting of its year" para adotar uma edicao guardada (as outras do mesmo ano viram historico).

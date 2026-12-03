@@ -2,7 +2,7 @@
 que nenhum dicionário por fase descreve em forma de tabela (redigidas a partir do código)."""
 
 DESC = {
-"P01_DataDictionary": "Dicionário de dados dentro da base: uma linha por coluna de tabela",
+"P01_DataDictionary": "Dicionário de dados dentro da base: uma linha por coluna de tabela; editorial (fora do ParamBaseHash desde a 0.12), regerado por tools/load_dictionary.py da mesma fonte deste inventário",
 "P02_VehicleSubgroup": "Subgrupos do veículo (43) usados na estimativa de massa",
 "P03_GenericGroup": "Grupos genéricos de sistemas do veículo",
 "P04_GreetGroup": "Grupos do GREET (A a K) que recebem receita de materiais",

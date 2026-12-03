@@ -185,6 +185,9 @@ def main(argv) -> int:
     acrescimos = load_additions(conn)
     novas = load_new_tables(conn)
     n_dic = load_dictionary(conn)
+    # 0.12: a P01 passa a cobrir todas as tabelas (tools/load_dictionary.py); fica fora do hash
+    import load_dictionary as dicionario
+    n_dic = dicionario.rebuild(conn)
     conn.commit()
 
     fk = conn.execute("PRAGMA foreign_key_check").fetchall()

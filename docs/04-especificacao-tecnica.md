@@ -671,6 +671,7 @@ Conforme §17.3 do Documento 1: implementar o núcleo apenas a partir destes qua
 5. cada push na main republica a aplicacao
 6. tags de versao e DOI via Zenodo para citacao academica
 7. antes da tag, regenerar a documentacao gerada a partir do codigo:
+   python tools/load_dictionary.py        (P01 na base; editorial, nao muda o hash)
    python tools/doc_inventory.py          (docs/13, inventario de tabelas)
    tools/doc_screens/  -> docs/14         (catalogo de telas; ver o README da pasta)
 ```
