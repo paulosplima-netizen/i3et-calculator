@@ -1502,10 +1502,12 @@ CREATE TABLE IF NOT EXISTS P73_PBEVAssociation (
   IDMV       INTEGER NOT NULL REFERENCES P26_MarketVehicle(IDMV),
   IDPBE      TEXT    NOT NULL REFERENCES P36_PBEVEdition(IDPBE),
   IDPBR      INTEGER REFERENCES P28_PBEVRecord(IDPBR),
-  LinkOrigin TEXT    NOT NULL CHECK (LinkOrigin IN ('Workbook','Suggested','Master')),
+  LinkOrigin TEXT    NOT NULL CHECK (LinkOrigin IN ('Workbook','Previous','Suggested',
+                                                     'Master')),
   Similarity REAL CHECK (Similarity IS NULL OR Similarity BETWEEN 0 AND 1),
   LinkedAt   TEXT,
   NotesLink  TEXT,
+  AlertLink  TEXT,
   PRIMARY KEY (IDMV, IDPBE)
 );
 
@@ -1542,7 +1544,8 @@ COLUMNS_012B = [("P47_MarketSales", "UnitsReported", "INTEGER"),
                 ("P26_MarketVehicle", "IsPending",
                  "INTEGER NOT NULL DEFAULT 0 CHECK (IsPending IN (0,1))"),
                 ("P70_ReferenceSegment", "Origin",
-                 "TEXT NOT NULL DEFAULT 'Workbook' CHECK (Origin IN ('Workbook','Master'))")]
+                 "TEXT NOT NULL DEFAULT 'Workbook' CHECK (Origin IN ('Workbook','Master'))"),
+                ("P36_PBEVEdition", "TitlePBE", "TEXT")]
 
 
 def apply_012(conn: sqlite3.Connection) -> list[str]:
@@ -1564,6 +1567,17 @@ def apply_012(conn: sqlite3.Connection) -> list[str]:
         if "'i3EF'" not in sql:        # P72 do B2b aceitava so ANFAVEA; recarregada pelo load_b2
             conn.execute("DROP TABLE P72_FleetLicensingByPowertrain")
             msgs.append("recriada P72_FleetLicensingByPowertrain")
+    if "P73_PBEVAssociation" in antes:
+        sql = conn.execute("SELECT sql FROM sqlite_master WHERE name = "
+                           "'P73_PBEVAssociation'").fetchone()[0]
+        if "'Previous'" not in sql:     # P73 do primeiro B2f: refeita guardando as linhas
+            conn.execute("ALTER TABLE P73_PBEVAssociation RENAME TO _P73_antiga")
+            conn.executescript(DDL_PARAMS_012)
+            conn.execute("INSERT INTO P73_PBEVAssociation (IDMV, IDPBE, IDPBR, LinkOrigin, "
+                         "Similarity, LinkedAt, NotesLink) SELECT IDMV, IDPBE, IDPBR, "
+                         "LinkOrigin, Similarity, LinkedAt, NotesLink FROM _P73_antiga")
+            conn.execute("DROP TABLE _P73_antiga")
+            msgs.append("refeita P73_PBEVAssociation (origem Previous e alerta)")
     conn.executescript(DDL_PARAMS_012)
     for tabela, coluna, decl in COLUMNS_012B:
         cols = {r[1] for r in conn.execute(f"PRAGMA table_info({tabela})")}

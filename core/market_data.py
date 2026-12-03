@@ -1051,7 +1051,10 @@ def edition_totals(conn: sqlite3.Connection) -> list[dict]:
 #   fica associado a UM registro de cada edicao do PBEV (P73). A importacao
 #   sugere a associacao pela semelhanca de marca e modelo, so entre registros de
 #   propulsao compativel com a motorizacao do veiculo; o master confirma ou
-#   troca o registro (origem 'Master'). Todos os registros da edicao sao
+#   troca o registro (origem 'Master'). Numa edicao nova, a associacao da edicao
+#   anterior vale como recomendacao (origem 'Previous'), com alerta quando nao
+#   faz sentido; so os demais veiculos recebem a sugestao por semelhanca
+#   (decisao de 03/12/2026, segunda parte). Todos os registros da edicao sao
 #   gravados, inclusive os repetidos e os a mais (decisoes 6 e 8 do docs/11).
 #   Le      : P26, P28, P36, P55, P50 (so para a associacao da planilha)
 #   Grava   : P36, P28, P55 (edicao nova) e P73 (associacoes)
@@ -1069,7 +1072,7 @@ PBEV_MAIN_FIELDS = ["Categoria", "Brand", "Model", "Version", "Motor", "TipoProp
 PBEV_LABELS = {"Categoria": "Category", "Brand": "Brand", "Model": "Model",
                "Version": "Version", "Motor": "Engine", "TipoPropulsao": "Propulsion type",
                "Transmissao": "Transmission"}
-LINK_ORIGINS = ("Workbook", "Suggested", "Master")
+LINK_ORIGINS = ("Workbook", "Previous", "Suggested", "Master")
 
 
 def propulsion_compatible(tipo, idvpt: str | None) -> bool:
@@ -1197,21 +1200,26 @@ def suggest_associations(conn: sqlite3.Connection, idpbe: str) -> list[dict]:
 def associations(conn: sqlite3.Connection, idpbe: str) -> list[dict]:
     """Um item por veiculo de mercado: o registro associado na edicao (ou nenhum) e a origem."""
     regs = {r["IDPBR"]: r for r in pbev_records(conn, idpbe)}
-    feitas = {i: (r, o, s, n) for i, r, o, s, n in conn.execute(
-        "SELECT IDMV, IDPBR, LinkOrigin, Similarity, NotesLink FROM P73_PBEVAssociation "
-        "WHERE IDPBE = ?", (idpbe,))}
+    feitas = {i: (r, o, s, n, a) for i, r, o, s, n, a in conn.execute(
+        "SELECT IDMV, IDPBR, LinkOrigin, Similarity, NotesLink, AlertLink FROM "
+        "P73_PBEVAssociation WHERE IDPBE = ?", (idpbe,))}
     saida = []
     for mv in market_vehicles_for_link(conn):
-        idpbr, origem, sim, nota = feitas.get(mv["IDMV"], (None, None, None, None))
+        idpbr, origem, sim, nota, alerta = feitas.get(mv["IDMV"], (None,) * 5)
+        alertas = [alerta] if alerta else []
+        if idpbr in regs and not propulsion_compatible(regs[idpbr].get("TipoPropulsao"),
+                                                       mv["IDVPT"]):
+            alertas.append(f"propulsion '{regs[idpbr].get('TipoPropulsao')}' does not fit "
+                           f"{mv['IDVPT']}")
         saida.append({**mv, "IDPBR": idpbr, "LinkOrigin": origem, "Similarity": sim,
-                      "NotesLink": nota,
+                      "NotesLink": nota, "Alert": "; ".join(dict.fromkeys(alertas)) or None,
                       "Record": record_label(regs[idpbr]) if idpbr in regs else None})
     return saida
 
 
 def save_association(conn: sqlite3.Connection, idmv: int, idpbe: str, idpbr: int | None,
                      origem: str = "Master", semelhanca: float | None = None,
-                     nota: str | None = None) -> None:
+                     nota: str | None = None, alerta: str | None = None) -> None:
     """Grava (ou troca) a associacao de um veiculo numa edicao. `idpbr=None` registra que o
     master decidiu que o veiculo nao tem registro nessa edicao."""
     from datetime import datetime
@@ -1223,19 +1231,91 @@ def save_association(conn: sqlite3.Connection, idmv: int, idpbe: str, idpbr: int
         raise ValueError(f"o registro {idpbr} nao pertence a edicao {idpbe}")
     conn.execute(
         "INSERT INTO P73_PBEVAssociation (IDMV, IDPBE, IDPBR, LinkOrigin, Similarity, LinkedAt, "
-        "NotesLink) VALUES (?,?,?,?,?,?,?) ON CONFLICT (IDMV, IDPBE) DO UPDATE SET "
-        "IDPBR = excluded.IDPBR, LinkOrigin = excluded.LinkOrigin, Similarity = "
-        "excluded.Similarity, LinkedAt = excluded.LinkedAt, NotesLink = excluded.NotesLink",
+        "NotesLink, AlertLink) VALUES (?,?,?,?,?,?,?,?) ON CONFLICT (IDMV, IDPBE) DO UPDATE "
+        "SET IDPBR = excluded.IDPBR, LinkOrigin = excluded.LinkOrigin, Similarity = "
+        "excluded.Similarity, LinkedAt = excluded.LinkedAt, NotesLink = excluded.NotesLink, "
+        "AlertLink = excluded.AlertLink",
         (idmv, idpbe, idpbr, origem, semelhanca, datetime.now().isoformat(timespec="seconds"),
-         nota))
+         nota, alerta))
+
+
+def previous_edition(conn: sqlite3.Connection, idpbe: str) -> str | None:
+    """A edicao anterior a `idpbe` que tem associacoes (a mais recente por ano e importacao)."""
+    alvo = conn.execute("SELECT EditionYear, COALESCE(ImportedAt, '') FROM P36_PBEVEdition "
+                        "WHERE IDPBE = ?", (idpbe,)).fetchone()
+    if alvo is None:
+        return None
+    r = conn.execute(
+        "SELECT e.IDPBE FROM P36_PBEVEdition e WHERE e.IDPBE <> ? AND EXISTS (SELECT 1 FROM "
+        "P73_PBEVAssociation a WHERE a.IDPBE = e.IDPBE AND a.IDPBR IS NOT NULL) AND "
+        "(e.EditionYear < ? OR (e.EditionYear = ? AND COALESCE(e.ImportedAt, '') <= ?)) "
+        "ORDER BY e.EditionYear DESC, COALESCE(e.ImportedAt, '') DESC LIMIT 1",
+        (idpbe, alvo[0], alvo[0], alvo[1])).fetchone()
+    return r[0] if r else None
+
+
+def carry_over(conn: sqlite3.Connection, idpbe: str, anterior: str) -> list[dict]:
+    """Recomendacao a partir da edicao anterior: para cada veiculo associado nela, o registro
+    da edicao nova com a mesma chave (marca, modelo, versao, motor, transmissao); se a chave
+    sumiu, o registro do mesmo modelo com a versao mais parecida. Alertas: chave nao
+    encontrada, propulsao que nao serve a motorizacao, nenhum registro do modelo."""
+    import difflib
+    novos = pbev_records(conn, idpbe)
+    por_chave = {}
+    for r in novos:
+        por_chave.setdefault(record_key(r), r)            # chave repetida: o primeiro
+    antigos = {r["IDPBR"]: r for r in pbev_records(conn, anterior)}
+    mvs = {m["IDMV"]: m for m in market_vehicles_for_link(conn)}
+    saida = []
+    for idmv, idpbr in conn.execute(
+            "SELECT IDMV, IDPBR FROM P73_PBEVAssociation WHERE IDPBE = ? AND IDPBR IS NOT "
+            "NULL ORDER BY IDMV", (anterior,)).fetchall():
+        if idmv not in mvs or idpbr not in antigos:
+            continue
+        velho, mv = antigos[idpbr], mvs[idmv]
+        alertas = []
+        novo = por_chave.get(record_key(velho))
+        semelhanca = 1.0 if novo else None
+        if novo is None:
+            mesmo = [r for r in novos if norm(r["Brand"]) == norm(velho["Brand"])
+                     and norm(r["Model"]) == norm(velho["Model"])]
+            if not mesmo:
+                saida.append({"IDMV": idmv, "IDPBR": None, "Similarity": None,
+                              "Alert": f"the model of {anterior} ({velho['Brand']} "
+                                       f"{velho['Model']}) is not in this edition"})
+                continue
+            alvo = norm(f"{velho['Model']} {velho.get('Version') or ''} {velho.get('Motor')}")
+            pontos = [(difflib.SequenceMatcher(None, alvo, norm(
+                f"{r['Model']} {r.get('Version') or ''} {r.get('Motor')}")).ratio(), r)
+                for r in mesmo]
+            pontos.sort(key=lambda t: (-t[0], t[1]["IDPBR"]))
+            semelhanca, novo = round(pontos[0][0], 4), pontos[0][1]
+            alertas.append(f"the version of {anterior} is not in this edition; the closest "
+                           "version of the same model was taken")
+        if not propulsion_compatible(novo.get("TipoPropulsao"), mv["IDVPT"]):
+            alertas.append(f"propulsion '{novo.get('TipoPropulsao')}' does not fit "
+                           f"{mv['IDVPT']}")
+        saida.append({"IDMV": idmv, "IDPBR": novo["IDPBR"], "Similarity": semelhanca,
+                      "Alert": "; ".join(alertas) or None})
+    return saida
 
 
 def write_suggestions(conn: sqlite3.Connection, idpbe: str) -> int:
-    """Grava as sugestoes (origem 'Suggested') so para os veiculos ainda sem associacao na
-    edicao; nunca troca uma associacao existente. Devolve quantas gravou."""
+    """Grava recomendacoes so para os veiculos ainda sem associacao na edicao; nunca troca uma
+    associacao existente. Primeiro a da edicao anterior (origem 'Previous', com alerta quando
+    nao faz sentido); depois, para os demais, a sugestao por semelhanca ('Suggested').
+    Devolve quantas gravou."""
     feitas = {r[0] for r in conn.execute(
         "SELECT IDMV FROM P73_PBEVAssociation WHERE IDPBE = ?", (idpbe,))}
     n = 0
+    anterior = previous_edition(conn, idpbe)
+    if anterior:
+        for c in carry_over(conn, idpbe, anterior):
+            if c["IDMV"] not in feitas:
+                save_association(conn, c["IDMV"], idpbe, c["IDPBR"], "Previous",
+                                 c["Similarity"], alerta=c["Alert"])
+                feitas.add(c["IDMV"])
+                n += 1
     for s in suggest_associations(conn, idpbe):
         if s["IDMV"] not in feitas:
             save_association(conn, s["IDMV"], idpbe, s["IDPBR"], "Suggested", s["Similarity"])
@@ -1260,7 +1340,8 @@ def seed_workbook_associations(conn: sqlite3.Connection, idpbe: str = "PBEV2026"
 
 def save_pbev_edition(conn: sqlite3.Connection, idpbe: str, ano: int, registros: list,
                       versao: str | None = None, fonte: str = "PBEV/INMETRO",
-                      publicada: str | None = None, sugerir: bool = True) -> dict:
+                      publicada: str | None = None, sugerir: bool = True,
+                      titulo: str | None = None) -> dict:
     """Grava uma edicao nova do PBEV (P36, P28, P55), com todos os registros lidos, e as
     sugestoes de associacao. Recusa edicao que ja existe ou sem registros."""
     from datetime import datetime
@@ -1272,10 +1353,11 @@ def save_pbev_edition(conn: sqlite3.Connection, idpbe: str, ano: int, registros:
         raise ValueError("a edicao nao tem registros")
     conn.execute(
         "INSERT INTO P36_PBEVEdition (IDPBE, EditionYear, EditionVersion, SourcePBE, "
-        "PublishedAt, ImportedAt, RecordCount, NotesPBE) VALUES (?,?,?,?,?,?,?,?)",
+        "PublishedAt, ImportedAt, RecordCount, NotesPBE, TitlePBE) VALUES (?,?,?,?,?,?,?,?,?)",
         (idpbe, int(ano), versao, fonte, publicada,
          datetime.now().isoformat(timespec="seconds"), len(registros),
-         "Importada na T39 pelo master; todos os registros do arquivo, inclusive repetidos."))
+         "Importada na T39 pelo master; todos os registros do arquivo, inclusive repetidos.",
+         (titulo or "").strip() or f"PBEV {ano}" + (f" {versao}" if versao else "")))
     proximo = (conn.execute("SELECT MAX(IDPBR) FROM P28_PBEVRecord").fetchone()[0] or 0) + 1
     for i, r in enumerate(registros):
         reg = record_dict(r) if isinstance(r, PBEVRecord) else r
@@ -1294,3 +1376,22 @@ def save_pbev_edition(conn: sqlite3.Connection, idpbe: str, ano: int, registros:
                                               None if num else str(v)))
     sugeridas = write_suggestions(conn, idpbe) if sugerir else 0
     return {"records": len(registros), "suggested": sugeridas}
+
+
+def pbev_editions(conn: sqlite3.Connection) -> list[dict]:
+    """A biblioteca do PBEV: as edicoes gravadas, da mais recente para a mais antiga."""
+    return [{"IDPBE": i, "Title": t or i, "Year": a, "Version": v, "Records": n,
+             "Imported": d, "Source": f}
+            for i, t, a, v, n, d, f in conn.execute(
+                "SELECT IDPBE, TitlePBE, EditionYear, EditionVersion, RecordCount, ImportedAt, "
+                "SourcePBE FROM P36_PBEVEdition ORDER BY EditionYear DESC, "
+                "COALESCE(ImportedAt, '') DESC, IDPBE")]
+
+
+def rename_pbev_edition(conn: sqlite3.Connection, idpbe: str, titulo: str) -> None:
+    """Troca o titulo de uma edicao da biblioteca (o identificador nao muda)."""
+    if not titulo.strip():
+        raise ValueError("o titulo nao pode ficar vazio")
+    if conn.execute("UPDATE P36_PBEVEdition SET TitlePBE = ? WHERE IDPBE = ?",
+                    (titulo.strip(), idpbe)).rowcount != 1:
+        raise ValueError(f"edicao {idpbe} nao encontrada")

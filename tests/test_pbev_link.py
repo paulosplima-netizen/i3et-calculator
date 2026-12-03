@@ -79,8 +79,8 @@ def test_associacao_da_planilha_na_base(conn):
 
 def test_sugestao_reproduz_a_planilha_onde_a_propulsao_confere(conn):
     """Das 92 associacoes da planilha, a sugestao acerta o mesmo registro em 87. As outras 5:
-    3 em que a planilha liga o veiculo a um registro de outra propulsao (City HEV, Haval H6 e
-    RAV4 PHEV) e 2 versoes diferentes do mesmo modelo (Haval H6 HEV e PHEV)."""
+    3 em que a planilha liga o veiculo a um registro de outra propulsao (City HEV, Haval H6 ICEV
+    e RAV4 PHEV) e 2 versoes diferentes do mesmo modelo (Haval H6 HEV e PHEV)."""
     sug = {s["IDMV"]: s["IDPBR"] for s in md.suggest_associations(conn, "PBEV2026")}
     wb = dict(conn.execute("SELECT IDMV, IDPBR FROM P73_PBEVAssociation WHERE "
                            "LinkOrigin = 'Workbook'"))
@@ -144,7 +144,7 @@ def test_gravar_edicao_nova_com_todos_os_registros_e_sugestoes(copia):
     assert len(novos) == 843 and novos[0]["Categoria"] == lidos[0].category
     assert res["suggested"] == copia.execute(
         "SELECT COUNT(*) FROM P73_PBEVAssociation WHERE IDPBE = 'PBEV2027' AND "
-        "LinkOrigin = 'Suggested'").fetchone()[0] > 90
+        "LinkOrigin IN ('Previous', 'Suggested')").fetchone()[0] > 90
     # a edicao anterior e suas associacoes nao mudam; a identidade da base tambem nao
     assert copia.execute("SELECT COUNT(*) FROM P73_PBEVAssociation WHERE IDPBE = 'PBEV2026'"
                          ).fetchone()[0] == 92
@@ -158,3 +158,41 @@ def test_rotulo_e_chave_do_registro(conn):
     r = md.pbev_records(conn, "PBEV2026")[0]
     assert r["Brand"] in md.record_label(r) and f"#{r['IDPBR']}" in md.record_label(r)
     assert md.record_key(r)[0] == md.norm(r["Brand"])
+
+
+def test_edicao_nova_recomenda_a_associacao_da_anterior_com_alerta(copia):
+    """Numa tabela nova, a associacao da anterior vale como recomendacao (Previous); se ela nao
+    faz sentido (propulsao que nao serve, versao ou modelo que sumiu), vem com alerta."""
+    lidos = _como_lidos(copia)
+    # a versao do Argo some na edicao nova; o City (HEV, IDMV 39) segue ligado a um registro
+    # a combustao
+    argo = copia.execute("SELECT IDPBR FROM P73_PBEVAssociation WHERE IDMV = 8").fetchone()[0]
+    reg_argo = next(r for r in md.pbev_records(copia, "PBEV2026") if r["IDPBR"] == argo)
+    lidos = [r for r in lidos if not (r.brand == reg_argo["Brand"] and
+                                      r.model == reg_argo["Model"] and
+                                      r.version == (reg_argo["Version"] or ""))]
+    md.save_pbev_edition(copia, "PBEV2027", 2027, lidos, titulo="Teste 2027")
+    assoc = {a["IDMV"]: a for a in md.associations(copia, "PBEV2027")}
+    previos = [a for a in assoc.values() if a["LinkOrigin"] == "Previous"]
+    assert len(previos) == 92
+    assert assoc[8]["IDPBR"] is not None and "closest version" in assoc[8]["Alert"]
+    city = assoc[39]                                    # HONDA CITY (HEV)
+    assert city["LinkOrigin"] == "Previous" and "does not fit" in city["Alert"]
+    sem_alerta = [a for a in previos if not a["Alert"]]
+    assert all(a["Similarity"] == 1.0 for a in sem_alerta) and len(sem_alerta) >= 85
+    # os demais veiculos recebem a sugestao por semelhanca
+    assert any(a["LinkOrigin"] == "Suggested" for a in assoc.values())
+    assert md.previous_edition(copia, "PBEV2027") == "PBEV2026"
+
+
+def test_biblioteca_e_titulo_editavel(copia):
+    lidos = _como_lidos(copia)[:10]
+    md.save_pbev_edition(copia, "PBEV2027", 2027, lidos, "v1")
+    titulos = {e["IDPBE"]: e["Title"] for e in md.pbev_editions(copia)}
+    assert titulos == {"PBEV2027": "PBEV 2027 v1",
+                       "PBEV2026": "PBEV 2026 (tabela do modelo i3ET em Excel)"}
+    assert [e["IDPBE"] for e in md.pbev_editions(copia)] == ["PBEV2027", "PBEV2026"]
+    md.rename_pbev_edition(copia, "PBEV2027", "PBEV 2027 — versão de agosto")
+    assert md.pbev_editions(copia)[0]["Title"] == "PBEV 2027 — versão de agosto"
+    with pytest.raises(ValueError):
+        md.rename_pbev_edition(copia, "PBEV2027", "  ")

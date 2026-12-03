@@ -39,10 +39,14 @@ def test_t39_mostra_a_edicao_e_o_vinculo():
     at = _abrir("T39_PBEV_import", master_ok=True)
     assert not at.exception, at.exception
     ed = at.dataframe[0].value
-    assert ed["Edition"].tolist() == ["PBEV2026"] and int(ed["Records"].iloc[0]) == 843
+    assert ed["Edition ID"].tolist() == ["PBEV2026"] and int(ed["Records"].iloc[0]) == 843
+    assert ed["Title"].iloc[0] == "PBEV 2026 (tabela do modelo i3ET em Excel)"
+    assert ed["Market vehicles associated"].iloc[0] == "92 of 148"
     assoc = at.dataframe[2].value
     assert list(assoc.columns) == ["Market vehicle", "Powertrain", "PBEV record", "Origin",
-                                   "Similarity"]
+                                   "Similarity", "Alert", "Note"]
+    alertas = assoc[assoc["Alert"] != ""]["Market vehicle"].tolist()
+    assert {"HONDA CITY", "GWM HAVAL H6", "TOYOTA RAV4"} <= set(alertas)  # da planilha
     assert (assoc["Origin"] == "Workbook").sum() == 92
     assert any("92 Workbook" in c.value for c in at.caption)
 

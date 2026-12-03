@@ -108,6 +108,7 @@ Exatamente um entre `Value` e `ValueText` é preenchido.
 | `ImportedAt` | TEXT | — | N | Data e hora da importação |
 | `RecordCount` | INTEGER | — | N | Registros da edição |
 | `NotesPBE` | TEXT | — | N | Observações |
+| `TitlePBE` | TEXT | — | N | Título na biblioteca do PBEV, editável pelo master na T39 (desde 03/12/2026, B2f; ver `docs/11`, 4f) |
 
 ### P28 — `P28_PBEVRecord` (registros do PBEV)
 

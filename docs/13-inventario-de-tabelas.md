@@ -1,6 +1,6 @@
 # Inventário de tabelas do aplicativo i3ET Calculator
 
-**Gerado por** `tools/doc_inventory.py` · **SCHEMA_VERSION no código** 0.11, mais as tabelas do B2 (bloco 0.12) · **código** 36e1276 2026-12-03 · **data** 2026-12-03
+**Gerado por** `tools/doc_inventory.py` · **SCHEMA_VERSION no código** 0.11, mais as tabelas do B2 (bloco 0.12) · **código** 897581f 2026-12-03 · **data** 2026-12-03
 
 Este documento unifica os dicionários de dados por fase (`docs/02`, `docs/07`, `docs/09` e `docs/11`). Não é escrito à mão: é gerado do esquema que o próprio aplicativo cria, por isso mostra a composição atual de cada tabela, com as colunas acrescentadas nas versões 0.10, 0.11 e 0.12. As regras e equações detalhadas continuam nos dicionários por fase e na especificação funcional. Refazer a cada versão publicada (§8.1 de `docs/04`).
 
@@ -20,7 +20,7 @@ Este documento unifica os dicionários de dados por fase (`docs/02`, `docs/07`, 
 
 Prefixos: **P** parâmetros da base de referência (imutável) · **D** dados do usuário no arquivo de projeto · **C** cálculo, derivado · **R** resultado · **M** metadados. Versões do esquema: 0.9 (setembro), 0.10 (Fase A), 0.11 (B1 e Painel de parâmetros), 0.12 (B2).
 
-## Índice — 106 tabelas, 811 colunas
+## Índice — 106 tabelas, 813 colunas
 
 | Tabela | Conteúdo | Desde | Colunas | Chave primária |
 |---|---|---|---|---|
@@ -58,7 +58,7 @@ Prefixos: **P** parâmetros da base de referência (imutável) · **D** dados do
 | [P31b_MaintenancePartShare](#p31b_maintenancepartshare) | Composição do jogo de pneus | 0.11 | 4 | IDMI + IDM |
 | [P32_CorrectiveMaintenance](#p32_correctivemaintenance) | Manutenção corretiva (extensão do aplicativo, 0% nesta fase) | 0.11 | 4 | IDCM |
 | [P35_VehicleParamDefaultRule](#p35_vehicleparamdefaultrule) | Regras de valor padrão dos parâmetros do veículo | 0.10 | 15 | IDDRV + IDMP + RuleSeq |
-| [P36_PBEVEdition](#p36_pbevedition) | Edições do PBEV/INMETRO | 0.10 | 8 | IDPBE |
+| [P36_PBEVEdition](#p36_pbevedition) | Edições do PBEV/INMETRO | 0.10 | 9 | IDPBE |
 | [P47_MarketSales](#p47_marketsales) | Licenciamentos por modelo e motorização (FENABRAVE) | 0.12 | 17 | IDMS |
 | [P48_MarketSalesEdition](#p48_marketsalesedition) | Edições (boletins) da FENABRAVE importadas | 0.12 | 14 | IDMSE |
 | [P49_DefaultRuleVersion](#p49_defaultruleversion) | Versões das regras de valor padrão | 0.10 | 4 | IDDRV |
@@ -85,7 +85,7 @@ Prefixos: **P** parâmetros da base de referência (imutável) · **D** dados do
 | [P70_ReferenceSegment](#p70_referencesegment) | Segmentos que compõem cada veículo de referência | 0.12 | 9 | IDRS |
 | [P71_FleetEstimate](#p71_fleetestimate) | Frota estimada (ANFAVEA) | 0.12 | 9 | IDFE |
 | [P72_FleetLicensingByPowertrain](#p72_fleetlicensingbypowertrain) | Emplacamento por combustível, tecnologia e cilindrada (ANFAVEA e i3EF) | 0.12 | 11 | IDFP |
-| [P73_PBEVAssociation](#p73_pbevassociation) | Associação de cada veículo de mercado a um registro de cada edição do PBEV: sugerida pela importação, ajustada pelo master na T39 | 0.12 | 7 | IDMV + IDPBE |
+| [P73_PBEVAssociation](#p73_pbevassociation) | Associação de cada veículo de mercado a um registro de cada edição do PBEV: sugerida pela importação, ajustada pelo master na T39 | 0.12 | 8 | IDMV + IDPBE |
 | [D01_Vehicle](#d01_vehicle) | Veículos do projeto | 0.9 | 8 | IDV |
 | [D02_EvaluationAlternative](#d02_evaluationalternative) | Alternativas de avaliação do veículo (versões de massa, receita, fatores, montagem) | 0.9 | 8 | IDV + IDEA |
 | [D03_VehicleParamValue](#d03_vehicleparamvalue) | Valores dos parâmetros de cada veículo do projeto | 0.9 | 5 | IDV + IDVP |
@@ -669,6 +669,7 @@ Sua chave é usada em: D07_AnalysisVehicle, P28_PBEVRecord, P50_MarketVehiclePBE
 | 6 | `ImportedAt` | TEXT | — | N | Data e hora da importação |  |  |  |
 | 7 | `RecordCount` | INTEGER | — | N | Registros da edição |  |  |  |
 | 8 | `NotesPBE` | TEXT | — | N | Observações |  |  |  |
+| 9 | `TitlePBE` | TEXT | — | N | Título na biblioteca do PBEV, editável pelo master na T39 (desde 03/12/2026, B2f; ver `docs/11`, 4f) |  |  | +0.12 |
 
 ### P47_MarketSales
 
@@ -1087,10 +1088,11 @@ Associação de cada veículo de mercado a um registro de cada edição do PBEV:
 | 1 | **IDMV** (P26_MarketVehicle) | INTEGER | PK · FK | S | Veículo de mercado |  |  |  |
 | 2 | **IDPBE** (P36_PBEVEdition) | TEXT | PK · FK | S | Edição, como `PBEV2026` |  |  |  |
 | 3 | `IDPBR` (P28_PBEVRecord) | INTEGER | FK | N | Registro |  |  |  |
-| 4 | `LinkOrigin` | TEXT | — | S | Origem da associação: Workbook (a da planilha), Suggested (sugerida pela importação) ou Master (escolhida pelo master) |  | 'Workbook', 'Suggested', 'Master' |  |
+| 4 | `LinkOrigin` | TEXT | — | S | Origem da associação: Workbook (a da planilha), Suggested (sugerida pela importação) ou Master (escolhida pelo master) |  | 'Workbook', 'Previous', 'Suggested', 'Master' |  |
 | 5 | `Similarity` | REAL | — | N | Semelhança de marca e modelo (0 a 1) usada na sugestão; vazio nas associações da planilha e nas do master sem sugestão |  |  |  |
 | 6 | `LinkedAt` | TEXT | — | N | Data e hora em que a associação foi gravada |  |  |  |
 | 7 | `NotesLink` | TEXT | — | N | Observação do master sobre a associação |  |  |  |
+| 8 | `AlertLink` | TEXT | — | N | Alerta da recomendação vinda da edição anterior: versão ou modelo que não está na edição nova, propulsão que não serve à motorização |  |  |  |
 
 ## Tabelas do usuário (D) — arquivo de projeto
 
