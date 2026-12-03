@@ -13,7 +13,7 @@ REPO = ROOT + "/"
 KIND = {
     "title": "Título", "header": "Seção", "subheader": "Seção", "markdown": "Texto",
     "tabs": "Abas", "expander": "Painel recolhível", "button": "Botão", "form_submit_button": "Botão",
-    "download_button": "Download", "file_uploader": "Envio de arquivo", "selectbox": "Lista",
+    "download_button": "Download", "file_uploader": "Importação de arquivo", "selectbox": "Lista",
     "multiselect": "Lista múltipla", "radio": "Opção", "checkbox": "Caixa", "toggle": "Chave",
     "number_input": "Número", "text_input": "Texto (campo)", "text_area": "Texto (área)",
     "data_editor": "Tabela editável", "dataframe": "Tabela", "table": "Tabela", "metric": "Indicador",

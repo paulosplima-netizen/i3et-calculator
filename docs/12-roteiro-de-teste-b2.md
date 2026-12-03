@@ -1,17 +1,19 @@
 # Roteiro de teste manual do B2 (v0.12)
 
-**Data:** 22/11/2026; revisto em 23/11/2026 (e: semitotais do boletim × adotado no topo da T40) · Para o autor conferir no navegador antes da tag `v0.12.0`. Comando: `streamlit run app.py` na pasta do repositório. Use um projeto novo (T01). As tabelas de mercado (FENABRAVE, ANFAVEA, PBEV) aparecem só para quem entrou com uma conta Master (passo 0). Boletim FENABRAVE: o PDF da pasta Documentação; Anuário: `ANFAVEA_Anuário_2026.pdf`.
+**Data:** 22/11/2026; revisto em 23/11/2026 (e: semitotais do boletim × adotado no topo da T40) e em 03/12/2026 (P01; "importar" no lugar de "enviar") · Para o autor conferir no navegador antes da tag `v0.12.0`. Comando: `streamlit run app.py` na pasta do repositório. Use um projeto novo (T01). As tabelas de mercado (FENABRAVE, ANFAVEA, PBEV) aparecem só para quem entrou com uma conta Master (passo 0). Boletim FENABRAVE: o PDF da pasta Documentação; Anuário: `ANFAVEA_Anuário_2026.pdf`.
+
+**Importar** = trazer para o aplicativo um arquivo do seu computador (botão "Browse files" ou arrastar o arquivo). Importar não grava nada na base; só os botões que gravam ("Save…", "Include…", "Adopt…") alteram a base.
 
 | # | Tela | O que fazer | O que deve acontecer |
 |---|---|---|---|
 | 0 | T01 | Antes de abrir o app, defina a senha de instalação: no PowerShell `$env:I3ET_MASTER_PASSWORD="sua-senha"` e depois `.\rodar_app.bat` (ou `master_password = "…"` em `.streamlit\secrets.toml`). Na T01, abra "Sign in · master access", aba "First master", informe e-mail, nova senha e a senha de instalação | Entra como Master ("Signed in as … · Master"); aparece "Manage users (master)". Depois disso a senha de instalação não é mais pedida |
 | 0b | T01 | Sair ("Sign out"), criar uma segunda conta (aba "Create account") e abrir a T40 | A conta nova é User; a T40 diz que é só para o Master e não mostra tabelas nem campo de senha |
 | 0c | T01 | Entrar de novo como Master, em "Manage users" escolher a segunda conta e "Make master"; depois "Make user" | O papel muda; o último Master não pode ser rebaixado ("The last master cannot be demoted") |
-| 1 | T40 | Enviar o PDF do boletim FENABRAVE | As tabelas do boletim aparecem; a seleção "Table" lista os rankings de automóveis e comerciais leves |
+| 1 | T40 | Em "Match a new bulletin" (abaixo das edições gravadas), importar do computador o PDF de um boletim FENABRAVE (por exemplo o acumulado de 2025, em `Documentação\FENABRAVE`) | As tabelas do boletim aparecem; a seleção "Table" lista os rankings de automóveis e comerciais leves |
 | 2 | T40 | Ver "Needs attention" e "All" | Cada modelo tem uma linha por motorização; os totais por modelo batem com o boletim; a divisão mostra a origem (Reported, Previous, PBEV, Master, Base) |
 | 3 | T40 | Em "Split by powertrain", ver o quadro "Check: bulletin totals × adopted units" e o "Check by model". Em um modelo (por exemplo HR-V), ajustar as unidades por motorização (Master) | As motorizações de cada modelo aparecem uma embaixo da outra e só a motorização muda. O quadro de totais mostra V, CL e V+CL (Bulletin, Adopted, Not in catalogue, Difference); com o boletim de dez/2025: V 1.872.220, CL 552.062, V+CL 2.424.282, e Difference = 0 em todas. Ao digitar um valor errado, a diferença aparece na hora (modelo e classe), o aviso fica vermelho e "Save edition" fica desabilitado |
 | 3b | T40 | No topo da tela, abaixo de "Editions in the reference base", ver o quadro de totais por classe | Units (source) à esquerda e Units (adopted) à direita: V 1.872.220 × 1.872.219 (diferença 1: SONG 42.181 no boletim e 42.180 no modelo); CL 552.062 × 552.062; V+CL 2.424.282 × 2.424.281 |
-| 4 | T40 | "Save edition to the reference base" | A edição é gravada (commit do Master); "Export this split to Excel" baixa a divisão |
+| 4 | T40 | "Save edition to the reference base" | A edição é gravada (commit do Master); se o boletim importado já estiver gravado (o acumulado de 2025, por exemplo), a gravação é recusada com "a edição … já existe na base", o que também está certo; "Export this split to Excel" baixa a divisão |
 | 5 | T42 | Abrir Weighted references; ver os três níveis de cobertura | Seis referências = 2.008.914 (78,8% do mercado); ranking 50+50 = 2.424.281; total FENABRAVE = 2.549.462 |
 | 6 | T42 | Escolher uma categoria (A0 a A5) | O veículo de referência ponderado aparece; compara com o valor do Excel (C33) |
 | 7 | T42 | "Export comparison to Excel (Excel model × recalculation)" | O arquivo traz as duas versões; com tabelas do mesmo ano elas coincidem (60/60 no C33) |

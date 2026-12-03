@@ -90,7 +90,7 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
   - Botão: “Create project / Save as”
   - Lista: “Open a saved project”
   - Botão: “Open saved project”
-  - Envio de arquivo: “…or open an existing project (.sqlite)”
+  - Importação de arquivo: “…or open an existing project (.sqlite)”
   - Botão: “Open … (read-only)”
   - Lista: “Analysis”
   - Botão: “Open analysis”
@@ -862,7 +862,7 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 
 - **Editions in the reference base**
 - **Compare a new edition**
-  - Envio de arquivo: “PBEV table (PDF from Inmetro)”
+  - Importação de arquivo: “PBEV table (PDF from Inmetro)”
   - Indicador: “Records in the file”
   - Indicador: “Added vs base”
   - Indicador: “Removed vs base”
@@ -898,7 +898,7 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 - **Editions in the reference base**
 - Abas: *All models · Adjusted by the author*
 - **Match a new bulletin**
-  - Envio de arquivo: “FENABRAVE bulletin (PDF or text)”
+  - Importação de arquivo: “FENABRAVE bulletin (PDF or text)”
   - Lista: “Table”
   - Opção: “Show”
 - **Split by powertrain**

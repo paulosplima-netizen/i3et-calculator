@@ -54,7 +54,7 @@ save(os.path.join(WORK, "cap", "T01_sem_projeto.png"), f"{OUT}/aplicativo/T01_se
 
 KIND = {"title": None, "header": "sec", "subheader": "sec", "tabs": "tabs", "expander": "exp",
         "button": "Botão", "form_submit_button": "Botão", "download_button": "Download",
-        "file_uploader": "Envio de arquivo", "selectbox": "Lista", "multiselect": "Lista",
+        "file_uploader": "Importação de arquivo", "selectbox": "Lista", "multiselect": "Lista",
         "radio": "Opção", "checkbox": "Caixa", "toggle": "Chave", "number_input": "Número",
         "text_input": "Campo", "text_area": "Campo", "data_editor": "Tabela editável",
         "metric": "Indicador", "slider": "Controle", "page_link": "Atalho"}
