@@ -1,5 +1,9 @@
 """Carrega as tabelas de dados de mercado do B2 (P48, P47, P60, P70) numa base ja montada.
 
+Tambem grava, so para os veiculos ainda sem associacao, a associacao da planilha entre os
+veiculos de mercado e a edicao PBEV2026 (P73, origem 'Workbook'); as associacoes feitas pelo
+master na T39 nao sao apagadas.
+
 Mais leve que `load_fase_a.py`: nao refaz as demais tabelas (e por isso nao mexe nas escolhas
 gravadas pelo master, como P69). As tabelas do B2 sao editoriais e ficam fora do ParamBaseHash.
 
@@ -16,6 +20,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+from core import market_data as md  # noqa: E402
 from core import schema  # noqa: E402
 from load_fase_a import CSV_DIR_B, DB, _files, _read  # noqa: E402
 
@@ -37,6 +42,8 @@ def main(argv: list[str]) -> int:
                              f"VALUES ({', '.join('?' * len(cab))})", linhas)
             n += len(linhas)
         print(f"   {tabela:28s} {n:5d}")
+    print(f"   {'P73_PBEVAssociation':28s} {md.seed_workbook_associations(conn):5d} "
+          "(associacoes da planilha acrescentadas)")
     conn.commit()
     fk = conn.execute("PRAGMA foreign_key_check").fetchall()
     print("foreign_key_check:", len(fk), "violacoes; integrity:",

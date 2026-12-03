@@ -1,8 +1,8 @@
 """Dados de mercado do B2: leitura das tabelas de origem, correspondencia com o catalogo e a
 referencia ponderada (C33).
 
-Sem Streamlit. Nada aqui grava na base: as funcoes leem e devolvem estruturas; quem grava e
-a ferramenta de importacao ou a tela do master (decisao do autor pendente, docs/11).
+Sem Streamlit. As funcoes de gravacao (edicoes da FENABRAVE e do PBEV, associacoes) so sao
+chamadas pelas telas do master, sobre a base de referencia (decisao 5, 22/11/2026).
 
 Blocos:
     MD1  normalizacao de nomes e chaves
@@ -11,6 +11,7 @@ Blocos:
     MD4  correspondencia dos licenciamentos com o catalogo (P26)
     MD5  referencia ponderada por segmento (C33)
     MD6  cobertura contra o total da ANFAVEA (P60)
+    MD12 associacao veiculo de mercado x registro do PBEV (P73) e gravacao de edicoes do PBEV
 """
 
 from __future__ import annotations
@@ -1042,3 +1043,254 @@ def edition_totals(conn: sqlite3.Connection) -> list[dict]:
                           "Units (adopted)": a,
                           "Difference": None if f is None else f - a})
     return saida
+
+
+# --------------------------------------------------------------------------
+# BLOCO MD12 -- veiculo de mercado x registro do PBEV (decisao de 03/12/2026)
+#   O PBEV nao entra na Lista de Veiculos de Mercado: cada veiculo de mercado
+#   fica associado a UM registro de cada edicao do PBEV (P73). A importacao
+#   sugere a associacao pela semelhanca de marca e modelo, so entre registros de
+#   propulsao compativel com a motorizacao do veiculo; o master confirma ou
+#   troca o registro (origem 'Master'). Todos os registros da edicao sao
+#   gravados, inclusive os repetidos e os a mais (decisoes 6 e 8 do docs/11).
+#   Le      : P26, P28, P36, P55, P50 (so para a associacao da planilha)
+#   Grava   : P36, P28, P55 (edicao nova) e P73 (associacoes)
+# --------------------------------------------------------------------------
+#: Tipo de propulsao do PBEV (normalizado) -> motorizacoes compativeis da lista de mercado.
+PBEV_PROPULSION = {
+    "COMBUSTAO": {"ICEV", "MHEV"}, "GASOLINA": {"ICEV", "MHEV"},
+    "HIBRIDO": {"HEV", "SHEV", "MHEV"}, "PLUG-IN": {"PHEV", "SPHEV"},
+    "ELETRICO": {"BEV", "FCEV"},
+}
+#: Semelhanca minima para sugerir um registro (0 a 1).
+SUGGEST_MIN = 0.8
+#: Colunas mostradas ao abrir uma tabela do PBEV (as demais ficam em "Show all columns").
+PBEV_MAIN_FIELDS = ["Categoria", "Brand", "Model", "Version", "Motor", "TipoPropulsao"]
+PBEV_LABELS = {"Categoria": "Category", "Brand": "Brand", "Model": "Model",
+               "Version": "Version", "Motor": "Engine", "TipoPropulsao": "Propulsion type",
+               "Transmissao": "Transmission"}
+LINK_ORIGINS = ("Workbook", "Suggested", "Master")
+
+
+def propulsion_compatible(tipo, idvpt: str | None) -> bool:
+    """O tipo de propulsao do registro serve a motorizacao do veiculo? Tipo desconhecido: nao."""
+    return (idvpt or "") in PBEV_PROPULSION.get(norm(tipo), set())
+
+
+def _sem_sufixo(modelo: str) -> str:
+    """'HR-V HEV' -> 'HR-V': a motorizacao ja e conferida pela propulsao."""
+    partes = norm(modelo).split(" ")
+    while len(partes) > 1 and _SUFFIX.match(partes[-1]):
+        partes.pop()
+    return " ".join(partes)
+
+
+def similarity(mv_marca, mv_modelo, reg_marca, reg_modelo) -> float:
+    """Semelhanca de 0 a 1 entre um veiculo de mercado e um registro do PBEV. Marca diferente
+    (depois dos apelidos) vale 0; modelo igual vale 1; um modelo que comeca pelo outro, 0.9."""
+    import difflib
+    if match_key(mv_marca, "").split("/")[0] != match_key(reg_marca, "").split("/")[0]:
+        return 0.0
+    b = MODEL_ALIASES.get(norm(reg_modelo), norm(reg_modelo))
+    melhor = 0.0
+    # o nome do veiculo com e sem o sufixo de motorizacao ('SONG PRO GL' e 'SONG PRO')
+    for a in {MODEL_ALIASES.get(norm(mv_modelo), norm(mv_modelo)),
+              MODEL_ALIASES.get(_sem_sufixo(mv_modelo), _sem_sufixo(mv_modelo))}:
+        if not a or not b:
+            continue
+        if a == b:
+            return 1.0
+        r = difflib.SequenceMatcher(None, a, b).ratio()
+        if (b.startswith(a + " ") or a.startswith(b + " ")
+                or b.endswith(" " + a) or a.endswith(" " + b)):
+            r = max(r, 0.9)              # 'IONIQ' x 'IONIQ 5'; 'ROVER DISCOVERY' x 'DISCOVERY'
+        na, nb = re.findall(r"\d+", a), re.findall(r"\d+", b)
+        if na and nb and na != nb:
+            r = min(r, 0.5)              # 'HAVAL H6' nao e 'HAVAL H9'
+        melhor = max(melhor, r)
+    return round(melhor, 4)
+
+
+def pbev_records(conn: sqlite3.Connection, idpbe: str) -> list[dict]:
+    """Registros de uma edicao, com todos os campos (P28 + P55), na ordem de IDPBR."""
+    regs = {i: {"IDPBR": i, "Brand": b, "Model": m, "Version": v}
+            for i, b, m, v in conn.execute(
+                "SELECT IDPBR, Brand, Model, Version FROM P28_PBEVRecord WHERE IDPBE = ? "
+                "ORDER BY IDPBR", (idpbe,))}
+    for i, campo, valor, texto in conn.execute(
+            "SELECT v.IDPBR, v.FieldName, v.Value, v.ValueText FROM P55_PBEVRecordValue v "
+            "JOIN P28_PBEVRecord r ON r.IDPBR = v.IDPBR WHERE r.IDPBE = ?", (idpbe,)):
+        regs[i][campo] = valor if valor is not None else texto
+    return list(regs.values())
+
+
+def record_dict(r: PBEVRecord) -> dict:
+    """Registro lido do PDF no mesmo formato de `pbev_records` (sem IDPBR)."""
+    return {"IDPBR": None, "Categoria": r.category, "Brand": r.brand, "Model": r.model,
+            "Version": r.version, **r.fields}
+
+
+def record_key(reg: dict) -> tuple:
+    """Chave de comparacao entre edicoes: marca, modelo, versao, motor e transmissao."""
+    return _pbev_key(reg.get("Brand"), reg.get("Model"), reg.get("Version") or "",
+                     reg.get("Motor"), reg.get("Transmissao"))
+
+
+def record_label(reg: dict) -> str:
+    """Rotulo de um registro para listas de escolha."""
+    partes = [f"{reg.get('Brand', '')} {reg.get('Model', '')} {reg.get('Version') or ''}".strip()]
+    for campo in ("Motor", "TipoPropulsao", "Transmissao"):
+        if reg.get(campo) not in (None, ""):
+            partes.append(str(reg[campo]))
+    return " · ".join(partes) + (f"  [#{reg['IDPBR']}]" if reg.get("IDPBR") is not None else "")
+
+
+def market_vehicles_for_link(conn: sqlite3.Connection) -> list[dict]:
+    """Veiculos de mercado que recebem associacao (nao SELECAO), pendentes inclusive."""
+    return [{"IDMV": i, "DsMV": d, "Brand": b, "Model": m, "IDVPT": p}
+            for i, d, b, m, p in conn.execute(
+                "SELECT IDMV, DsMV, Brand, Model, IDVPT FROM P26_MarketVehicle "
+                "WHERE IsSelecao = 0 ORDER BY DsMV")]
+
+
+def ranked_records(mv: dict, registros: list[dict], so_compativeis: bool = True
+                   ) -> list[tuple[float, dict]]:
+    """Registros ordenados pela semelhanca com o veiculo (maior primeiro; empate: menor IDPBR)."""
+    import difflib
+    saida = []
+    for reg in registros:
+        if so_compativeis and not propulsion_compatible(reg.get("TipoPropulsao"), mv["IDVPT"]):
+            continue
+        saida.append((similarity(mv["Brand"], mv["Model"], reg["Brand"], reg["Model"]), reg))
+
+    def desempate(reg: dict) -> float:
+        # quando o nome do veiculo traz mais que o modelo do registro ('SONG PRO GL' x
+        # 'SONG PRO'), prefere a versao que contem o resto ('GL DM' antes de 'GS DM');
+        # sem resto, todas empatam e vale o menor IDPBR (o primeiro, como na planilha)
+        resto = norm(mv["Model"])[len(norm(reg["Model"])):].split() \
+            if norm(mv["Model"]).startswith(norm(reg["Model"]) + " ") else []
+        if not resto:
+            return 0.0
+        versao = norm(reg.get("Version")).split()
+        if all(t in versao for t in resto):
+            return 1.0
+        return 0.5 * difflib.SequenceMatcher(None, " ".join(resto), " ".join(versao)).ratio()
+
+    saida.sort(key=lambda t: (-t[0], -desempate(t[1]),
+                              t[1]["IDPBR"] if t[1]["IDPBR"] is not None else 0))
+    return saida
+
+
+def suggest_associations(conn: sqlite3.Connection, idpbe: str) -> list[dict]:
+    """Sugestao para cada veiculo de mercado: o registro compativel mais semelhante, se a
+    semelhanca for pelo menos SUGGEST_MIN. Veiculos sem registro proximo ficam de fora."""
+    registros = pbev_records(conn, idpbe)
+    saida = []
+    for mv in market_vehicles_for_link(conn):
+        ordem = ranked_records(mv, registros)
+        if ordem and ordem[0][0] >= SUGGEST_MIN:
+            saida.append({"IDMV": mv["IDMV"], "IDPBR": ordem[0][1]["IDPBR"],
+                          "Similarity": ordem[0][0]})
+    return saida
+
+
+def associations(conn: sqlite3.Connection, idpbe: str) -> list[dict]:
+    """Um item por veiculo de mercado: o registro associado na edicao (ou nenhum) e a origem."""
+    regs = {r["IDPBR"]: r for r in pbev_records(conn, idpbe)}
+    feitas = {i: (r, o, s, n) for i, r, o, s, n in conn.execute(
+        "SELECT IDMV, IDPBR, LinkOrigin, Similarity, NotesLink FROM P73_PBEVAssociation "
+        "WHERE IDPBE = ?", (idpbe,))}
+    saida = []
+    for mv in market_vehicles_for_link(conn):
+        idpbr, origem, sim, nota = feitas.get(mv["IDMV"], (None, None, None, None))
+        saida.append({**mv, "IDPBR": idpbr, "LinkOrigin": origem, "Similarity": sim,
+                      "NotesLink": nota,
+                      "Record": record_label(regs[idpbr]) if idpbr in regs else None})
+    return saida
+
+
+def save_association(conn: sqlite3.Connection, idmv: int, idpbe: str, idpbr: int | None,
+                     origem: str = "Master", semelhanca: float | None = None,
+                     nota: str | None = None) -> None:
+    """Grava (ou troca) a associacao de um veiculo numa edicao. `idpbr=None` registra que o
+    master decidiu que o veiculo nao tem registro nessa edicao."""
+    from datetime import datetime
+    if origem not in LINK_ORIGINS:
+        raise ValueError(f"origem invalida: {origem}")
+    if idpbr is not None and not conn.execute(
+            "SELECT 1 FROM P28_PBEVRecord WHERE IDPBR = ? AND IDPBE = ?",
+            (idpbr, idpbe)).fetchone():
+        raise ValueError(f"o registro {idpbr} nao pertence a edicao {idpbe}")
+    conn.execute(
+        "INSERT INTO P73_PBEVAssociation (IDMV, IDPBE, IDPBR, LinkOrigin, Similarity, LinkedAt, "
+        "NotesLink) VALUES (?,?,?,?,?,?,?) ON CONFLICT (IDMV, IDPBE) DO UPDATE SET "
+        "IDPBR = excluded.IDPBR, LinkOrigin = excluded.LinkOrigin, Similarity = "
+        "excluded.Similarity, LinkedAt = excluded.LinkedAt, NotesLink = excluded.NotesLink",
+        (idmv, idpbe, idpbr, origem, semelhanca, datetime.now().isoformat(timespec="seconds"),
+         nota))
+
+
+def write_suggestions(conn: sqlite3.Connection, idpbe: str) -> int:
+    """Grava as sugestoes (origem 'Suggested') so para os veiculos ainda sem associacao na
+    edicao; nunca troca uma associacao existente. Devolve quantas gravou."""
+    feitas = {r[0] for r in conn.execute(
+        "SELECT IDMV FROM P73_PBEVAssociation WHERE IDPBE = ?", (idpbe,))}
+    n = 0
+    for s in suggest_associations(conn, idpbe):
+        if s["IDMV"] not in feitas:
+            save_association(conn, s["IDMV"], idpbe, s["IDPBR"], "Suggested", s["Similarity"])
+            n += 1
+    return n
+
+
+def seed_workbook_associations(conn: sqlite3.Connection, idpbe: str = "PBEV2026") -> int:
+    """Associacao da planilha (o primeiro registro que a busca devolve, P50.IsFirstMatch) como
+    origem 'Workbook', para os veiculos ainda sem associacao. Pode ser repetida."""
+    n = 0
+    feitas = {r[0] for r in conn.execute(
+        "SELECT IDMV FROM P73_PBEVAssociation WHERE IDPBE = ?", (idpbe,))}
+    for idmv, idpbr in conn.execute(
+            "SELECT IDMV, IDPBR FROM P50_MarketVehiclePBEV WHERE IDPBE = ? AND "
+            "IsFirstMatch = 1 ORDER BY IDMV", (idpbe,)).fetchall():
+        if idmv not in feitas:
+            save_association(conn, idmv, idpbe, idpbr, "Workbook")
+            n += 1
+    return n
+
+
+def save_pbev_edition(conn: sqlite3.Connection, idpbe: str, ano: int, registros: list,
+                      versao: str | None = None, fonte: str = "PBEV/INMETRO",
+                      publicada: str | None = None, sugerir: bool = True) -> dict:
+    """Grava uma edicao nova do PBEV (P36, P28, P55), com todos os registros lidos, e as
+    sugestoes de associacao. Recusa edicao que ja existe ou sem registros."""
+    from datetime import datetime
+    if not idpbe.strip():
+        raise ValueError("informe o identificador da edicao")
+    if conn.execute("SELECT 1 FROM P36_PBEVEdition WHERE IDPBE = ?", (idpbe,)).fetchone():
+        raise ValueError(f"a edicao {idpbe} ja existe na base")
+    if not registros:
+        raise ValueError("a edicao nao tem registros")
+    conn.execute(
+        "INSERT INTO P36_PBEVEdition (IDPBE, EditionYear, EditionVersion, SourcePBE, "
+        "PublishedAt, ImportedAt, RecordCount, NotesPBE) VALUES (?,?,?,?,?,?,?,?)",
+        (idpbe, int(ano), versao, fonte, publicada,
+         datetime.now().isoformat(timespec="seconds"), len(registros),
+         "Importada na T39 pelo master; todos os registros do arquivo, inclusive repetidos."))
+    proximo = (conn.execute("SELECT MAX(IDPBR) FROM P28_PBEVRecord").fetchone()[0] or 0) + 1
+    for i, r in enumerate(registros):
+        reg = record_dict(r) if isinstance(r, PBEVRecord) else r
+        idpbr = proximo + i
+        conn.execute("INSERT INTO P28_PBEVRecord (IDPBR, IDPBE, MatchKey, Brand, Model, Version, "
+                     "SheetRow) VALUES (?,?,?,?,?,?,NULL)",
+                     (idpbr, idpbe, f"{reg['Brand']} {reg['Model']}", reg["Brand"],
+                      reg["Model"], reg.get("Version") or None))
+        for campo in ["Categoria"] + PBEV_FIELD_NAMES:
+            v = reg.get(campo)
+            if v is None or (isinstance(v, str) and v.strip() in NOT_APPLICABLE):
+                continue
+            num = isinstance(v, (int, float))
+            conn.execute("INSERT INTO P55_PBEVRecordValue (IDPBR, FieldName, Value, ValueText) "
+                         "VALUES (?,?,?,?)", (idpbr, campo, float(v) if num else None,
+                                              None if num else str(v)))
+    sugeridas = write_suggestions(conn, idpbe) if sugerir else 0
+    return {"records": len(registros), "suggested": sugeridas}

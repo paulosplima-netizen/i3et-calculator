@@ -5,6 +5,7 @@ from __future__ import annotations
 import pytest
 
 pytest.importorskip("streamlit", reason="interface nao instalada neste ambiente")
+from core import market_data as md  # noqa: E402
 from tests.test_telas_010 import _abrir  # noqa: E402
 
 TELAS = ["T39_PBEV_import", "T40_FENABRAVE_import", "T42_Weighted_references"]
@@ -39,7 +40,37 @@ def test_t39_mostra_a_edicao_e_o_vinculo():
     assert not at.exception, at.exception
     ed = at.dataframe[0].value
     assert ed["Edition"].tolist() == ["PBEV2026"] and int(ed["Records"].iloc[0]) == 843
-    assert any("market vehicles are linked" in c.value for c in at.caption)
+    assoc = at.dataframe[2].value
+    assert list(assoc.columns) == ["Market vehicle", "Powertrain", "PBEV record", "Origin",
+                                   "Similarity"]
+    assert (assoc["Origin"] == "Workbook").sum() == 92
+    assert any("92 Workbook" in c.value for c in at.caption)
+
+
+def test_t39_tabela_mostra_seis_colunas_e_todas_sob_pedido():
+    """Decisao de 03/12/2026: ao abrir, categoria, marca, modelo, versao, motor e tipo de
+    propulsao; a opcao "Show all columns" mostra as demais."""
+    at = _abrir("T39_PBEV_import", master_ok=True)
+    tabela = at.dataframe[1].value
+    assert list(tabela.columns) == ["Category", "Brand", "Model", "Version", "Engine",
+                                    "Propulsion type"]
+    assert len(tabela) == 843
+    at.checkbox(key="pbev_all_cols").check().run()
+    assert not at.exception, at.exception
+    todas = at.dataframe[1].value
+    assert len(todas.columns) == 1 + 4 + len(md.PBEV_FIELD_NAMES)       # IDPBR + 4 + 24
+    assert list(todas.columns[:7]) == ["IDPBR", "Category", "Brand", "Model", "Version",
+                                       "Engine", "Propulsion type"]
+
+
+def test_t39_escolha_do_registro_lista_os_compativeis_primeiro():
+    at = _abrir("T39_PBEV_import", master_ok=True)
+    at.selectbox(key="pbev_mv").set_value(8).run()                     # FIAT ARGO (ICEV)
+    assert not at.exception, at.exception
+    registro = at.selectbox(key="pbev_rec_8")
+    assert registro.options[0].startswith("— no PBEV record")
+    assert "ARGO" in registro.options[1] and "Combustão" in registro.options[1]
+    assert not any("Elétrico" in o for o in registro.options[1:])     # so compativeis
 
 
 def test_t40_lista_os_111_modelos_e_os_ajustados():

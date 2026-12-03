@@ -1391,7 +1391,13 @@ EDITORIAL_TABLES = (# 0.12: o dicionario de dados so descreve as tabelas; regene
                     # ponderada os leem; ver docs/11).
                     "P48_MarketSalesEdition", "P47_MarketSales", "P60_FleetLicensingTotal",
                     "P70_ReferenceSegment", "P71_FleetEstimate",
-                    "P72_FleetLicensingByPowertrain")
+                    "P72_FleetLicensingByPowertrain",
+                    # 0.12 (03/12/2026): o PBEV vira dado de mercado como a FENABRAVE. O master
+                    # grava edicoes novas e associa os veiculos (T39); nenhuma conta le estas
+                    # tabelas (o que entra na conta e o veiculo de mercado, P26/P27). Saem do
+                    # hash na mesma versao que a P01.
+                    "P36_PBEVEdition", "P28_PBEVRecord", "P55_PBEVRecordValue",
+                    "P50_MarketVehiclePBEV", "P73_PBEVAssociation")
 
 #: Tabelas do usuario do B1, pais primeiro.
 USER_TABLES_011 = ["D10_MaintenanceScenario", "D10_Item", "D13_UserRecipe",
@@ -1492,6 +1498,17 @@ CREATE TABLE IF NOT EXISTS P72_FleetLicensingByPowertrain (
   NotesFP       TEXT
 );
 
+CREATE TABLE IF NOT EXISTS P73_PBEVAssociation (
+  IDMV       INTEGER NOT NULL REFERENCES P26_MarketVehicle(IDMV),
+  IDPBE      TEXT    NOT NULL REFERENCES P36_PBEVEdition(IDPBE),
+  IDPBR      INTEGER REFERENCES P28_PBEVRecord(IDPBR),
+  LinkOrigin TEXT    NOT NULL CHECK (LinkOrigin IN ('Workbook','Suggested','Master')),
+  Similarity REAL CHECK (Similarity IS NULL OR Similarity BETWEEN 0 AND 1),
+  LinkedAt   TEXT,
+  NotesLink  TEXT,
+  PRIMARY KEY (IDMV, IDPBE)
+);
+
 CREATE TABLE IF NOT EXISTS P70_ReferenceSegment (
   IDRS      INTEGER PRIMARY KEY,
   IDVC      TEXT REFERENCES P29_VehicleCategory(IDVC),
@@ -1508,7 +1525,9 @@ CREATE TABLE IF NOT EXISTS P70_ReferenceSegment (
 #: Tabelas de parametros do B2, pais primeiro.
 PARAM_TABLES_012 = ["P48_MarketSalesEdition", "P47_MarketSales", "P60_FleetLicensingTotal",
                     "P70_ReferenceSegment", "P71_FleetEstimate", "P72_FleetLicensingByPowertrain"]
-TABLES_012 = PARAM_TABLES_012
+#: Tabelas do B2 gravadas so pelo master (nao recarregadas de CSV por tools/load_b2.py).
+MASTER_TABLES_012 = ["P73_PBEVAssociation"]
+TABLES_012 = PARAM_TABLES_012 + MASTER_TABLES_012
 
 
 #: S16: colunas de divisao por motorizacao em P47 (decisao 9, 22/11/2026) e, em 23/11, os
