@@ -17,6 +17,9 @@ repository-code: "https://github.com/paulosplima-netizen/i3et-calculator"
 doi: 10.5281/zenodo.22867012
 identifiers:
   - type: doi
+    value: 10.5281/zenodo.24903251
+    description: "Version 0.13.0"
+  - type: doi
     value: 10.5281/zenodo.24892740
     description: "Version 0.12.0"
   - type: doi
