@@ -121,8 +121,8 @@ def _snapshot(conn, ida: int, *, calculator_version: str, base_hash: str,
 
 
 def m3_snapshot(db_path: str, snap: dict) -> dict:
-    """O instantaneo que o M3 usa: com UF_METHOD = Calculated, o fator de utilizacao da rodada
-    (B4, I73) entra no lugar de X30. Sem B4, o proprio instantaneo."""
+    """O instantaneo que o M3 usa: o fator de utilizacao da rodada (B4, I73: calculado pela curva
+    ou informado em UF_ENTERED) entra no lugar de X30. Sem B4, o proprio instantaneo."""
     if not snap.get("b4"):
         return snap
     conn = sqlite3.connect(db_path)
@@ -130,7 +130,7 @@ def m3_snapshot(db_path: str, snap: dict) -> dict:
         u = use_run.utility_factor(conn, use_run.params(snap))
     finally:
         conn.close()
-    return use_run.with_uf(snap, u["UF"]) if u["Method"] == "Calculated" else snap
+    return use_run.with_uf(snap, u["UF"])
 
 
 def canonical(obj) -> str:

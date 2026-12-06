@@ -1,6 +1,6 @@
 # Catálogo de telas do aplicativo i3ET Calculator
 
-**Gerado por** `tools/doc_screens/` · **código** 7f4db32 2026-12-06 · **data** 2026-12-06 · **telas em uso:** 34 · **referência de interface:** Interfaces Revisadas para o i3ET_T01-T46_20261116
+**Gerado por** `tools/doc_screens/` · **código** a4034b5 2026-12-06 · **data** 2026-12-06 · **telas em uso:** 40 · **referência de interface:** Interfaces Revisadas para o i3ET_T01-T46_20261116
 
 Este catálogo documenta as telas **como estão no aplicativo**, uma ficha por tela, e compara cada uma com a tela revisada que é a especificação-alvo desde 16/11/2026. Ele substitui, para as telas em uso, a descrição das sete telas da 0.9.0 no §4 de `docs/04` e completa as descrições por fase (`docs/06` §8 e as especificações do B1 e do B2), que registram como cada tela foi especificada, e não como ficou.
 
@@ -26,6 +26,7 @@ Este catálogo documenta as telas **como estão no aplicativo**, uma ficha por t
 | Analysis Parameters Setup | [T16 · Maintenance](#t16) | `pages/T16_Maintenance.py` | T16 — Maintenance | Simplificada em relação ao protótipo |
 | Analysis Parameters Setup | [T17 · End of life](#t17) | `pages/T17_End_of_life.py` | T17 — End of life | Simplificada em relação ao protótipo |
 | Analysis Parameters Setup | [T38 · Mass validation](#t38) | `pages/T38_Mass_validation.py` | T38 · Mass validation | Segue o protótipo com acréscimos |
+| Analysis Parameters Setup | [T28 · Daily distance & utility factor](#t28) | `pages/T28_Daily_distance_utility_factor.py` | — | Segue o protótipo com acréscimos |
 | Analysis Parameters Setup | [T41 · Validate and Freeze Inputs](#t41) | `pages/T41_Validate_and_freeze.py` | T41 · Validate and freeze inputs | Segue o protótipo com acréscimos |
 | Results | [T05 · Dashboard](#t05) | `pages/T05_Dashboard.py` | Results dashboard | Simplificada em relação ao protótipo |
 | Results | [T06 · Multiple Projects](#t06) | `pages/T06_Multiple_projects.py` | Runs comparison | Simplificada em relação ao protótipo |
@@ -35,6 +36,7 @@ Este catálogo documenta as telas **como estão no aplicativo**, uma ficha por t
 | Results | [T24 · Battery sizing](#t24) | `pages/T24_Battery_sizing.py` | T24 — Battery sizing | Simplificada em relação ao protótipo |
 | Results | [T25 · Equalization](#t25) | `pages/T25_Equalization.py` | T25 — Equalization | Segue o protótipo com acréscimos |
 | Results | [T44 · Autonomy sweep](#t44) | `pages/T44_Autonomy_sweep.py` | T44 · Autonomy sweep | Simplificada em relação ao protótipo |
+| Results | [T31 · Use phase & life cycle](#t31) | `pages/T31_Use_phase_life_cycle.py` | — | Segue o protótipo com acréscimos |
 | Auxiliary Data | [T09 · Market Vehicles](#t09) | `pages/2_Vehicles.py` | Vehicle register | Tela da 0.9.0 mantida |
 | Auxiliary Data | [T12 · Subsystems](#t12) | `pages/T12_Subsystems.py` | Systems and subsystems | Simplificada em relação ao protótipo |
 | Auxiliary Data | [T13 · Mass parameters](#t13) | `pages/T13_Mass_parameters.py` | Mass estimation | Segue o protótipo com acréscimos |
@@ -48,11 +50,15 @@ Este catálogo documenta as telas **como estão no aplicativo**, uma ficha por t
 | Auxiliary Data | [T19 · Test cycles](#t19) | `pages/T19_Test_cycles.py` | T19 — Test cycles | Simplificada em relação ao protótipo |
 | Auxiliary Data | [T20 · Performance parameters](#t20) | `pages/T20_Performance_parameters.py` | T20 — Performance parameters | Segue o protótipo com acréscimos |
 | Auxiliary Data | [T21 · Powertrain architecture](#t21) | `pages/T21_Powertrain_architecture.py` | T21 — Powertrain architecture | Segue o protótipo com acréscimos |
+| Auxiliary Data | [T26 · Fuels and blends](#t26) | `pages/T26_Fuels_blends.py` | — | Segue o protótipo com acréscimos |
+| Auxiliary Data | [T27 · Fuel emission factors](#t27) | `pages/T27_Fuel_emission_factors.py` | — | Simplificada em relação ao protótipo |
+| Auxiliary Data | [T29 · Load point shifting](#t29) | `pages/T29_Load_point_shifting.py` | — | Segue o protótipo com acréscimos |
+| Auxiliary Data | [T30 · Battery degradation](#t30) | `pages/T30_Battery_degradation.py` | — | Segue o protótipo com acréscimos |
 | Help and export | [T07 · Equations & glossary](#t07) | `pages/T07_Equations_and_glossary.py` | Equations and glossary | Simplificada em relação ao protótipo |
 | Help and export | [T08 · Export](#t08) | `pages/T08_Export.py` | Export | Segue o protótipo com acréscimos |
 | Help and export | [T47 · Display format](#t47) | `pages/T47_Display_format.py` | — | Nova, sem protótipo |
 
-Resumo: 19 seguem o protótipo com acréscimos; 11 estão simplificadas em relação ao protótipo; 2 são telas da 0.9.0 mantidas; 2 são novas, sem protótipo. T09 e T10 ainda executam as páginas da 0.9.0 (`pages/2_Vehicles.py` e `pages/3_Vehicle_parameters.py`). T39, T40 e T42 só mostram conteúdo para quem entrou com conta Master.
+Resumo: 24 seguem o protótipo com acréscimos; 12 estão simplificadas em relação ao protótipo; 2 são telas da 0.9.0 mantidas; 2 são novas, sem protótipo. T09 e T10 ainda executam as páginas da 0.9.0 (`pages/2_Vehicles.py` e `pages/3_Vehicle_parameters.py`). T39, T40 e T42 só mostram conteúdo para quem entrou com conta Master.
 
 ## Telas do plano que ainda não existem
 
@@ -60,7 +66,6 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 
 | Telas | Bloco | Conteúdo |
 |---|---|---|
-| T26–T31 | B4 · M4 uso e ciclo de vida | Combustíveis e misturas, fatores poço à roda, distância diária e fator de utilização, deslocamento de ponto de carga, degradação, fase de uso |
 | T32, T33 | B5 · M5 leveza | Redução de massa e materiais leves |
 | T34, T35, T45 | B6 · M6 custo | Parâmetros e resultado do custo de ciclo de vida; custo de abatimento |
 | T36, T37 | Etapas finais | Sensibilidade e Monte Carlo |
@@ -72,7 +77,7 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 
 #### T01
 
-**T01 · Home** · menu Home · arquivo `pages/T01_Home.py` (247 linhas)
+**T01 · Home** · menu Home · arquivo `pages/T01_Home.py` (252 linhas)
 
 **Finalidade.** Ponto de partida: conta (Master ou User), projetos (criar, abrir, copiar, renomear, baixar, fechar), tipo de análise, base de referência e o diagrama “How i3ET works”, que leva às telas de cada bloco.
 
@@ -107,7 +112,7 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
   - Indicador: “Program version”
 - **How i3ET works**
 
-**Tabelas lidas:** D06_Analysis
+**Tabelas lidas:** D06_Analysis, M00_BaseInfo
 
 **Tabelas gravadas:** M03_Project
 
@@ -413,6 +418,42 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 
 **Referências:** B1_T38_ValidacaoDeMassa_20261120a; docs/05c (decisão 1).
 
+#### T28
+
+**T28 · Daily distance & utility factor** · menu Analysis Parameters Setup · arquivo `pages/T28_Daily_distance_utility_factor.py` (78 linhas)
+
+**Finalidade.** Perfil de distância diária (P42) normalizado para a distância anual do projeto e fator de utilização dos plug-in, com autonomia elétrica e falha de recarga; prévia com os controles e o valor que a rodada usa (UF_METHOD).
+
+![T28 no aplicativo](interface/catalogo/aplicativo/T28.jpg)
+
+**Blocos e controles** (na ordem do código)
+
+  - Lista: “Daily distance profile”
+  - Número: “Electric range (km)”
+  - Número: “Charging failure (% of days)”
+  - Número: “Annual distance (km/year)”
+  - Indicador: “Utility factor · charging adjusted”
+  - Indicador: “Utility factor · full charging”
+  - Indicador: “Days within electric range”
+- Abas: *Distance curve · Annual distance allocation*
+  - Download: “Download distribution (CSV)”
+  - Atalho → T04 · Selected Parameters
+  - Atalho → T31 · Use phase & life cycle
+
+**Tabelas lidas:** D06_Analysis, D08_ControlParamValue, P30_ControlParam, P42_DailyDistanceCurve
+
+**Tabelas gravadas:** nenhuma (somente consulta)
+
+**Comparação com o protótipo — segue o protótipo com acréscimos**
+
+| | |
+|---|---|
+| No protótipo | Curvas SAE J2841, NBR 16567 e WLTC; UF com e sem falha de recarga; repartição da distância anual; download da distribuição. |
+| Acrescentado no aplicativo | Mesmo cálculo da rodada (I73); método Calculated ou Entered da análise. |
+| Do protótipo, ainda não no aplicativo | Comparação lado a lado dos três perfis no mesmo gráfico. |
+
+**Referências:** docs/17 (P42, C23); docs/05f (B4-DIV-03, 04, 09).
+
 #### T41
 
 **T41 · Validate and Freeze Inputs** · menu Analysis Parameters Setup · arquivo `pages/T41_Validate_and_freeze.py` (40 linhas)
@@ -548,7 +589,7 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 
 #### T22
 
-**T22 · Energy results** · menu Results · arquivo `pages/T22_Energy_results.py` (95 linhas)
+**T22 · Energy results** · menu Results · arquivo `pages/T22_Energy_results.py` (92 linhas)
 
 **Finalidade.** Resultados de energia de uma rodada: intensidade energética por norma e motorização (roda, tanque e tomada), energia por força (aerodinâmica, rolamento, inércia, rampa) e o detalhe segundo a segundo nas condições EID (sem rampa) e PD (rampa de 10%).
 
@@ -582,7 +623,7 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 
 #### T23
 
-**T23 · Power sizing** · menu Results · arquivo `pages/T23_Power_sizing.py` (61 linhas)
+**T23 · Power sizing** · menu Results · arquivo `pages/T23_Power_sizing.py` (60 linhas)
 
 **Finalidade.** Dimensionamento de potência: folga do ICEV de referência (potência informada ÷ potência requerida na rampa de 10%) e potências do motor a combustão, do motor elétrico e do gerador de cada motorização, com comparação aos valores gravados na planilha.
 
@@ -613,7 +654,7 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 
 #### T24
 
-**T24 · Battery sizing** · menu Results · arquivo `pages/T24_Battery_sizing.py` (44 linhas)
+**T24 · Battery sizing** · menu Results · arquivo `pages/T24_Battery_sizing.py` (41 linhas)
 
 **Finalidade.** Dimensionamento das baterias: capacidade nominal pela regra de autonomia (PHEV, SPHEV, BEV) e capacidade escolhida para HEV e SHEV (parâmetro, padrão 2,3 kWh), com energia utilizável, autonomia e massa resultante.
 
@@ -642,7 +683,7 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 
 #### T25
 
-**T25 · Equalization** · menu Results · arquivo `pages/T25_Equalization.py` (60 linhas)
+**T25 · Equalization** · menu Results · arquivo `pages/T25_Equalization.py` (64 linhas)
 
 **Finalidade.** Equalização de massa, potência e bateria por ponto fixo: situação (convergiu ou não), passadas, tolerância, dimensionamento final e o registro de cada passada.
 
@@ -677,7 +718,7 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 
 #### T44
 
-**T44 · Autonomy sweep** · menu Results · arquivo `pages/T44_Autonomy_sweep.py` (80 linhas)
+**T44 · Autonomy sweep** · menu Results · arquivo `pages/T44_Autonomy_sweep.py` (86 linhas)
 
 **Finalidade.** Varredura de autonomia: refaz a equalização para uma faixa de autonomias do BEV ou dos híbridos plugáveis e mostra a bateria, a massa e o GEE de cada ponto, sem gravar rodada.
 
@@ -709,6 +750,38 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 | Do protótipo, ainda não no aplicativo | Varredura de outros parâmetros além da autonomia. |
 
 **Referências:** EspecificacaoB3_EnergiaEDimensionamento_20261206d; docs/16 (roteiro).
+
+#### T31
+
+**T31 · Use phase & life cycle** · menu Results · arquivo `pages/T31_Use_phase_life_cycle.py` (138 linhas)
+
+**Finalidade.** Fase de uso e berço ao túmulo de uma rodada: contribuição por estágio (produção, reposições, fim de vida, uso), consumo por motorização, cenários de combustível, curva acumulada com cruzamentos e procedência.
+
+![T31 no aplicativo](interface/catalogo/aplicativo/T31.jpg)
+
+**Blocos e controles** (na ordem do código)
+
+  - Lista: “Fuel / electricity scenario”
+  - Opção: “Unit”
+- Abas: *Contribution by life stage · Use phase · Fuel scenarios · Cumulative emissions · Boundary & provenance*
+  - Download: “Download results (CSV)”
+  - Lista: “Vehicle”
+  - Atalho → T28 · Daily distance & utility factor
+  - Atalho → T18 · Vehicle life
+
+**Tabelas lidas:** C23_UtilityFactor, C24_UsePhaseEnergy, C25_UsePhaseGHG, C26_CradleToGrave, C27_CumulativeGHG, D06_Analysis, D07_AnalysisVehicle, D09_Run, P29_VehicleCategory, P41_VehicleFuel
+
+**Tabelas gravadas:** nenhuma (somente consulta)
+
+**Comparação com o protótipo — segue o protótipo com acréscimos**
+
+| | |
+|---|---|
+| No protótipo | Contribuição por estágio, comparação de veículos, cenários de combustível, fronteira e procedência (instantâneo da planilha). |
+| Acrescentado no aplicativo | Resultado calculado na rodada (C23 a C27), com as escolhas da T16, T17 e T28; curva acumulada por ano com as reposições no km em que ocorrem e o cruzamento entre motorizações; unidade g/km ou kg/veículo; comparação livre incluída. |
+| Do protótipo, ainda não no aplicativo | — |
+
+**Referências:** docs/17 (C24 a C27); docs/18 (roteiro).
 
 ### Menu Auxiliary Data
 
@@ -1168,7 +1241,7 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 
 #### T19
 
-**T19 · Test cycles** · menu Auxiliary Data · arquivo `pages/T19_Test_cycles.py` (55 linhas)
+**T19 · Test cycles** · menu Auxiliary Data · arquivo `pages/T19_Test_cycles.py` (64 linhas)
 
 **Finalidade.** Ciclos de teste do M3 (NBR 6601 urbano e rodoviário, EPA, NEDC, WLTC): perfil de velocidade segundo a segundo, normas com os pesos urbano/rodoviário e estatísticas de cada ciclo.
 
@@ -1260,6 +1333,130 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 | Do protótipo, ainda não no aplicativo | Edição da arquitetura pelo usuário (fica para a camada de veículos-conceito). |
 
 **Referências:** docs/15 §3 (P40); EspecificacaoB3_EnergiaEDimensionamento_20261206d.
+
+#### T26
+
+**T26 · Fuels and blends** · menu Auxiliary Data · arquivo `pages/T26_Fuels_blends.py` (86 linhas)
+
+**Finalidade.** Energéticos do veículo (P41): conteúdo energético e fator do poço à roda de cada um, com as misturas (gasolina C, diesel B, gás veicular) calculadas a partir dos componentes; construtor de mistura e prévia da contribuição do uso.
+
+![T26 no aplicativo](interface/catalogo/aplicativo/T26.jpg)
+
+**Blocos e controles** (na ordem do código)
+
+- Abas: *Catalogue · Blend builder · Use-phase contribution*
+  - Download: “Download catalogue (CSV)”
+  - Lista: “Blend”
+  - Controle: “Renewable share by volume (parameter …)”
+  - Indicador: “Blend energy content (MJ/…)”
+  - Indicador: “Blend WTW (g CO₂e/MJ)”
+  - Lista: “Fuel”
+  - Número: “Energy at the tank (MJ/km)”
+  - Indicador: “Use-phase contribution (g CO₂e/km)”
+  - Atalho → T27 · Fuel emission factors
+  - Atalho → T04 · Selected Parameters
+
+**Tabelas lidas:** D06_Analysis, D08_ControlParamValue, P30_ControlParam, P41_VehicleFuel
+
+**Tabelas gravadas:** nenhuma (somente consulta)
+
+**Comparação com o protótipo — segue o protótipo com acréscimos**
+
+| | |
+|---|---|
+| No protótipo | Catálogo de referência, construtor de mistura, prévia da contribuição de uso e procedência. |
+| Acrescentado no aplicativo | Valores adotados na análise escolhida (ou os de referência, sem projeto); parâmetro de cada valor; download CSV. |
+| Do protótipo, ainda não no aplicativo | Gravar um rascunho de mistura na própria tela (o teor da análise é editado na T04). |
+
+**Referências:** EspecificacaoB4_UsoECicloDeVida_20261206b; docs/17 (P41).
+
+#### T27
+
+**T27 · Fuel emission factors** · menu Auxiliary Data · arquivo `pages/T27_Fuel_emission_factors.py` (78 linhas)
+
+**Finalidade.** Fatores do poço à roda dos energéticos: referência e adotado na análise, comparação com a série 'FE Fuels' da planilha (P75, sem uso no cálculo) e avisos de fronteira (WTT/TTW, carbono biogênico, uso da terra, GWP).
+
+![T27 no aplicativo](interface/catalogo/aplicativo/T27.jpg)
+
+**Blocos e controles** (na ordem do código)
+
+- Abas: *WTW factors · Source comparison · Accounting boundaries*
+  - Atalho → T26 · Fuels and blends
+  - Atalho → T04 · Selected Parameters
+
+**Tabelas lidas:** D06_Analysis, D08_ControlParamValue, P30_ControlParam, P41_VehicleFuel, P75_FuelFactorReference
+
+**Tabelas gravadas:** nenhuma (somente consulta)
+
+**Comparação com o protótipo — simplificada em relação ao protótipo**
+
+| | |
+|---|---|
+| No protótipo | Fatores WTW, fronteiras, comparação de fontes e procedência da versão. |
+| Acrescentado no aplicativo | Origem de cada valor adotado; fator do anidro como razão do hidratado (F100R). |
+| Do protótipo, ainda não no aplicativo | Conjunto de fatores do usuário com nome próprio e metadados (período, cobertura, GWP): hoje a versão do usuário é a própria análise, editada na T04. |
+
+**Referências:** docs/17 (P41, P75); docs/05f (B4-DIV-06).
+
+#### T29
+
+**T29 · Load point shifting** · menu Auxiliary Data · arquivo `pages/T29_Load_point_shifting.py` (73 linhas)
+
+**Finalidade.** Eficiência do motor a combustão por família (flex compacto, flex, diesel) no ICEV, HEV e PHEV, com os fatores LPS e a equivalência BSFC escalar.
+
+![T29 no aplicativo](interface/catalogo/aplicativo/T29.jpg)
+
+**Blocos e controles** (na ordem do código)
+
+- Abas: *Efficiency chain · BSFC equivalence*
+  - Atalho → T20 · Performance parameters
+  - Atalho → T04 · Selected Parameters
+
+**Tabelas lidas:** D06_Analysis, D08_ControlParamValue, P30_ControlParam, P41_VehicleFuel
+
+**Tabelas gravadas:** nenhuma (somente consulta)
+
+**Comparação com o protótipo — segue o protótipo com acréscimos**
+
+| | |
+|---|---|
+| No protótipo | Cadeia de eficiência ICEV → HEV → PHEV, parâmetros LPS, efeito na energia e inspeção BSFC. |
+| Acrescentado no aplicativo | LPS_METHOD (FromLPS, como a planilha, ou Separate); poder calorífico em MJ/kg pela densidade do combustível. |
+| Do protótipo, ainda não no aplicativo | Tabela de eficiência por características do motor e faixa de potência (P43), para quando houver dados. |
+
+**Referências:** docs/17 (LPS_METHOD, I77).
+
+#### T30
+
+**T30 · Battery degradation** · menu Auxiliary Data · arquivo `pages/T30_Battery_degradation.py` (58 linhas)
+
+**Finalidade.** Degradação da bateria como o modelo a representa: fatores médios de capacidade utilizável (BEV, PHEV), vida da bateria × vida do veículo e reposição (T16); cenário de SOH só ilustrativo.
+
+![T30 no aplicativo](interface/catalogo/aplicativo/T30.jpg)
+
+**Blocos e controles** (na ordem do código)
+
+- Abas: *Source assumptions · SOH scenario (illustrative)*
+  - Indicador: “Battery life ÷ vehicle life”
+  - Número: “Initial SOH (%)”
+  - Número: “Final SOH (%)”
+  - Número: “Scenario distance (km)”
+  - Atalho → T24 · Battery sizing
+  - Atalho → T16 · Maintenance
+
+**Tabelas lidas:** D06_Analysis, D08_ControlParamValue, P30_ControlParam
+
+**Tabelas gravadas:** nenhuma (somente consulta)
+
+**Comparação com o protótipo — segue o protótipo com acréscimos**
+
+| | |
+|---|---|
+| No protótipo | Premissas de origem, cenário SOH linear, limiar de reposição e procedência. |
+| Acrescentado no aplicativo | Valores adotados na análise; ligação com a T24 e a T16. |
+| Do protótipo, ainda não no aplicativo | Limiar de SOH com contagem de reposições (o protótipo também não aplica ao resultado). |
+
+**Referências:** docs/17; EspecificacaoB4, §1.5.
 
 ### Menu Help and export
 

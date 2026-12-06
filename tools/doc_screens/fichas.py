@@ -237,11 +237,52 @@ F = {
     acr="Faixa e passo escolhidos pelo usuário; tabela e gráfico por ponto.",
     falta="Varredura de outros parâmetros além da autonomia.",
     docs="EspecificacaoB3_EnergiaEDimensionamento_20261206d; docs/16 (roteiro)."),
+"T26": dict(
+    fin="Energéticos do veículo (P41): conteúdo energético e fator do poço à roda de cada um, com as misturas (gasolina C, diesel B, gás veicular) calculadas a partir dos componentes; construtor de mistura e prévia da contribuição do uso.",
+    sit="Segue o protótipo com acréscimos",
+    tem="Catálogo de referência, construtor de mistura, prévia da contribuição de uso e procedência.",
+    acr="Valores adotados na análise escolhida (ou os de referência, sem projeto); parâmetro de cada valor; download CSV.",
+    falta="Gravar um rascunho de mistura na própria tela (o teor da análise é editado na T04).",
+    docs="EspecificacaoB4_UsoECicloDeVida_20261206b; docs/17 (P41)."),
+"T27": dict(
+    fin="Fatores do poço à roda dos energéticos: referência e adotado na análise, comparação com a série 'FE Fuels' da planilha (P75, sem uso no cálculo) e avisos de fronteira (WTT/TTW, carbono biogênico, uso da terra, GWP).",
+    sit="Simplificada em relação ao protótipo",
+    tem="Fatores WTW, fronteiras, comparação de fontes e procedência da versão.",
+    acr="Origem de cada valor adotado; fator do anidro como razão do hidratado (F100R).",
+    falta="Conjunto de fatores do usuário com nome próprio e metadados (período, cobertura, GWP): hoje a versão do usuário é a própria análise, editada na T04.",
+    docs="docs/17 (P41, P75); docs/05f (B4-DIV-06)."),
+"T28": dict(
+    fin="Perfil de distância diária (P42) normalizado para a distância anual do projeto e fator de utilização dos plug-in, com autonomia elétrica e falha de recarga; prévia com os controles e o valor que a rodada usa (UF_METHOD).",
+    sit="Segue o protótipo com acréscimos",
+    tem="Curvas SAE J2841, NBR 16567 e WLTC; UF com e sem falha de recarga; repartição da distância anual; download da distribuição.",
+    acr="Mesmo cálculo da rodada (I73); método Calculated ou Entered da análise.",
+    falta="Comparação lado a lado dos três perfis no mesmo gráfico.",
+    docs="docs/17 (P42, C23); docs/05f (B4-DIV-03, 04, 09)."),
+"T29": dict(
+    fin="Eficiência do motor a combustão por família (flex compacto, flex, diesel) no ICEV, HEV e PHEV, com os fatores LPS e a equivalência BSFC escalar.",
+    sit="Segue o protótipo com acréscimos",
+    tem="Cadeia de eficiência ICEV → HEV → PHEV, parâmetros LPS, efeito na energia e inspeção BSFC.",
+    acr="LPS_METHOD (FromLPS, como a planilha, ou Separate); poder calorífico em MJ/kg pela densidade do combustível.",
+    falta="Tabela de eficiência por características do motor e faixa de potência (P43), para quando houver dados.",
+    docs="docs/17 (LPS_METHOD, I77)."),
+"T30": dict(
+    fin="Degradação da bateria como o modelo a representa: fatores médios de capacidade utilizável (BEV, PHEV), vida da bateria × vida do veículo e reposição (T16); cenário de SOH só ilustrativo.",
+    sit="Segue o protótipo com acréscimos",
+    tem="Premissas de origem, cenário SOH linear, limiar de reposição e procedência.",
+    acr="Valores adotados na análise; ligação com a T24 e a T16.",
+    falta="Limiar de SOH com contagem de reposições (o protótipo também não aplica ao resultado).",
+    docs="docs/17; EspecificacaoB4, §1.5."),
+"T31": dict(
+    fin="Fase de uso e berço ao túmulo de uma rodada: contribuição por estágio (produção, reposições, fim de vida, uso), consumo por motorização, cenários de combustível, curva acumulada com cruzamentos e procedência.",
+    sit="Segue o protótipo com acréscimos",
+    tem="Contribuição por estágio, comparação de veículos, cenários de combustível, fronteira e procedência (instantâneo da planilha).",
+    acr="Resultado calculado na rodada (C23 a C27), com as escolhas da T16, T17 e T28; curva acumulada por ano com as reposições no km em que ocorrem e o cruzamento entre motorizações; unidade g/km ou kg/veículo; comparação livre incluída.",
+    falta="—",
+    docs="docs/17 (C24 a C27); docs/18 (roteiro)."),
 }
 
 # Telas do plano (Monday) que ainda não existem no aplicativo
 PENDENTES = [
-    ("T26–T31", "B4 · M4 uso e ciclo de vida", "Combustíveis e misturas, fatores poço à roda, distância diária e fator de utilização, deslocamento de ponto de carga, degradação, fase de uso"),
     ("T32, T33", "B5 · M5 leveza", "Redução de massa e materiais leves"),
     ("T34, T35, T45", "B6 · M6 custo", "Parâmetros e resultado do custo de ciclo de vida; custo de abatimento"),
     ("T36, T37", "Etapas finais", "Sensibilidade e Monte Carlo"),

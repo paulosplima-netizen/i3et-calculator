@@ -11,7 +11,7 @@ Referência de validação: `LCA_LV_i3ET_20261119.xlsx`. Fixtures: `tools/import
 
 | Bloco | Tabelas | Entram no `ParamBaseHash` |
 |---|---|---|
-| S20 parâmetros | `P41`, `P42`, `P75` e 4 linhas novas em `P30` | Sim (o cálculo os lê) |
+| S20 parâmetros | `P41`, `P42`, `P75` e 5 linhas novas em `P30` | Sim (o cálculo os lê) |
 | S21 resultados | `C23` a `C27`, por rodada congelada | Não (resultados) |
 
 `P24_EnergyCarrier` e `P25_FuelEmissionFactor` não mudam: continuam sendo os energéticos e os fatores da **montagem**, ligados às listas de fatores (`P10`). Os energéticos do **veículo** ficam em `P41`, e os seus valores, em `P30` (todo fator é parâmetro, editável na T04 e na T27). O quadro do Monday previa ampliar `P24` e `P25`; a separação evita misturar a energia da fábrica com a do uso.
@@ -27,11 +27,12 @@ Arquivo `data/csv/fase_a/P30_ControlParam.uso.csv`.
 | IDCP | Origem | Nome | Unidade | Padrão |
 |---|---|---|---|---|
 | `F100R` | Control Panel P100 | Razão entre os fatores do etanol anidro e do hidratado (constante 0,985 da fórmula) | – | 0,985 |
-| `UF_METHOD` | Aplicativo (B4) | Como obter o fator de utilização: `Calculated` (pela curva de distância diária) ou `Entered` (usa `X30`) | – | Calculated |
+| `UF_METHOD` | Aplicativo (B4) | Como obter o fator de utilização: `Calculated` (pela curva de distância diária) ou `Entered` (usa `UF_ENTERED`) | – | Calculated |
+| `UF_ENTERED` | Aplicativo (B4) | Fator de utilização informado pelo usuário (`X30` é calculado e não aceita valor do usuário) | % | 0,7418 |
 | `LPS_METHOD` | Aplicativo (B4) | Eficiência do motor do HEV e do PHEV: `FromLPS` (ICEV × fatores LPS, como a planilha) ou `Separate` (valores informados) | – | FromLPS |
 | `DDP_MAXKM` | 14 UPP I6:I705 | Maior distância diária considerada na curva | km | 700 |
 
-Os demais já existiam em `P30`: combustível da análise `X19`; teores das misturas `X20`, `X21`, `X22`; autonomias `X23`, `X24`; perfil `X27`; falha de recarga `X29`; fator de utilização informado `X30`; vida do veículo `X74` (mil km) e `F91` (anos); fatores `X79`, `X80`, `X81`, `F102`…`F115`; conteúdo energético `F97`…`F115`; eficiências e LPS `X35`…`X49`. Os valores que a planilha calcula (`F20`…`F31`, `X25`, `X26`, `X28`, `X30` com a forma `Calculated`) passam a ser resultados (`C23`) e ficam em `P30` só como referência.
+Os demais já existiam em `P30`: combustível da análise `X19`; teores das misturas `X20`, `X21`, `X22`; autonomias `X23`, `X24`; perfil `X27`; falha de recarga `X29`; fator de utilização gravado na planilha `X30`; vida do veículo `X74` (mil km) e `F91` (anos); fatores `X79`, `X80`, `X81`, `F102`…`F115`; conteúdo energético `F97`…`F115`; eficiências e LPS `X35`…`X49`. Os valores que a planilha calcula (`F20`…`F31`, `X25`, `X26`, `X28`, `X30` com a forma `Calculated`) passam a ser resultados (`C23`) e ficam em `P30` só como referência.
 
 ---
 
@@ -187,7 +188,7 @@ Por rodada congelada (`RunID`, `D09`). `IDVF` = cenário de combustível.
 
 - **I71** Os teores das misturas (`X20`, `X21`, `X22`) ficam entre 0 e 1.
 - **I72** O fator e o conteúdo energético de uma mistura são sempre calculados a partir dos componentes; nenhuma mistura tem valor próprio gravado.
-- **I73** Com `UF_METHOD = Calculated`, o fator de utilização é refeito em cada rodada pela curva de `P42` (perfil `X27`), pela autonomia `X24`, pela falha de recarga `X29` e pela distância anual; o mesmo valor entra no M3 (energia ponderada e equalização).
+- **I73** Com `UF_METHOD = Calculated`, o fator de utilização é refeito em cada rodada pela curva de `P42` (perfil `X27`), pela autonomia `X24`, pela falha de recarga `X29` e pela distância anual; com `Entered`, vale `UF_ENTERED`. O valor usado entra também no M3 (energia ponderada e equalização), no lugar de `X30`.
 - **I74** A distância anual é a vida do veículo em km dividida pela vida em anos (`X74` × 1000 ÷ `F91`).
 - **I75** Cada cenário de combustível usa a eficiência do motor da sua família (`EngineFamily`); o combustível da análise reproduz a planilha.
 - **I76** O berço ao túmulo soma a vida do veículo do B1 (`C35`: produção, reposições e fim de vida) e o uso; o berço ao portão continua separado.

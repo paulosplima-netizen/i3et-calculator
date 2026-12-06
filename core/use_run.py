@@ -64,7 +64,8 @@ def params(snap: dict) -> sz.Params:
 def utility_factor(conn: sqlite3.Connection, p: sz.Params) -> dict:
     ad = uf.annual_km(p)
     if p.text("UF_METHOD", "Entered") != "Calculated":
-        return dict(Method="Entered", AnnualKm=ad, UF=p("X30"))
+        # sem o parametro (base anterior a 0.14), o X30 gravado
+        return dict(Method="Entered", AnnualKm=ad, UF=p("UF_ENTERED", p("X30")))
     curvas = uf.load_curves(conn)
     perfil = p.text("X27", "SAE_J2841_EPA_USA")
     s = uf.summary(curvas[perfil], p("X24"), ad, p("X29"), int(p("DDP_MAXKM", 700)))

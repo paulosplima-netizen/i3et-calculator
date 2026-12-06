@@ -47,14 +47,22 @@ SCREENS = {
     "T24": ("pages/T24_Battery_sizing.py", "Battery sizing", "🔋"),
     "T25": ("pages/T25_Equalization.py", "Equalization", "🔁"),
     "T44": ("pages/T44_Autonomy_sweep.py", "Autonomy sweep", "📈"),
+    # B4 (0.14): fase de uso e ciclo de vida (M4)
+    "T26": ("pages/T26_Fuels_blends.py", "Fuels and blends", "⛽"),
+    "T27": ("pages/T27_Fuel_emission_factors.py", "Fuel emission factors", "🌫"),
+    "T28": ("pages/T28_Daily_distance_utility_factor.py", "Daily distance & utility factor",
+            "🗓"),
+    "T29": ("pages/T29_Load_point_shifting.py", "Load point shifting", "🔧"),
+    "T30": ("pages/T30_Battery_degradation.py", "Battery degradation", "🪫"),
+    "T31": ("pages/T31_Use_phase_life_cycle.py", "Use phase & life cycle", "🌍"),
 }
 
 MENUS = {
     "Home": ["T01", "T02", "T03"],
-    "Analysis Parameters Setup": ["T04", "T10", "T11", "T16", "T17", "T38", "T41"],
-    "Results": ["T05", "T06", "T18", "T22", "T23", "T24", "T25", "T44"],
+    "Analysis Parameters Setup": ["T04", "T10", "T11", "T16", "T17", "T38", "T28", "T41"],
+    "Results": ["T05", "T06", "T18", "T22", "T23", "T24", "T25", "T44", "T31"],
     "Auxiliary Data": ["T09", "T12", "T13", "T14", "T15", "T46", "T48", "T39", "T40", "T42",
-                       "T19", "T20", "T21"],
+                       "T19", "T20", "T21", "T26", "T27", "T29", "T30"],
     "Help and export": ["T07", "T08", "T47"],
 }
 

@@ -217,16 +217,16 @@ COLUMNS = {
     "a": ("Inputs", [
         ("Vehicle design", "Dimensions, mass and aerodynamics", "T10", ""),
         ("Regional conditions", "Electricity, fuels and manufacturing", "T03", ""),
-        ("Real-world use", "Driving, charging and service life", None, "M4, planned")]),
+        ("Real-world use", "Driving, charging and service life", "T28", "")]),
     "b": ("Model calculations", [
         ("Performance equivalence", "Comparison mode and targets", "T03", ""),
-        ("Component sizing", "Power, range and batteries", "T03", ""),
+        ("Component sizing", "Power, range and batteries", "T23", ""),
         ("Vehicle mass", "Systems, materials and lightweighting", "T18", ""),
-        ("Energy intensity", "Cycles, efficiency and energy flows", None, "M3, planned")]),
+        ("Energy intensity", "Cycles, efficiency and energy flows", "T22", "")]),
     "c": ("Outputs", [
-        ("GHG emissions", "Manufacturing, use and end of life", "T18", "manufacturing only"),
+        ("GHG emissions", "Manufacturing, use and end of life", "T31", ""),
         ("Life-cycle cost", "Cost assumptions and results", None, "M6, planned"),
-        ("Energy use", "Fuel and electricity demand", None, "M3, planned"),
+        ("Energy use", "Fuel and electricity demand", "T31", ""),
         ("Fleet model inputs", "Vehicle outputs for future fleet integration", None,
          "future")]),
 }

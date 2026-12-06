@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.14.0 - Bloco B4 (use phase and life cycle, module M4) — 06/12/2026
+
+Summary: the use phase enters the calculator. Vehicle fuels and blends (P41): energy content by volume and well-to-wheel factor by energy of the components, never stored for a blend; the anhydrous ethanol factor is the hydrated one × `F100R`. Daily-distance curves (P42: SAE J2841, NBR 16567, WLTC) scaled to the annual distance of the project; the utility factor of the plug-ins is computed in each run (`UF_METHOD = Calculated`, or `Entered` with `UF_ENTERED`) and the same value replaces `X30` in the M3. Consumption and emissions for five fuel scenarios (E100, gasoline C, gasoline A, diesel B, vehicular methane), each with the engine efficiency of its own family; HEV and PHEV engine efficiencies from the LPS factors (`LPS_METHOD`). Cradle to grave = vehicle life of the B1 (C35: production, replacements, end of life) + use, per km and per vehicle, with the cumulative curve by year and the crossings between powertrains (C23 to C27). Cases outside the equalization (recorded sizing, free choice) get the energy of the M3 without sizing. Screens T26 to T31; T01 diagram linked to T22, T23, T28 and T31. Schema 0.14 (S20 to S22); `ParamBaseHash` `83a6b8cd…` → `9cf0528f…` (no M1–M3 result changes). Documentation: `docs/17`, `docs/05f`, `docs/18`. P24 and P25 are unchanged: they remain the energy carriers of the assembly.
+
 ## 0.13.0 - Bloco B3 (energy and sizing, module M3) — 06/12/2026
 
 DOI: [10.5281/zenodo.24903251](https://doi.org/10.5281/zenodo.24903251)

@@ -13,11 +13,11 @@ import streamlit as st
 from core import control_params
 from ui import flow, navigation
 
-EXTRA = ("F36", "X23", "X24", "X30", "X31", "X19")
+EXTRA = ("F36", "X23", "X24", "X30", "X31", "X19", "LPS_METHOD")
 GROUPS = [
     ("Road load", ("F79", "F80", "F81", "F82", "F83", "F87", "F36")),
     ("Combustion", tuple(f"X{n}" for n in range(35, 51)) + ("X51", "M4P67", "CPV35", "F84",
-                                                            "F85", "F86")),
+                                                            "F85", "F86", "LPS_METHOD")),
     ("Electric drive", ("X52", "X60", "X61", "X62", "X63", "M4P42")),
     ("Charging and battery", ("X53", "X54", "X55", "X56", "X57", "X58", "X59", "X23", "X24",
                               "X30", "M4W73")),

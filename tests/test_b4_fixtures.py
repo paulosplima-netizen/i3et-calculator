@@ -66,6 +66,6 @@ def test_serie_de_comparacao_e_parametros_novos(conn):
     assert conn.execute("SELECT COUNT(*) FROM P75_FuelFactorReference").fetchone()[0] == 5
     novos = dict(conn.execute(
         "SELECT IDCP, COALESCE(DefaultText, DefaultValue) FROM P30_ControlParam WHERE IDCP IN "
-        "('F100R', 'UF_METHOD', 'LPS_METHOD', 'DDP_MAXKM')"))
+        "('F100R', 'UF_METHOD', 'UF_ENTERED', 'LPS_METHOD', 'DDP_MAXKM')"))
     assert novos == {"F100R": 0.985, "UF_METHOD": "Calculated", "LPS_METHOD": "FromLPS",
-                     "DDP_MAXKM": 700.0}
+                     "DDP_MAXKM": 700.0, "UF_ENTERED": 0.7418159050858829}
