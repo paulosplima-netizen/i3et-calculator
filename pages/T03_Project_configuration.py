@@ -13,6 +13,18 @@ ctx = flow.begin("Project Configuration", edit=True)
 
 with flow.connect(ctx.path) as conn:
     cats = conn.execute("SELECT IDVC, DsVC FROM P29_VehicleCategory ORDER BY IDVC").fetchall()
+    # B3: ICEV de referencia da EC -- o SELEÇÃO da categoria (padrao) ou outro ICEV de
+    # mercado do mesmo grupo (docs/06, §5.2; docs/15, §9)
+    refs: dict[str, list[tuple[int, str]]] = {}
+    for idvc, sel_mv, grupo in conn.execute(
+            "SELECT IDVC, IDMVSelecao, MarketGroup FROM P29_VehicleCategory"):
+        outros = conn.execute(
+            "SELECT IDMV, DsMV FROM P26_MarketVehicle WHERE IDVPT = 'ICEV' AND MarketGroup = ? "
+            f"AND IDMV <> ? AND {md.ready_vehicles_sql(conn)} ORDER BY DsMV",
+            (grupo, sel_mv)).fetchall()
+        nome_sel = conn.execute("SELECT DsMV FROM P26_MarketVehicle WHERE IDMV = ?",
+                                (sel_mv,)).fetchone()[0]
+        refs[idvc] = [(sel_mv, f"{nome_sel} (SELEÇÃO, recorded in the Excel model)")] + outros
     # your own copies (T15, T46, T13) can be chosen next to the reference ones
     efvs = [r[0] for r in conn.execute(
         "SELECT IDEFV FROM P10_EFVersion UNION SELECT IDEFV FROM D04_UserEFVersion "
@@ -34,10 +46,19 @@ mode = st.radio("Mode", ["EC", "FC"], horizontal=True, key="new_mode",
                 index=0 if st.session_state.get("pref_mode", "EC") == "EC" else 1,
                 captions=["Equalized comparison: six powertrains of one category",
                           "Free comparison: 1 to 7 market vehicles"])
+ref_mv = None
+if mode == "EC":
+    # fora do formulario: a lista de ICEV de referencia depende da categoria
+    cat = st.selectbox("Category (EC)", [c[0] for c in cats], format_func=dict(cats).get,
+                       key="new_cat")
+    opcoes = dict(refs[cat])
+    ref_mv = st.selectbox("Reference ICEV", list(opcoes), format_func=opcoes.get,
+                          key=f"new_ref_{cat}",
+                          help="The other five powertrains are equalized to this vehicle. "
+                               "Another ICEV than the SELEÇÃO needs sizing 'Calculated'.")
 with st.form("new_analysis"):
     name = st.text_input("Analysis name", value="Analysis 1")
     if mode == "EC":
-        cat = st.selectbox("Category (EC)", [c[0] for c in cats], format_func=dict(cats).get)
         picked = []
     else:
         cat = None
@@ -75,7 +96,7 @@ if go:
     try:
         with flow.connect(ctx.path) as conn:
             if mode == "EC":
-                ida = analysis.create_ec(conn, name, cat, cfg)
+                ida = analysis.create_ec(conn, name, cat, cfg, idmv_ref=ref_mv)
             else:
                 ida = analysis.create_fc(conn, name, cfg, [{"idmv": i} for i in picked],
                                          max_cases=MAX_CASES)

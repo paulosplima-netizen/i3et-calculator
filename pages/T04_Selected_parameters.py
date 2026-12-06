@@ -76,7 +76,15 @@ with flow.connect(ctx.path) as conn:
                         with c:
                             navigation.link("T03", "Set in Project Configuration")
                     continue
-                if e.text is not None and e.value is None:
+                opcoes = [o.strip() for o in (ut or "").split("," if "," in (ut or "") else None)
+                          if o.strip()]
+                if e.text is not None and e.value is None and e.text in opcoes:
+                    # parametro de escolha (ex.: AM_METHOD "Standard Separate"): so as opcoes
+                    new = b.selectbox("Value", opcoes, index=opcoes.index(e.text),
+                                      key=f"v{idcp}", label_visibility="collapsed",
+                                      disabled=not ctx.can_edit)
+                    val, txt = None, new
+                elif e.text is not None and e.value is None:
                     new = b.text_input("Value", e.text, key=f"v{idcp}",
                                        label_visibility="collapsed", disabled=not ctx.can_edit)
                     val, txt = None, new

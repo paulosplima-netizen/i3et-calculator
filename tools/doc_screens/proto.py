@@ -14,7 +14,7 @@ D = sys.argv[1]
 os.makedirs(os.path.join(WORK, "cap_proto"), exist_ok=True)
 out = {}
 with sync_playwright() as p:
-    b = p.chromium.launch()
+    b = p.chromium.launch(executable_path=os.environ.get("I3ET_CHROME") or None)
     pg = b.new_page(viewport={"width": 1440, "height": 1700})
     for f in sorted(glob.glob(os.path.join(D, "T*_*.html"))):
         k = os.path.basename(f)[:3]

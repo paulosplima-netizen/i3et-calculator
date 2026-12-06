@@ -1,5 +1,6 @@
 """Monta docs/14-catalogo-de-telas.md e as capturas em docs/interface/catalogo/.
 Ordem: pages_ast.py → writes.py → (app rodando com o rastro) tour.py → reads.py → proto.py → este."""
+import ast
 import json
 import os
 import shutil
@@ -18,11 +19,10 @@ P = json.load(open(os.path.join(WORK, "pages.json")))
 R = json.load(open(os.path.join(WORK, "reads.json")))
 W = json.load(open(os.path.join(WORK, "writes.json")))
 PR = json.load(open(os.path.join(WORK, "proto.json")))
-MENUS = {"Home": ["T01", "T02", "T03"],
-         "Analysis Parameters Setup": ["T04", "T10", "T11", "T16", "T17", "T38", "T41"],
-         "Results": ["T05", "T06", "T18"],
-         "Auxiliary Data": ["T09", "T12", "T13", "T14", "T15", "T46", "T48", "T39", "T40", "T42"],
-         "Help and export": ["T07", "T08", "T47"]}
+# MENUS lido de ui/navigation.py (sem importar o streamlit)
+MENUS = next(ast.literal_eval(n.value) for n in ast.parse(open(
+    os.path.join(ROOT, "ui", "navigation.py"), encoding="utf-8").read()).body
+    if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "MENUS")
 MENU_PT = {"Home": "Home", "Analysis Parameters Setup": "Analysis Parameters Setup", "Results": "Results",
            "Auxiliary Data": "Auxiliary Data", "Help and export": "Help and export"}
 ALIAS = {"T09": "pages/2_Vehicles.py", "T10": "pages/3_Vehicle_parameters.py"}

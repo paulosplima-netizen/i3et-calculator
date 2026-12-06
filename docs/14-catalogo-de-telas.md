@@ -1,6 +1,6 @@
 # Catálogo de telas do aplicativo i3ET Calculator
 
-**Gerado por** `tools/doc_screens/` · **código** 36d0458 2026-12-06 · **data** 2026-12-06 · **telas em uso:** 26 · **referência de interface:** Interfaces Revisadas para o i3ET_T01-T46_20261116
+**Gerado por** `tools/doc_screens/` · **código** 7f4db32 2026-12-06 · **data** 2026-12-06 · **telas em uso:** 34 · **referência de interface:** Interfaces Revisadas para o i3ET_T01-T46_20261116
 
 Este catálogo documenta as telas **como estão no aplicativo**, uma ficha por tela, e compara cada uma com a tela revisada que é a especificação-alvo desde 16/11/2026. Ele substitui, para as telas em uso, a descrição das sete telas da 0.9.0 no §4 de `docs/04` e completa as descrições por fase (`docs/06` §8 e as especificações do B1 e do B2), que registram como cada tela foi especificada, e não como ficou.
 
@@ -30,6 +30,11 @@ Este catálogo documenta as telas **como estão no aplicativo**, uma ficha por t
 | Results | [T05 · Dashboard](#t05) | `pages/T05_Dashboard.py` | Results dashboard | Simplificada em relação ao protótipo |
 | Results | [T06 · Multiple Projects](#t06) | `pages/T06_Multiple_projects.py` | Runs comparison | Simplificada em relação ao protótipo |
 | Results | [T18 · Vehicle life](#t18) | `pages/T18_Vehicle_life.py` | T18 — Vehicle life results | Segue o protótipo com acréscimos |
+| Results | [T22 · Energy results](#t22) | `pages/T22_Energy_results.py` | T22 — Forces & energy consumption | Segue o protótipo com acréscimos |
+| Results | [T23 · Power sizing](#t23) | `pages/T23_Power_sizing.py` | T23 — Power sizing | Segue o protótipo com acréscimos |
+| Results | [T24 · Battery sizing](#t24) | `pages/T24_Battery_sizing.py` | T24 — Battery sizing | Simplificada em relação ao protótipo |
+| Results | [T25 · Equalization](#t25) | `pages/T25_Equalization.py` | T25 — Equalization | Segue o protótipo com acréscimos |
+| Results | [T44 · Autonomy sweep](#t44) | `pages/T44_Autonomy_sweep.py` | T44 · Autonomy sweep | Simplificada em relação ao protótipo |
 | Auxiliary Data | [T09 · Market Vehicles](#t09) | `pages/2_Vehicles.py` | Vehicle register | Tela da 0.9.0 mantida |
 | Auxiliary Data | [T12 · Subsystems](#t12) | `pages/T12_Subsystems.py` | Systems and subsystems | Simplificada em relação ao protótipo |
 | Auxiliary Data | [T13 · Mass parameters](#t13) | `pages/T13_Mass_parameters.py` | Mass estimation | Segue o protótipo com acréscimos |
@@ -40,11 +45,14 @@ Este catálogo documenta as telas **como estão no aplicativo**, uma ficha por t
 | Auxiliary Data | [T39 · PBEV INMETRO import](#t39) | `pages/T39_PBEV_import.py` | T39 · PBEV import | Segue o protótipo com acréscimos |
 | Auxiliary Data | [T40 · FENABRAVE import](#t40) | `pages/T40_FENABRAVE_import.py` | T40 · FENABRAVE import | Segue o protótipo com acréscimos |
 | Auxiliary Data | [T42 · Concept vehicles and weighted references](#t42) | `pages/T42_Weighted_references.py` | T42 · Weighted references | Segue o protótipo com acréscimos |
+| Auxiliary Data | [T19 · Test cycles](#t19) | `pages/T19_Test_cycles.py` | T19 — Test cycles | Simplificada em relação ao protótipo |
+| Auxiliary Data | [T20 · Performance parameters](#t20) | `pages/T20_Performance_parameters.py` | T20 — Performance parameters | Segue o protótipo com acréscimos |
+| Auxiliary Data | [T21 · Powertrain architecture](#t21) | `pages/T21_Powertrain_architecture.py` | T21 — Powertrain architecture | Segue o protótipo com acréscimos |
 | Help and export | [T07 · Equations & glossary](#t07) | `pages/T07_Equations_and_glossary.py` | Equations and glossary | Simplificada em relação ao protótipo |
 | Help and export | [T08 · Export](#t08) | `pages/T08_Export.py` | Export | Segue o protótipo com acréscimos |
 | Help and export | [T47 · Display format](#t47) | `pages/T47_Display_format.py` | — | Nova, sem protótipo |
 
-Resumo: 14 seguem o protótipo com acréscimos; 8 estão simplificadas em relação ao protótipo; 2 são telas da 0.9.0 mantidas; 2 são novas, sem protótipo. T09 e T10 ainda executam as páginas da 0.9.0 (`pages/2_Vehicles.py` e `pages/3_Vehicle_parameters.py`). T39, T40 e T42 só mostram conteúdo para quem entrou com conta Master.
+Resumo: 19 seguem o protótipo com acréscimos; 11 estão simplificadas em relação ao protótipo; 2 são telas da 0.9.0 mantidas; 2 são novas, sem protótipo. T09 e T10 ainda executam as páginas da 0.9.0 (`pages/2_Vehicles.py` e `pages/3_Vehicle_parameters.py`). T39, T40 e T42 só mostram conteúdo para quem entrou com conta Master.
 
 ## Telas do plano que ainda não existem
 
@@ -52,7 +60,6 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 
 | Telas | Bloco | Conteúdo |
 |---|---|---|
-| T19–T25, T44 | B3 · M3 energia e dimensionamento | Ciclos de teste, desempenho, arquitetura, energia, dimensionamento de potência e de bateria, equalização, varredura de autonomia |
 | T26–T31 | B4 · M4 uso e ciclo de vida | Combustíveis e misturas, fatores poço à roda, distância diária e fator de utilização, deslocamento de ponto de carga, degradação, fase de uso |
 | T32, T33 | B5 · M5 leveza | Redução de massa e materiais leves |
 | T34, T35, T45 | B6 · M6 custo | Parâmetros e resultado do custo de ciclo de vida; custo de abatimento |
@@ -148,7 +155,7 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 
 #### T03
 
-**T03 · Project Configuration** · menu Home · arquivo `pages/T03_Project_configuration.py` (134 linhas)
+**T03 · Project Configuration** · menu Home · arquivo `pages/T03_Project_configuration.py` (164 linhas)
 
 **Finalidade.** Configuração da análise: modo (EC ou FC), categoria e referência, combustível, norma, curva de distância, versões (fatores, massa, montagem), perfil de parâmetros, regra de potência combinada, receita por caso e fatores de uso combinado de HEV e PHEV.
 
@@ -160,8 +167,9 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 
 - **New analysis**
   - Opção: “Mode”
-  - Campo: “Analysis name”
   - Lista: “Category (EC)”
+  - Lista: “Reference ICEV”
+  - Campo: “Analysis name”
   - Lista: “Vehicles (FC)”
   - Campo: “Fuel scenario”
   - Lista: “Test norm”
@@ -172,6 +180,7 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
   - Caixa: “SPHEV Eco”
   - Lista: “Parameter profile”
   - Lista: “Combined power rule”
+  - Opção: “Sizing of the equalized powertrains (EC)”
   - Botão: “Create analysis”
 - **Cases**
 - **Material recipe per case**
@@ -193,7 +202,7 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 | | |
 |---|---|
 | No protótipo | Modo de comparação, escolha da referência, motorizações da análise, quatro veículos de mercado e resumo da análise. |
-| Acrescentado no aplicativo | Receita de materiais escolhida caso a caso (16/11); tabela dos fatores de uso combinado kICE e kEE com restaurar padrão (17/11); versões de usuário de fatores, massa e montagem nas listas. |
+| Acrescentado no aplicativo | Receita de materiais escolhida caso a caso (16/11); ICEV de referência de outra categoria e origem do dimensionamento (Calculated pelo M3 ou ExcelReference) na criação da análise (06/12); tabela dos fatores de uso combinado kICE e kEE com restaurar padrão (17/11); versões de usuário de fatores, massa e montagem nas listas. |
 | Do protótipo, ainda não no aplicativo | Resumo da análise em cartão, como no protótipo (hoje a frase-resumo aparece nas telas seguintes); botão “Confirm setup” separado do salvar. |
 
 **Referências:** docs/06 §5.1–5.2 e §6; docs/09 (versões do usuário).
@@ -202,9 +211,9 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 
 #### T04
 
-**T04 · Selected Parameters** · menu Analysis Parameters Setup · arquivo `pages/T04_Selected_parameters.py` (105 linhas)
+**T04 · Selected Parameters** · menu Analysis Parameters Setup · arquivo `pages/T04_Selected_parameters.py` (113 linhas)
 
-**Finalidade.** Os 205 parâmetros do Control Panel (P30) em três profundidades (Basic, Expert, Expanded), com faixa, fonte, módulo que usa e o valor alterado pelo usuário (D08).
+**Finalidade.** Os 225 parâmetros do Control Panel (P30) em três profundidades (Basic, Expert, Expanded), com faixa, fonte, módulo que usa e o valor alterado pelo usuário (D08).
 
 | Aplicativo (02/12/2026) | Protótipo revisado (16/11/2026) |
 |---|---|
@@ -218,6 +227,7 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
   - Botão: “Restore all changes”
 - Painel recolhível: *… · …*
   - Atalho → T03 · Project Configuration
+  - Lista: “Value”
   - Campo: “Value”
   - Número: “Value”
   - Botão: “Save”
@@ -232,7 +242,7 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 | | |
 |---|---|
 | No protótipo | Parâmetros por seção do Control Panel, com contagem por seção e restauração do perfil. |
-| Acrescentado no aplicativo | Busca por parâmetro; filtro “Changed only”; restaurar uma alteração ou todas; aviso “Recorded — not used until Mx” para módulos ainda não implementados. |
+| Acrescentado no aplicativo | Busca por parâmetro; filtro “Changed only”; lista de opções para os parâmetros de escolha (método de massa de operação, regra de bateria; 06/12); restaurar uma alteração ou todas; aviso “Recorded — not used until Mx” para módulos ainda não implementados. |
 | Do protótipo, ainda não no aplicativo | Nada essencial; as seções seguem a mesma divisão do protótipo. |
 
 **Referências:** docs/06 §5.3 e §8 (T04).
@@ -535,6 +545,170 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 | Do protótipo, ainda não no aplicativo | — |
 
 **Referências:** B1_T18_FabricacaoEVidaDoVeiculo_20261120a; docs/09 (C35).
+
+#### T22
+
+**T22 · Energy results** · menu Results · arquivo `pages/T22_Energy_results.py` (95 linhas)
+
+**Finalidade.** Resultados de energia de uma rodada: intensidade energética por norma e motorização (roda, tanque e tomada), energia por força (aerodinâmica, rolamento, inércia, rampa) e o detalhe segundo a segundo nas condições EID (sem rampa) e PD (rampa de 10%).
+
+| Aplicativo (02/12/2026) | Protótipo revisado (16/11/2026) |
+|---|---|
+| ![T22 no aplicativo](interface/catalogo/aplicativo/T22.jpg) | ![T22 no protótipo](interface/catalogo/prototipo/T22.jpg) |
+
+**Blocos e controles** (na ordem do código)
+
+- Abas: *Energy intensity · Energy by force · Second-by-second*
+  - Opção: “Conditions”
+  - Lista: “Powertrain”
+  - Lista: “Cycle”
+  - Download: “Download second-by-second CSV”
+  - Atalho → T23 · Power sizing
+  - Atalho → T25 · Equalization
+
+**Tabelas lidas:** C18_TractiveEnergy, C19_EnergyIntensity, C22_EqualizationLog, D06_Analysis, D07_AnalysisVehicle, D09_Run, P37_TestCycle, P38_TestCyclePoint, P39_TestNorm, P40_PowertrainSystem
+
+**Tabelas gravadas:** nenhuma (somente consulta)
+
+**Comparação com o protótipo — segue o protótipo com acréscimos**
+
+| | |
+|---|---|
+| No protótipo | Contexto da rodada, velocidade, aceleração, forças com sinais, potência de demanda e energia líquida por intervalo de 1 s. |
+| Acrescentado no aplicativo | Abas Energy intensity, Energy by force, Second-by-second e Conditions; frenagem regenerativa por motorização. |
+| Do protótipo, ainda não no aplicativo | Gráfico de forças sobreposto ao perfil de velocidade, como no protótipo. |
+
+**Referências:** docs/15 (C18, C19); EspecificacaoB3_EnergiaEDimensionamento_20261206d.
+
+#### T23
+
+**T23 · Power sizing** · menu Results · arquivo `pages/T23_Power_sizing.py` (61 linhas)
+
+**Finalidade.** Dimensionamento de potência: folga do ICEV de referência (potência informada ÷ potência requerida na rampa de 10%) e potências do motor a combustão, do motor elétrico e do gerador de cada motorização, com comparação aos valores gravados na planilha.
+
+| Aplicativo (02/12/2026) | Protótipo revisado (16/11/2026) |
+|---|---|
+| ![T23 no aplicativo](interface/catalogo/aplicativo/T23.jpg) | ![T23 no protótipo](interface/catalogo/prototipo/T23.jpg) |
+
+**Blocos e controles** (na ordem do código)
+
+  - Indicador: “Margin of the reference ICEV (rated ÷ required)”
+- Painel recolhível: *Compare with the sizing recorded in the Excel model*
+  - Atalho → T24 · Battery sizing
+  - Atalho → T25 · Equalization
+
+**Tabelas lidas:** C20_PowerSizing, C22_EqualizationLog, D06_Analysis, D07_AnalysisVehicle, D09_Run, P52_ExcelReferenceValue
+
+**Tabelas gravadas:** nenhuma (somente consulta)
+
+**Comparação com o protótipo — segue o protótipo com acréscimos**
+
+| | |
+|---|---|
+| No protótipo | Metas de potência, dimensionamento por componente, comparação entre famílias de motorização e critérios. |
+| Acrescentado no aplicativo | Folga calculada por veículo de referência (não fixa em 1,18); comparação com o dimensionamento registrado no modelo Excel (P52). |
+| Do protótipo, ainda não no aplicativo | Pico de demanda do ciclo como referência alternativa ao critério de rampa. |
+
+**Referências:** docs/15 (C20); EspecificacaoB3_EnergiaEDimensionamento_20261206d.
+
+#### T24
+
+**T24 · Battery sizing** · menu Results · arquivo `pages/T24_Battery_sizing.py` (44 linhas)
+
+**Finalidade.** Dimensionamento das baterias: capacidade nominal pela regra de autonomia (PHEV, SPHEV, BEV) e capacidade escolhida para HEV e SHEV (parâmetro, padrão 2,3 kWh), com energia utilizável, autonomia e massa resultante.
+
+| Aplicativo (02/12/2026) | Protótipo revisado (16/11/2026) |
+|---|---|
+| ![T24 no aplicativo](interface/catalogo/aplicativo/T24.jpg) | ![T24 no protótipo](interface/catalogo/prototipo/T24.jpg) |
+
+**Blocos e controles** (na ordem do código)
+
+  - Atalho → T46 · Battery and assembly
+  - Atalho → T44 · Autonomy sweep
+
+**Tabelas lidas:** C21_BatterySizing, C22_EqualizationLog, D06_Analysis, D07_AnalysisVehicle, D09_Run
+
+**Tabelas gravadas:** nenhuma (somente consulta)
+
+**Comparação com o protótipo — simplificada em relação ao protótipo**
+
+| | |
+|---|---|
+| No protótipo | Metas, configuração informada, comparação entre famílias, requisitos de energia e potência, dimensionamento acoplado e prévia independente. |
+| Acrescentado no aplicativo | Regra de autonomia com rendimento de recarga, √RTE e fração utilizável, todos parâmetros. |
+| Do protótipo, ainda não no aplicativo | Prévia de dimensionamento independente da equalização (coberta em parte pela T44). |
+
+**Referências:** docs/15 (C21); EspecificacaoB3_EnergiaEDimensionamento_20261206d.
+
+#### T25
+
+**T25 · Equalization** · menu Results · arquivo `pages/T25_Equalization.py` (60 linhas)
+
+**Finalidade.** Equalização de massa, potência e bateria por ponto fixo: situação (convergiu ou não), passadas, tolerância, dimensionamento final e o registro de cada passada.
+
+| Aplicativo (02/12/2026) | Protótipo revisado (16/11/2026) |
+|---|---|
+| ![T25 no aplicativo](interface/catalogo/aplicativo/T25.jpg) | ![T25 no protótipo](interface/catalogo/prototipo/T25.jpg) |
+
+**Blocos e controles** (na ordem do código)
+
+  - Indicador: “Status”
+  - Indicador: “Passes”
+  - Indicador: “Tolerance”
+- Abas: *Final sizing · Iteration log · Convergence*
+  - Lista: “Powertrain”
+  - Download: “Download iteration log (CSV)”
+  - Atalho → T23 · Power sizing
+  - Atalho → T24 · Battery sizing
+
+**Tabelas lidas:** C22_EqualizationLog, D06_Analysis, D07_AnalysisVehicle, D09_Run
+
+**Tabelas gravadas:** nenhuma (somente consulta)
+
+**Comparação com o protótipo — segue o protótipo com acréscimos**
+
+| | |
+|---|---|
+| No protótipo | Critérios de convergência, divergência de validação, saídas em cache e registro de iterações. |
+| Acrescentado no aplicativo | Gráfico de convergência por motorização; tolerância e limite de passadas como parâmetros (1e-6, 100). |
+| Do protótipo, ainda não no aplicativo | — |
+
+**Referências:** docs/15 (C22); docs/05e (B3-DIV).
+
+#### T44
+
+**T44 · Autonomy sweep** · menu Results · arquivo `pages/T44_Autonomy_sweep.py` (80 linhas)
+
+**Finalidade.** Varredura de autonomia: refaz a equalização para uma faixa de autonomias do BEV ou dos híbridos plugáveis e mostra a bateria, a massa e o GEE de cada ponto, sem gravar rodada.
+
+| Aplicativo (02/12/2026) | Protótipo revisado (16/11/2026) |
+|---|---|
+| ![T44 no aplicativo](interface/catalogo/aplicativo/T44.jpg) | ![T44 no protótipo](interface/catalogo/prototipo/T44.jpg) |
+
+**Blocos e controles** (na ordem do código)
+
+  - Opção: “Range to vary”
+  - Número: “From (km)”
+  - Número: “To (km)”
+  - Número: “Step (km)”
+  - Botão: “Run sweep”
+  - Download: “Download sweep (CSV)”
+  - Atalho → T24 · Battery sizing
+  - Atalho → T25 · Equalization
+
+**Tabelas lidas:** C22_EqualizationLog, D06_Analysis, D09_Run
+
+**Tabelas gravadas:** nenhuma (somente consulta)
+
+**Comparação com o protótipo — simplificada em relação ao protótipo**
+
+| | |
+|---|---|
+| No protótipo | Matriz de cenários de autonomia. |
+| Acrescentado no aplicativo | Faixa e passo escolhidos pelo usuário; tabela e gráfico por ponto. |
+| Do protótipo, ainda não no aplicativo | Varredura de outros parâmetros além da autonomia. |
+
+**Referências:** EspecificacaoB3_EnergiaEDimensionamento_20261206d; docs/16 (roteiro).
 
 ### Menu Auxiliary Data
 
@@ -991,6 +1165,101 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 | Do protótipo, ainda não no aplicativo | Aba “My concept vehicles” (veículos-conceito do usuário). |
 
 **Referências:** EspecificacaoB2_ImportacoesEVeiculos_20261206a; docs/11.
+
+#### T19
+
+**T19 · Test cycles** · menu Auxiliary Data · arquivo `pages/T19_Test_cycles.py` (55 linhas)
+
+**Finalidade.** Ciclos de teste do M3 (NBR 6601 urbano e rodoviário, EPA, NEDC, WLTC): perfil de velocidade segundo a segundo, normas com os pesos urbano/rodoviário e estatísticas de cada ciclo.
+
+| Aplicativo (02/12/2026) | Protótipo revisado (16/11/2026) |
+|---|---|
+| ![T19 no aplicativo](interface/catalogo/aplicativo/T19.jpg) | ![T19 no protótipo](interface/catalogo/prototipo/T19.jpg) |
+
+**Blocos e controles** (na ordem do código)
+
+- Abas: *Cycle profile · Norms and weights · Statistics*
+  - Lista: “Test cycle”
+  - Download: “Download second-by-second CSV”
+  - Atalho → T20 · Performance parameters
+  - Atalho → T22 · Energy results
+
+**Tabelas lidas:** P37_TestCycle, P38_TestCyclePoint, P39_TestNorm
+
+**Tabelas gravadas:** nenhuma (somente consulta)
+
+**Comparação com o protótipo — simplificada em relação ao protótipo**
+
+| | |
+|---|---|
+| No protótipo | Metadados, perfil de velocidade e aceleração, catálogo de ciclos, ponderação do consumo combinado e rastreabilidade. |
+| Acrescentado no aplicativo | Download do ciclo segundo a segundo em CSV; ligação direta às telas T20 e T22. |
+| Do protótipo, ainda não no aplicativo | Importação de ciclos do usuário e intervalos de origem editáveis. |
+
+**Referências:** EspecificacaoB3_EnergiaEDimensionamento_20261206d; docs/15 (P37–P39).
+
+#### T20
+
+**T20 · Performance parameters** · menu Auxiliary Data · arquivo `pages/T20_Performance_parameters.py` (80 linhas)
+
+**Finalidade.** Parâmetros de desempenho e energia do M3 e do dimensionamento (P30, seções do M3), agrupados por tema: resistência ao rolamento, combustão, tração elétrica, recarga e bateria, auxiliares, massa de operação e ciclos.
+
+| Aplicativo (02/12/2026) | Protótipo revisado (16/11/2026) |
+|---|---|
+| ![T20 no aplicativo](interface/catalogo/aplicativo/T20.jpg) | ![T20 no protótipo](interface/catalogo/prototipo/T20.jpg) |
+
+**Blocos e controles** (na ordem do código)
+
+- Painel recolhível: *… (…)*
+- Painel recolhível: *Other M3 parameters (…)*
+  - Atalho → T04 · Selected Parameters
+  - Atalho → T21 · Powertrain architecture
+
+**Tabelas lidas:** D06_Analysis, D08_ControlParamValue, P30_ControlParam
+
+**Tabelas gravadas:** nenhuma (somente consulta)
+
+**Comparação com o protótipo — segue o protótipo com acréscimos**
+
+| | |
+|---|---|
+| No protótipo | Coeficientes de desempenho, fator de massa rotativa, conjunto de parâmetros do usuário e fronteiras do cálculo. |
+| Acrescentado no aplicativo | Massa de operação em dois métodos (carga de ensaio da norma ou motorista + combustível pelo tanque, 06/12); valores alterados pelo usuário destacados e editados pela T04. |
+| Do protótipo, ainda não no aplicativo | Gravação de um conjunto de parâmetros nomeado (“Create user set”) dentro da própria tela. |
+
+**Referências:** docs/15 §§4–6; regras I63–I70.
+
+#### T21
+
+**T21 · Powertrain architecture** · menu Auxiliary Data · arquivo `pages/T21_Powertrain_architecture.py` (72 linhas)
+
+**Finalidade.** Arquitetura de cada motorização (ICEV, HEV, SHEV, PHEV, SPHEV, BEV): caminho da energia, matriz de componentes, rendimentos e regras de dimensionamento usadas pelo M3 e pelo M4.
+
+| Aplicativo (02/12/2026) | Protótipo revisado (16/11/2026) |
+|---|---|
+| ![T21 no aplicativo](interface/catalogo/aplicativo/T21.jpg) | ![T21 no protótipo](interface/catalogo/prototipo/T21.jpg) |
+
+**Blocos e controles** (na ordem do código)
+
+- Abas: *Energy path · Component matrix · Sizing rules*
+  - Opção: “Powertrain”
+  - Atalho → T20 · Performance parameters
+  - Atalho → T23 · Power sizing
+  - Atalho → T03 · Project Configuration
+
+**Tabelas lidas:** P40_PowertrainSystem
+
+**Tabelas gravadas:** nenhuma (somente consulta)
+
+**Comparação com o protótipo — segue o protótipo com acréscimos**
+
+| | |
+|---|---|
+| No protótipo | Configuração da arquitetura, fatores padrão de potência combinada e matriz de componentes por motorização. |
+| Acrescentado no aplicativo | Fórmulas de dimensionamento escritas por motorização, com as células da planilha de origem (M4 U52:U87; M3 F5:F14, AD5:AD14); capacidade do tanque (P40). |
+| Do protótipo, ainda não no aplicativo | Edição da arquitetura pelo usuário (fica para a camada de veículos-conceito). |
+
+**Referências:** docs/15 §3 (P40); EspecificacaoB3_EnergiaEDimensionamento_20261206d.
 
 ### Menu Help and export
 
