@@ -2,6 +2,8 @@
 
 ## 0.12.0 - Bloco B2 (imports, market data and reference vehicles) — 06/12/2026
 
+DOI: [10.5281/zenodo.24892740](https://doi.org/10.5281/zenodo.24892740).
+
 Summary: the master imports the PBEV INMETRO tables (T39), the FENABRAVE bulletins (T40) and
 the ANFAVEA yearbook series, keeps each source as a library with one table adopted in the
 application, associates every market vehicle with a PBEV INMETRO record and computes the
