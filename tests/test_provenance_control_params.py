@@ -54,7 +54,7 @@ def test_selo_recusa_status_desconhecido():
 
 def test_valor_efetivo_padrao_e_igual_nos_tres_perfis(conn):
     vals = [cp.effective_values(conn, 1, p) for p in cp.PROFILES]
-    assert len(vals[0]) == 205
+    assert len(vals[0]) == 224                   # 205 do painel + 19 do M3 (0.13, docs/15)
     assert vals[0] == vals[1] == vals[2]          # BasicValue nao e usado
 
 

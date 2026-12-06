@@ -1,8 +1,8 @@
 # Inventário de tabelas do aplicativo i3ET Calculator
 
-**Gerado por** `tools/doc_inventory.py` · **SCHEMA_VERSION no código** 0.12 · **código** d06e515 2026-12-06 · **data** 2026-12-06
+**Gerado por** `tools/doc_inventory.py` · **SCHEMA_VERSION no código** 0.13 · **código** 50f4db9 2026-12-06 · **data** 2026-12-06
 
-Este documento unifica os dicionários de dados por fase (`docs/02`, `docs/07`, `docs/09` e `docs/11`). Não é escrito à mão: é gerado do esquema que o próprio aplicativo cria, por isso mostra a composição atual de cada tabela, com as colunas acrescentadas nas versões 0.10, 0.11 e 0.12. As regras e equações detalhadas continuam nos dicionários por fase e na especificação funcional. Refazer a cada versão publicada (§8.1 de `docs/04`).
+Este documento unifica os dicionários de dados por fase (`docs/02`, `docs/07`, `docs/09`, `docs/11` e `docs/15`). Não é escrito à mão: é gerado do esquema que o próprio aplicativo cria, por isso mostra a composição atual de cada tabela, com as colunas acrescentadas nas versões 0.10, 0.11 e 0.12. As regras e equações detalhadas continuam nos dicionários por fase e na especificação funcional. Refazer a cada versão publicada (§8.1 de `docs/04`).
 
 ## Como ler
 
@@ -20,7 +20,7 @@ Este documento unifica os dicionários de dados por fase (`docs/02`, `docs/07`, 
 
 Prefixos: **P** parâmetros da base de referência (imutável) · **D** dados do usuário no arquivo de projeto · **C** cálculo, derivado · **R** resultado · **M** metadados. Versões do esquema: 0.9 (setembro), 0.10 (Fase A), 0.11 (B1 e Painel de parâmetros), 0.12 (B2).
 
-## Índice — 107 tabelas, 817 colunas
+## Índice — 117 tabelas, 950 colunas
 
 | Tabela | Conteúdo | Desde | Colunas | Chave primária |
 |---|---|---|---|---|
@@ -59,6 +59,10 @@ Prefixos: **P** parâmetros da base de referência (imutável) · **D** dados do
 | [P32_CorrectiveMaintenance](#p32_correctivemaintenance) | Manutenção corretiva (extensão do aplicativo, 0% nesta fase) | 0.11 | 4 | IDCM |
 | [P35_VehicleParamDefaultRule](#p35_vehicleparamdefaultrule) | Regras de valor padrão dos parâmetros do veículo | 0.10 | 15 | IDDRV + IDMP + RuleSeq |
 | [P36_PBEVEdition](#p36_pbevedition) | Edições do PBEV/INMETRO | 0.10 | 9 | IDPBE |
+| [P37_TestCycle](#p37_testcycle) |  | 0.13 | 10 | IDTC |
+| [P38_TestCyclePoint](#p38_testcyclepoint) |  | 0.13 | 4 | IDTC + Second |
+| [P39_TestNorm](#p39_testnorm) |  | 0.13 | 6 | IDTN + IDTC |
+| [P40_PowertrainSystem](#p40_powertrainsystem) |  | 0.13 | 28 | IDVPT |
 | [P47_MarketSales](#p47_marketsales) | Licenciamentos por modelo e motorização (FENABRAVE) | 0.12 | 17 | IDMS |
 | [P48_MarketSalesEdition](#p48_marketsalesedition) | Edições (boletins) da FENABRAVE importadas | 0.12 | 14 | IDMSE |
 | [P49_DefaultRuleVersion](#p49_defaultruleversion) | Versões das regras de valor padrão | 0.10 | 4 | IDDRV |
@@ -123,6 +127,12 @@ Prefixos: **P** parâmetros da base de referência (imutável) · **D** dados do
 | [C14_CradleToGate](#c14_cradletogate) | Total do berço ao portão | 0.9 | 9 | IDV + IDEA |
 | [C15_Replacement](#c15_replacement) | Reposições da manutenção (T16) | 0.11 | 7 | RunID + IDCase + IDMI + EventIndex |
 | [C16_EndOfLife](#c16_endoflife) | Fim de vida (T17) | 0.11 | 10 | RunID + IDCase |
+| [C17_CycleStatistics](#c17_cyclestatistics) |  | 0.13 | 16 | RunID + IDCase + IDTN + IDTC + Run |
+| [C18_TractiveEnergy](#c18_tractiveenergy) |  | 0.13 | 17 | RunID + IDCase + IDTN + IDTC + Run |
+| [C19_EnergyIntensity](#c19_energyintensity) |  | 0.13 | 17 | RunID + IDCase + IDTN + Run |
+| [C20_PowerSizing](#c20_powersizing) |  | 0.13 | 12 | RunID + IDCase + Iteration |
+| [C21_BatterySizing](#c21_batterysizing) |  | 0.13 | 11 | RunID + IDCase + Iteration |
+| [C22_EqualizationLog](#c22_equalizationlog) |  | 0.13 | 12 | RunID + IDCase + Iteration |
 | [C34_MassValidation](#c34_massvalidation) | Validação de massa contra o fabricante (T38) | 0.11 | 18 | RunID + IDCase |
 | [C35_VehicleLifeStage](#c35_vehiclelifestage) | Vida do veículo por estágio (T18) | 0.11 | 10 | RunID + IDCase + Stage + SubStage |
 | [R45_PowertrainSummary](#r45_powertrainsummary) | Resultado da rodada por caso e indicador | 0.10 | 7 | RunID + CaseKey + IDInd |
@@ -309,7 +319,7 @@ Fatores de emissão por material e versão · desde 0.9 · chave primária: **ID
 
 Motorizações (ICEV, HEV, SHEV, PHEV, SPHEV, BEV, FCEV, MHEV) · desde 0.9 · chave primária: **IDVPT**
 
-Sua chave é usada em: D01_Vehicle, D07_AnalysisVehicle, D13_UserRecipe, D15_UserBatteryModel, P15_VehicleMaterialRecipe, P19_BatteryModel, P26_MarketVehicle, P35_VehicleParamDefaultRule, P53_CombinedPowerRule, P56_CombinedPowerFit, P58_GenericBatteryModel, P70_ReferenceSegment, R45_PowertrainSummary.
+Sua chave é usada em: D01_Vehicle, D07_AnalysisVehicle, D13_UserRecipe, D15_UserBatteryModel, P15_VehicleMaterialRecipe, P19_BatteryModel, P26_MarketVehicle, P35_VehicleParamDefaultRule, P40_PowertrainSystem, P53_CombinedPowerRule, P56_CombinedPowerFit, P58_GenericBatteryModel, P70_ReferenceSegment, R45_PowertrainSummary.
 
 | # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
 |---|---|---|---|---|---|---|---|---|
@@ -568,7 +578,7 @@ Sua chave é usada em: D06_Analysis, P70_ReferenceSegment.
 
 Catálogo de parâmetros do i3ET Control Panel (Basic, Expert, Expanded) · desde 0.10 · chave primária: **IDCP**
 
-Sua chave é usada em: D08_ControlParamValue, P58_GenericBatteryModel, P61_BRRouteFactor, P62_BRRouteShare, P64_ParamRevision, P67_ParamAlertParam, P69_ParamRangeAccept.
+Sua chave é usada em: D08_ControlParamValue, P39_TestNorm, P40_PowertrainSystem, P58_GenericBatteryModel, P61_BRRouteFactor, P62_BRRouteShare, P64_ParamRevision, P67_ParamAlertParam, P69_ParamRangeAccept.
 
 | # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
 |---|---|---|---|---|---|---|---|---|
@@ -671,6 +681,86 @@ Sua chave é usada em: D07_AnalysisVehicle, P28_PBEVRecord, P50_MarketVehiclePBE
 | 7 | `RecordCount` | INTEGER | — | N | Registros da edição |  |  |  |
 | 8 | `NotesPBE` | TEXT | — | N | Observações |  |  |  |
 | 9 | `TitlePBE` | TEXT | — | N | Título na biblioteca do PBEV, editável pelo master na T39 (desde 03/12/2026, B2f; ver `docs/11`, 4f) |  |  | +0.12 |
+
+### P37_TestCycle
+
+ · desde 0.13 · chave primária: **IDTC**
+
+Sua chave é usada em: C17_CycleStatistics, C18_TractiveEnergy, P38_TestCyclePoint, P39_TestNorm.
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDTC** | TEXT | PK | S | Código do ciclo: NBR6601, NBR7024, FTP75, HWFET, NEDC, WLTC3B |  |  |  |
+| 2 | `DsTC` | TEXT | — | S | Nome do ciclo |  |  |  |
+| 3 | `Kind` (P68_ParamReviewNote) | TEXT | ref | S | Tipo: Urban, Road ou Combined |  | 'Urban', 'Road', 'Combined' |  |
+| 4 | `DurationS` | INTEGER | — | S | Duração, em segundos (número de pontos de `P38`) | s | > 0 |  |
+| 5 | `DistanceKm` | REAL | — | S | Distância do ciclo, soma de v/3,6 + a/2 em todos os segundos (conferência da regra I63) | km | > 0 |  |
+| 6 | `SourceSheet` | TEXT | — | N | Guia de cálculo da planilha de onde a série foi lida (EID-ICEV_…) |  |  |  |
+| 7 | `SourceRange` | TEXT | — | N | Intervalo da série na guia de cálculo (colunas C, D e E) |  |  |  |
+| 8 | `SpeedSource` | TEXT | — | N | Guia de ciclo de onde a planilha tira a velocidade |  |  |  |
+| 9 | `Reference` | TEXT | — | N | Norma ou publicação do ciclo |  |  |  |
+| 10 | `NotesTC` | TEXT | — | N | Observações, como a distância gravada na planilha |  |  |  |
+
+### P38_TestCyclePoint
+
+ · desde 0.13 · chave primária: **IDTC + Second**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDTC** (P37_TestCycle) | TEXT | PK · FK | S | Ciclo |  |  |  |
+| 2 | **Second** | INTEGER | PK | S | Segundo do ciclo, de 1 até `DurationS`, sem lacunas | s | >= 1 |  |
+| 3 | `SpeedKmh` | REAL | — | S | Velocidade no início do segundo | km/h | >= 0 |  |
+| 4 | `AccelMs2` | REAL | — | S | Aceleração do segundo, gravada como na planilha (coluna E), não recalculada, para a paridade ser exata | m/s² |  |  |
+
+### P39_TestNorm
+
+ · desde 0.13 · chave primária: **IDTN + IDTC**
+
+Sua chave é usada em: C17_CycleStatistics, C18_TractiveEnergy, C19_EnergyIntensity, C20_PowerSizing.
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDTN** | TEXT | PK | S | Norma: NBR, EPA, NEDC ou WLTC (`P30` `X31` escolhe a ativa) |  | 'NBR', 'EPA', 'NEDC', 'WLTC' |  |
+| 2 | **IDTC** (P37_TestCycle) | TEXT | PK · FK | S | Ciclo que compõe a norma |  |  |  |
+| 3 | `SeqTN` | INTEGER | — | S | Ordem do ciclo na norma (1 = urbano) |  | >= 1 |  |
+| 4 | `Weight` | REAL | — | S | Peso do ciclo na média da norma, valor de referência da planilha |  |  |  |
+| 5 | `WeightIDCP` (P30_ControlParam) | TEXT | FK | N | Parâmetro que dá o peso no projeto (`M3E47`, `M3E48`): o ciclo 1 recebe o valor, o ciclo 2 recebe 1 − valor. Vazio = peso fixo 1 |  |  |  |
+| 6 | `DsTN` | TEXT | — | S | Nome da norma |  |  |  |
+
+### P40_PowertrainSystem
+
+ · desde 0.13 · chave primária: **IDVPT**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDVPT** (P12_Powertrain) | TEXT | PK · FK | S | Motorização |  |  |  |
+| 2 | `SeqPS` | INTEGER | — | S | Ordem de apresentação (ICEV, HEV, SHEV, PHEV, SPHEV, BEV, como no M4) |  |  |  |
+| 3 | `PathKind` | TEXT | — | S | Caminho da energia: Combustion, Series, PlugInParallel, PlugInSeries ou Electric |  | 'Combustion', 'Series', 'PlugInParallel', 'PlugInSeries', 'Electric' |  |
+| 4 | `EngineEffRule` | TEXT | — | N | Qual eficiência de motor a combustão usar (ICEV, HEV, PHEV); a tecnologia (GE Compact, GE ou Diesel) sai do combustível e da cilindrada contra `CPV35` |  |  |  |
+| 5 | `TransmissionIDCP` (P30_ControlParam) | TEXT | FK | S | Eficiência da transmissão (`X50` CV ou `X62` EV) |  |  |  |
+| 6 | `MotorEffIDCP` (P30_ControlParam) | TEXT | FK | N | Eficiência do motor elétrico de tração (`X61`) |  |  |  |
+| 7 | `RangeExtenderIDCP` (P30_ControlParam) | TEXT | FK | N | Eficiência do motor a combustão estacionário dos híbridos série (`X51`) |  |  |  |
+| 8 | `PlugIDCP` (P30_ControlParam) | TEXT | FK | N | Eficiência da carga na tomada (`X58`) |  |  |  |
+| 9 | `RTEIDCP` (P30_ControlParam) | TEXT | FK | N | Eficiência de ida e volta da bateria (`X59`) |  |  |  |
+| 10 | `PowerElecIDCP` (P30_ControlParam) | TEXT | FK | N | Eficiência da eletrônica de potência, com o inversor (`X60`) |  |  |  |
+| 11 | `GeneratorIDCP` (P30_ControlParam) | TEXT | FK | N | Eficiência do gerador e da retificação (`X52`) |  |  |  |
+| 12 | `RBUsageIDCP` (P30_ControlParam) | TEXT | FK | N | Uso da frenagem regenerativa (`X63`) |  |  |  |
+| 13 | `UFIDCP` (P30_ControlParam) | TEXT | FK | N | Fator de utilização dos plug-in (`X30`) |  |  |  |
+| 14 | `IdleSavingIDCP` (P30_ControlParam) | TEXT | FK | N | Economia de energia em marcha lenta (`F84`, `F85`, `F86`) |  |  |  |
+| 15 | `AuxIDCP` (P30_ControlParam) | TEXT | FK | N | Sistemas auxiliares (`X64` CV, `X65` EV) |  |  |  |
+| 16 | `RBInEID` | INTEGER | — | S | 1 = a rodada EID usa frenagem regenerativa |  | 0, 1 |  |
+| 17 | `RBInPD` | INTEGER | — | S | 1 = a rodada PD usa frenagem regenerativa (o ICEV não, M3 AD9) |  | 0, 1 |  |
+| 18 | `ICEPowerRule` | TEXT | — | S | Potência do motor a combustão: Reference (a informada do ICEV de referência), Scaled (exigida × folga), FromTraction (motor elétrico ÷ cadeia dos híbridos série) ou None |  | 'Reference', 'Scaled', 'FromTraction', 'None' |  |
+| 19 | `EEPowerRule` | TEXT | — | S | Potência do motor elétrico: Scaled, ShareOfICE (motor a combustão × `EEShareIDCP`) ou None |  | 'Scaled', 'ShareOfICE', 'None' |  |
+| 20 | `GenPowerRule` | TEXT | — | S | Gerador: EqualsEE (HEV), EqualsICE (híbridos série) ou None |  | 'EqualsEE', 'EqualsICE', 'None' |  |
+| 21 | `EEShareIDCP` (P30_ControlParam) | TEXT | FK | N | Razão motor elétrico / motor a combustão do HEV (`M4P42`) |  |  |  |
+| 22 | `BatteryRule` | TEXT | — | S | Bateria: Range (pela autonomia), Parameter (kWh escolhido) ou None |  | 'Range', 'Parameter', 'None' |  |
+| 23 | `BatteryRangeIDCP` (P30_ControlParam) | TEXT | FK | N | Autonomia elétrica alvo (`X23` BEV, `X24` PHEV e SPHEV) |  |  |  |
+| 24 | `BatteryUsableIDCP` (P30_ControlParam) | TEXT | FK | N | Fator de capacidade utilizável ao longo da vida (`X53` BEV, `X54` PHEV e SPHEV) |  |  |  |
+| 25 | `BatteryKWhIDCP` (P30_ControlParam) | TEXT | FK | N | Energia da bateria escolhida (`M4W73`, HEV e SHEV) |  |  |  |
+| 26 | `TankVolumeIDCP` (P30_ControlParam) | TEXT | FK | N | Volume do tanque de combustível da motorização (`M4U75` a `M4Y75`; vazio no BEV), usado na forma Separate da massa adicional |  |  |  |
+| 27 | `SourceCells` | TEXT | — | N | Células da planilha que a regra reproduz |  |  |  |
+| 28 | `NotesPS` | TEXT | — | N | Fórmula do caminho de eficiência e observações |  |  |  |
 
 ### P47_MarketSales
 
@@ -1010,6 +1100,8 @@ Parâmetros ligados a cada alerta · desde 0.11 · chave primária: **IDAL + IDC
 
 Notas da revisão por parâmetro · desde 0.11 · chave primária: **ReviewDate + Kind + Seq**
 
+Sua chave é usada em: P37_TestCycle.
+
 | # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
 |---|---|---|---|---|---|---|---|---|
 | 1 | **ReviewDate** | TEXT | PK | S | AAAA-MM-DD; primeira segunda-feira do mês |  |  |  |
@@ -1226,7 +1318,7 @@ Sua chave é usada em: D07_AnalysisVehicle, D08_ControlParamValue, D09_Run, D10_
 
 Casos da análise (um por motorização ou veículo escolhido) · desde 0.10 · chave primária: **IDA + IDCase**
 
-Sua chave é usada em: C15_Replacement, C16_EndOfLife, C34_MassValidation, C35_VehicleLifeStage, D12_CombinedPowerOverride.
+Sua chave é usada em: C15_Replacement, C16_EndOfLife, C17_CycleStatistics, C18_TractiveEnergy, C19_EnergyIntensity, C20_PowerSizing, C21_BatterySizing, C22_EqualizationLog, C34_MassValidation, C35_VehicleLifeStage, D12_CombinedPowerOverride.
 
 | # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
 |---|---|---|---|---|---|---|---|---|
@@ -1265,7 +1357,7 @@ Parâmetros do Control Panel alterados pelo usuário · desde 0.10 · chave prim
 
 Rodada congelada (entradas, hash e estado) · desde 0.10 · chave primária: **RunID**
 
-Sua chave é usada em: C15_Replacement, C16_EndOfLife, C34_MassValidation, C35_VehicleLifeStage, R45_PowertrainSummary.
+Sua chave é usada em: C15_Replacement, C16_EndOfLife, C17_CycleStatistics, C18_TractiveEnergy, C19_EnergyIntensity, C20_PowerSizing, C21_BatterySizing, C22_EqualizationLog, C34_MassValidation, C35_VehicleLifeStage, R45_PowertrainSummary.
 
 | # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
 |---|---|---|---|---|---|---|---|---|
@@ -1667,6 +1759,133 @@ Fim de vida (T17) · desde 0.11 · chave primária: **RunID + IDCase**
 | 8 | `FactorBattery` | REAL | — | N | Fator de fim de vida da bateria (kg CO₂e/kWh) |  |  |  |
 | 9 | `FactorVehicle` | REAL | — | N | Fator agregado por veículo da lista BR23, quando o método é AGGREGATE_VEHICLE |  |  |  |
 | 10 | `GHGEoL` | REAL | — | S | Emissão de fim de vida (kg CO₂e) |  |  |  |
+
+### C17_CycleStatistics
+
+ · desde 0.13 · chave primária: **RunID + IDCase + IDTN + IDTC + Run**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **RunID** (D09_Run) | TEXT | PK · FK | S | Rodada |  |  |  |
+| 2 | `IDA` (D07_AnalysisVehicle) | INTEGER | FK | S | Análise |  |  |  |
+| 3 | **IDCase** (D07_AnalysisVehicle) | INTEGER | PK · FK | S | Caso |  |  |  |
+| 4 | **IDTN** (P39_TestNorm) | TEXT | PK · ref | S | Norma |  |  |  |
+| 5 | **IDTC** (P37_TestCycle) | TEXT | PK · ref | S | Ciclo; vazio = norma agregada |  |  |  |
+| 6 | **Run** | TEXT | PK | S | EID ou PD |  | 'EID', 'PD' |  |
+| 7 | `DistanceKm` | REAL | — | N | Distância | km |  |  |
+| 8 | `TotalTimeS` | REAL | — | N | Tempo total | s |  |  |
+| 9 | `IdleTimeS` | REAL | — | N | Tempo parado | s |  |  |
+| 10 | `AvgSpeedKmh` | REAL | — | N | Velocidade média, com as paradas | km/h |  |  |
+| 11 | `AvgDrivingSpeedKmh` | REAL | — | N | Velocidade média em movimento | km/h |  |  |
+| 12 | `MaxSpeedKmh` | REAL | — | N | Velocidade máxima | km/h |  |  |
+| 13 | `AvgAccelMs2` | REAL | — | N | Aceleração média (soma das acelerações ÷ tempo total) | m/s² |  |  |
+| 14 | `MaxAccelMs2` | REAL | — | N | Aceleração máxima | m/s² |  |  |
+| 15 | `AvgDecelMs2` | REAL | — | N | Desaceleração média | m/s² |  |  |
+| 16 | `MaxDecelMs2` | REAL | — | N | Desaceleração máxima | m/s² |  |  |
+
+### C18_TractiveEnergy
+
+ · desde 0.13 · chave primária: **RunID + IDCase + IDTN + IDTC + Run**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **RunID** (D09_Run) | TEXT | PK · FK | S | Identificador da execução (UUID) |  |  |  |
+| 2 | `IDA` (D07_AnalysisVehicle) | INTEGER | FK | S | Análise |  |  |  |
+| 3 | **IDCase** (D07_AnalysisVehicle) | INTEGER | PK · FK | S | Ordem do caso, de 1 a 7 |  |  |  |
+| 4 | **IDTN** (P39_TestNorm) | TEXT | PK · ref | S | Norma: NBR, EPA, NEDC ou WLTC (`P30` `X31` escolhe a ativa) |  |  |  |
+| 5 | **IDTC** (P37_TestCycle) | TEXT | PK · ref | S | Código do ciclo: NBR6601, NBR7024, FTP75, HWFET, NEDC, WLTC3B |  |  |  |
+| 6 | **Run** | TEXT | PK | S | EID ou PD |  | 'EID', 'PD' |  |
+| 7 | `KineticTotal` | REAL | — | N | Energia cinética liberada nas desacelerações, por km (M3 linha 31) | MJ/km |  |  |
+| 8 | `KineticToRB` | REAL | — | N | Parte disponível para a frenagem regenerativa (linha 32) | MJ/km |  |  |
+| 9 | `KineticToForces` | REAL | — | N | Parte absorvida pelas forças resistivas (linha 33) | MJ/km |  |  |
+| 10 | `ERegen` | REAL | — | N | Energia recuperada pela frenagem regenerativa (linha 34; negativa) | MJ/km |  |  |
+| 11 | `EEngine5F` | REAL | — | N | Energia no motor pelas cinco forças, sem descontar a cinética (linha 35) | MJ/km |  |  |
+| 12 | `EAero` | REAL | — | N | Parcela da força aerodinâmica (linha 36) | MJ/km |  |  |
+| 13 | `ERolling` | REAL | — | N | Parcela do rolamento (linha 37) | MJ/km |  |  |
+| 14 | `EInertia` | REAL | — | N | Parcela da inércia (linha 38) | MJ/km |  |  |
+| 15 | `EGrade` | REAL | — | N | Parcela da rampa (linha 39) | MJ/km |  |  |
+| 16 | `ETransmission` | REAL | — | N | Perda na transmissão (linha 40) | MJ/km |  |  |
+| 17 | `ENetRequired` | REAL | — | N | Energia líquida exigida no eixo (linha 41) | MJ/km |  |  |
+
+### C19_EnergyIntensity
+
+ · desde 0.13 · chave primária: **RunID + IDCase + IDTN + Run**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **RunID** (D09_Run) | TEXT | PK · FK | S | Identificador da execução (UUID) |  |  |  |
+| 2 | `IDA` (D07_AnalysisVehicle) | INTEGER | FK | S | Análise |  |  |  |
+| 3 | **IDCase** (D07_AnalysisVehicle) | INTEGER | PK · FK | S | Ordem do caso, de 1 a 7 |  |  |  |
+| 4 | **IDTN** (P39_TestNorm) | TEXT | PK · ref | S | Norma: NBR, EPA, NEDC ou WLTC (`P30` `X31` escolhe a ativa) |  |  |  |
+| 5 | **Run** | TEXT | PK | S | EID ou PD |  | 'EID', 'PD' |  |
+| 6 | `OperatingMassKg` | REAL | — | S | Massa em operação usada: massa do veículo + massa adicional (forma `AM_METHOD`, §2.1) + leveza | kg |  |  |
+| 7 | `EIWheel` | REAL | — | N | Intensidade energética no eixo, com frenagem regenerativa (M3 linha 25) | MJ/km |  |  |
+| 8 | `EIWheelNoRB` | REAL | — | N | Idem, sem frenagem regenerativa (linha 30) | MJ/km |  |  |
+| 9 | `EIFromForces` | REAL | — | N | Intensidade pela velocidade e aceleração médias (linha 26) | MJ/km |  |  |
+| 10 | `MaxPowerKW` | REAL | — | N | Potência máxima no ciclo (linha 27); na rodada PD é a potência exigida | kW |  |  |
+| 11 | `AvgPowerKW` | REAL | — | N | Potência média (linha 28) | kW |  |  |
+| 12 | `AvgPowerFromForcesKW` | REAL | — | N | Potência média pelas médias (linha 29) | kW |  |  |
+| 13 | `RBImpact` | REAL | — | N | Impacto da frenagem regenerativa sobre a eficiência, ƒrb (linha 45) |  |  |  |
+| 14 | `PathEfficiency` | REAL | — | N | Eficiência do tanque ou da tomada à roda (M4 linha 60) |  |  |  |
+| 15 | `EnergyTankMJkm` | REAL | — | N | Energia exigida do tanque (M4 linha 83) | MJ/km |  |  |
+| 16 | `EnergyPlugMJkm` | REAL | — | N | Energia exigida da tomada (M4 linha 84) | MJ/km |  |  |
+| 17 | `EnergyWeightedMJkm` | REAL | — | N | Energia ponderada pelo fator de utilização (M4 linha 87) | MJ/km |  |  |
+
+### C20_PowerSizing
+
+ · desde 0.13 · chave primária: **RunID + IDCase + Iteration**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **RunID** (D09_Run) | TEXT | PK · FK | S | Identificador da execução (UUID) |  |  |  |
+| 2 | `IDA` (D07_AnalysisVehicle) | INTEGER | FK | S | Análise |  |  |  |
+| 3 | **IDCase** (D07_AnalysisVehicle) | INTEGER | PK · FK | S | Ordem do caso, de 1 a 7 |  |  |  |
+| 4 | **Iteration** | INTEGER | PK | S | Iteração da equalização (a maior é a final) |  | >= 0 |  |
+| 5 | `IDTN` (P39_TestNorm) | TEXT | ref | S | Norma usada |  |  |  |
+| 6 | `RequiredPowerKW` | REAL | — | N | Potência exigida: máxima da rodada PD (M4 linha 69) | kW |  |  |
+| 7 | `ReferenceMarginFactor` | REAL | — | N | Folga do ICEV de referência: potência informada ÷ potência exigida dele na rampa; calculada a cada rodada (regra I66) |  |  |  |
+| 8 | `ICEPowerKW` | REAL | — | N | Potência do motor a combustão (M4 linha 71) | kW |  |  |
+| 9 | `EEPowerKW` | REAL | — | N | Potência do motor elétrico (linha 72) | kW |  |  |
+| 10 | `GeneratorKW` | REAL | — | N | Potência do gerador (linha 74) | kW |  |  |
+| 11 | `CombinedPowerKW` | REAL | — | N | Potência combinada pelos fatores de `P56` (regra da Fase A) | kW |  |  |
+| 12 | `SizingOrigin` | TEXT | — | S | Calculated, ExcelReference ou Manufacturer |  | 'Calculated', 'ExcelReference', 'Manufacturer' |  |
+
+### C21_BatterySizing
+
+ · desde 0.13 · chave primária: **RunID + IDCase + Iteration**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **RunID** (D09_Run) | TEXT | PK · FK | S | Identificador da execução (UUID) |  |  |  |
+| 2 | `IDA` (D07_AnalysisVehicle) | INTEGER | FK | S | Análise |  |  |  |
+| 3 | **IDCase** (D07_AnalysisVehicle) | INTEGER | PK · FK | S | Ordem do caso, de 1 a 7 |  |  |  |
+| 4 | **Iteration** | INTEGER | PK | S | Iteração da equalização (a maior é a final) |  | >= 0 |  |
+| 5 | `BatteryRule` | TEXT | — | S | Range, Parameter ou None (de `P40`) |  | 'Range', 'Parameter', 'None' |  |
+| 6 | `TargetRangeKm` | REAL | — | N | Autonomia elétrica alvo | km |  |  |
+| 7 | `EnergyPlugMJkm` | REAL | — | N | Energia da tomada usada no dimensionamento | MJ/km |  |  |
+| 8 | `UsableFactor` | REAL | — | N | Fator de capacidade utilizável |  |  |  |
+| 9 | `BatteryKWh` | REAL | — | N | Energia da bateria (M4 linha 73) | kWh |  |  |
+| 10 | `ResultRangeKm` | REAL | — | N | Autonomia resultante (M4 linha 76) | km |  |  |
+| 11 | `IDB` | TEXT | — | N | Modelo de bateria associado (P19, D15 ou genérico de P58) |  |  |  |
+
+### C22_EqualizationLog
+
+ · desde 0.13 · chave primária: **RunID + IDCase + Iteration**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **RunID** (D09_Run) | TEXT | PK · FK | S | Identificador da execução (UUID) |  |  |  |
+| 2 | `IDA` (D07_AnalysisVehicle) | INTEGER | FK | S | Análise |  |  |  |
+| 3 | **IDCase** (D07_AnalysisVehicle) | INTEGER | PK · FK | S | Ordem do caso, de 1 a 7 |  |  |  |
+| 4 | **Iteration** | INTEGER | PK | S | Iteração da equalização (a maior é a final) |  | >= 0 |  |
+| 5 | `OperatingMassKg` | REAL | — | N | Massa em operação na iteração | kg |  |  |
+| 6 | `ICEPowerKW` | REAL | — | N | Motor a combustão na iteração | kW |  |  |
+| 7 | `EEPowerKW` | REAL | — | N | Motor elétrico na iteração | kW |  |  |
+| 8 | `GeneratorKW` | REAL | — | N | Gerador na iteração | kW |  |  |
+| 9 | `BatteryKWh` | REAL | — | N | Bateria na iteração | kWh |  |  |
+| 10 | `MaxRelChange` | REAL | — | N | Maior variação relativa em relação à iteração anterior, entre massa, potências e bateria |  |  |  |
+| 11 | `Status` | TEXT | — | S | Iterating, Converged ou NotConverged (regra I68) |  | 'Iterating', 'Converged', 'NotConverged' |  |
+| 12 | `Tolerance` | REAL | — | N | Tolerância usada (decisão 3: 10⁻⁶ relativa, até 100 iterações) |  |  |  |
 
 ### C34_MassValidation
 

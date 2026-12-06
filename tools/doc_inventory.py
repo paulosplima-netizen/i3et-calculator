@@ -3,7 +3,7 @@ a chave primária destacada e, entre parênteses, a tabela de origem de cada cha
 
 Fonte de verdade: o esquema que o próprio programa cria (`core.schema.create_schema`),
 mais `M00_BaseInfo` (criada por tools/make_db.py) e `Account` (core/accounts.py).
-Descrições: dicionários por fase (docs/02, 07, 09, 11), a P01 da base e
+Descrições: dicionários por fase (docs/02, 07, 09, 11, 15), a P01 da base e
 tools/doc_inventory_text.py para o que nenhum deles descreve.
 
 Uso:
@@ -32,7 +32,8 @@ from doc_inventory_text import DESC, GENERIC, SPEC  # noqa: E402
 
 OUT = os.path.join(ROOT, "docs", "13-inventario-de-tabelas.md")
 DOCS = ["02-dicionario-de-dados.md", "07-dicionario-de-dados-fase-a.md",
-        "09-dicionario-de-dados-b1.md", "11-dicionario-de-dados-b2.md"]
+        "09-dicionario-de-dados-b1.md", "11-dicionario-de-dados-b2.md",
+        "15-dicionario-de-dados-b3.md"]
 
 
 # ---------------------------------------------------------------- IV1 esquema por versão
@@ -53,7 +54,8 @@ def build_schema():
     ver = {t: "0.9" for t in tabs()}
     colver = {}
     snap = {t: set(cols(t)) for t in tabs()}
-    for v, f in (("0.10", schema.apply_010), ("0.11", schema.apply_011), ("0.12", schema.apply_012)):
+    for v, f in (("0.10", schema.apply_010), ("0.11", schema.apply_011), ("0.12", schema.apply_012),
+                 ("0.13", schema.apply_013)):
         f(c)
         for t in tabs():
             if t not in ver:
@@ -222,7 +224,7 @@ def render(info, views, colver, desc):
     a(f"**Gerado por** `tools/doc_inventory.py` · **SCHEMA_VERSION no código** {schema.SCHEMA_VERSION} · "
       f"**código** {commit or '—'} · **data** {dt.date.today().isoformat()}")
     a("")
-    a("Este documento unifica os dicionários de dados por fase (`docs/02`, `docs/07`, `docs/09` e `docs/11`). "
+    a("Este documento unifica os dicionários de dados por fase (`docs/02`, `docs/07`, `docs/09`, `docs/11` e `docs/15`). "
       "Não é escrito à mão: é gerado do esquema que o próprio aplicativo cria, por isso mostra a composição atual "
       "de cada tabela, com as colunas acrescentadas nas versões 0.10, 0.11 e 0.12. As regras e equações detalhadas "
       "continuam nos dicionários por fase e na especificação funcional. Refazer a cada versão publicada (§8.1 de `docs/04`).")

@@ -497,6 +497,7 @@ def create_schema(conn: sqlite3.Connection, *, with_calc: bool = True) -> None:
         apply_010(conn)
         apply_011(conn)
         apply_012(conn)
+        apply_013(conn)
     conn.commit()
 
 
@@ -517,7 +518,7 @@ def create_schema(conn: sqlite3.Connection, *, with_calc: bool = True) -> None:
 # mesmos blocos a um banco vazio e a um projeto da 0.9.0 ja preenchido.
 
 #: Versao do esquema do arquivo de projeto, gravada em M03_Project.
-SCHEMA_VERSION = "0.12"
+SCHEMA_VERSION = "0.13"
 
 # --------------------------------------------------------------------------
 # BLOCO S5 -- Parametros da Fase A (P26 a P30, P35, P36, P49 a P55)
@@ -996,6 +997,7 @@ def migrate(conn: sqlite3.Connection, *, project_name: str | None = None,
         feito.append(f"{tabela}: coluna IsCalculable")
     feito.extend(apply_011(conn))
     feito.extend(apply_012(conn))
+    feito.extend(apply_013(conn))
 
     if project_name is not None:
         if conn.execute("SELECT COUNT(*) FROM M03_Project").fetchone()[0] == 0:
@@ -1710,6 +1712,235 @@ def relax_d05(conn: sqlite3.Connection) -> list[str]:
     return ["D05_UserEmissionFactor: chave para D04 removida"]
 
 
+# ==========================================================================
+# SCHEMA 0.13 -- Bloco B3: M3, energia e dimensionamento
+# ==========================================================================
+# Documento de referencia: docs/15-dicionario-de-dados-b3.md (passo 2 do metodo),
+# que detalha a especificacao EspecificacaoB3_EnergiaEDimensionamento (pasta Documentacao).
+#
+#   S17 parametros do B3 (P37 a P40): ciclos de teste, normas e regras por motorizacao.
+#       Entram no ParamBaseHash: o calculo de energia e de dimensionamento os le.
+#   S18 resultados do B3 (C17 a C22), por rodada congelada, como C15 e C16.
+#   S19 apply_013: cria S17 e S18. Os parametros novos do M3 sao linhas de P30
+#       (data/csv/fase_a/P30_ControlParam.energia.csv), nao colunas novas.
+
+# --------------------------------------------------------------------------
+# BLOCO S17 -- Parametros do B3
+# --------------------------------------------------------------------------
+DDL_PARAMS_013 = """
+CREATE TABLE IF NOT EXISTS P37_TestCycle (
+  IDTC        TEXT PRIMARY KEY,
+  DsTC        TEXT NOT NULL,
+  Kind        TEXT NOT NULL CHECK (Kind IN ('Urban','Road','Combined')),
+  DurationS   INTEGER NOT NULL CHECK (DurationS > 0),
+  DistanceKm  REAL NOT NULL CHECK (DistanceKm > 0),
+  SourceSheet TEXT,
+  SourceRange TEXT,
+  SpeedSource TEXT,
+  Reference   TEXT,
+  NotesTC     TEXT
+);
+
+CREATE TABLE IF NOT EXISTS P38_TestCyclePoint (
+  IDTC     TEXT NOT NULL REFERENCES P37_TestCycle(IDTC),
+  Second   INTEGER NOT NULL CHECK (Second >= 1),
+  SpeedKmh REAL NOT NULL CHECK (SpeedKmh >= 0),
+  AccelMs2 REAL NOT NULL,
+  PRIMARY KEY (IDTC, Second)
+);
+
+CREATE TABLE IF NOT EXISTS P39_TestNorm (
+  IDTN       TEXT NOT NULL CHECK (IDTN IN ('NBR','EPA','NEDC','WLTC')),
+  IDTC       TEXT NOT NULL REFERENCES P37_TestCycle(IDTC),
+  SeqTN      INTEGER NOT NULL CHECK (SeqTN >= 1),
+  Weight     REAL NOT NULL CHECK (Weight > 0 AND Weight <= 1),
+  WeightIDCP TEXT REFERENCES P30_ControlParam(IDCP),
+  DsTN       TEXT NOT NULL,
+  PRIMARY KEY (IDTN, IDTC)
+);
+
+CREATE TABLE IF NOT EXISTS P40_PowertrainSystem (
+  IDVPT             TEXT PRIMARY KEY REFERENCES P12_Powertrain(IDVPT),
+  SeqPS             INTEGER NOT NULL,
+  PathKind          TEXT NOT NULL CHECK (PathKind IN ('Combustion','Series','PlugInParallel',
+                                                      'PlugInSeries','Electric')),
+  EngineEffRule     TEXT CHECK (EngineEffRule IS NULL OR EngineEffRule IN ('ICEV','HEV','PHEV')),
+  TransmissionIDCP  TEXT NOT NULL REFERENCES P30_ControlParam(IDCP),
+  MotorEffIDCP      TEXT REFERENCES P30_ControlParam(IDCP),
+  RangeExtenderIDCP TEXT REFERENCES P30_ControlParam(IDCP),
+  PlugIDCP          TEXT REFERENCES P30_ControlParam(IDCP),
+  RTEIDCP           TEXT REFERENCES P30_ControlParam(IDCP),
+  PowerElecIDCP     TEXT REFERENCES P30_ControlParam(IDCP),
+  GeneratorIDCP     TEXT REFERENCES P30_ControlParam(IDCP),
+  RBUsageIDCP       TEXT REFERENCES P30_ControlParam(IDCP),
+  UFIDCP            TEXT REFERENCES P30_ControlParam(IDCP),
+  IdleSavingIDCP    TEXT REFERENCES P30_ControlParam(IDCP),
+  AuxIDCP           TEXT REFERENCES P30_ControlParam(IDCP),
+  RBInEID           INTEGER NOT NULL CHECK (RBInEID IN (0,1)),
+  RBInPD            INTEGER NOT NULL CHECK (RBInPD IN (0,1)),
+  ICEPowerRule      TEXT NOT NULL CHECK (ICEPowerRule IN ('Reference','Scaled','FromTraction',
+                                                          'None')),
+  EEPowerRule       TEXT NOT NULL CHECK (EEPowerRule IN ('Scaled','ShareOfICE','None')),
+  GenPowerRule      TEXT NOT NULL CHECK (GenPowerRule IN ('EqualsEE','EqualsICE','None')),
+  EEShareIDCP       TEXT REFERENCES P30_ControlParam(IDCP),
+  BatteryRule       TEXT NOT NULL CHECK (BatteryRule IN ('Range','Parameter','None')),
+  BatteryRangeIDCP  TEXT REFERENCES P30_ControlParam(IDCP),
+  BatteryUsableIDCP TEXT REFERENCES P30_ControlParam(IDCP),
+  BatteryKWhIDCP    TEXT REFERENCES P30_ControlParam(IDCP),
+  TankVolumeIDCP    TEXT REFERENCES P30_ControlParam(IDCP),
+  SourceCells       TEXT,
+  NotesPS           TEXT,
+  CHECK (BatteryRule <> 'Range' OR (BatteryRangeIDCP IS NOT NULL
+                                    AND BatteryUsableIDCP IS NOT NULL)),
+  CHECK (BatteryRule <> 'Parameter' OR BatteryKWhIDCP IS NOT NULL),
+  CHECK (EEPowerRule <> 'ShareOfICE' OR EEShareIDCP IS NOT NULL)
+);
+"""
+
+# --------------------------------------------------------------------------
+# BLOCO S18 -- Resultados do B3 (por rodada congelada)
+#   Run: 'EID' (consumo, inclinacao 0) ou 'PD' (potencia, rampa de dimensionamento).
+#   IDTC vazio ('') = norma agregada (pesos de P39).
+# --------------------------------------------------------------------------
+DDL_CALC_013 = """
+CREATE TABLE IF NOT EXISTS C17_CycleStatistics (
+  RunID         TEXT    NOT NULL REFERENCES D09_Run(RunID),
+  IDA           INTEGER NOT NULL,
+  IDCase        INTEGER NOT NULL,
+  IDTN          TEXT    NOT NULL,
+  IDTC          TEXT    NOT NULL DEFAULT '',
+  Run           TEXT    NOT NULL CHECK (Run IN ('EID','PD')),
+  DistanceKm    REAL,
+  TotalTimeS    REAL,
+  IdleTimeS     REAL,
+  AvgSpeedKmh   REAL,
+  AvgDrivingSpeedKmh REAL,
+  MaxSpeedKmh   REAL,
+  AvgAccelMs2   REAL,
+  MaxAccelMs2   REAL,
+  AvgDecelMs2   REAL,
+  MaxDecelMs2   REAL,
+  PRIMARY KEY (RunID, IDCase, IDTN, IDTC, Run),
+  FOREIGN KEY (IDA, IDCase) REFERENCES D07_AnalysisVehicle(IDA, IDCase)
+);
+
+CREATE TABLE IF NOT EXISTS C18_TractiveEnergy (
+  RunID      TEXT    NOT NULL REFERENCES D09_Run(RunID),
+  IDA        INTEGER NOT NULL,
+  IDCase     INTEGER NOT NULL,
+  IDTN       TEXT    NOT NULL,
+  IDTC       TEXT    NOT NULL DEFAULT '',
+  Run        TEXT    NOT NULL CHECK (Run IN ('EID','PD')),
+  KineticTotal REAL,
+  KineticToRB  REAL,
+  KineticToForces REAL,
+  ERegen     REAL,
+  EEngine5F  REAL,
+  EAero      REAL,
+  ERolling   REAL,
+  EInertia   REAL,
+  EGrade     REAL,
+  ETransmission REAL,
+  ENetRequired REAL,
+  PRIMARY KEY (RunID, IDCase, IDTN, IDTC, Run),
+  FOREIGN KEY (IDA, IDCase) REFERENCES D07_AnalysisVehicle(IDA, IDCase)
+);
+
+CREATE TABLE IF NOT EXISTS C19_EnergyIntensity (
+  RunID        TEXT    NOT NULL REFERENCES D09_Run(RunID),
+  IDA          INTEGER NOT NULL,
+  IDCase       INTEGER NOT NULL,
+  IDTN         TEXT    NOT NULL,
+  Run          TEXT    NOT NULL CHECK (Run IN ('EID','PD')),
+  OperatingMassKg REAL NOT NULL,
+  EIWheel      REAL,
+  EIWheelNoRB  REAL,
+  EIFromForces REAL,
+  MaxPowerKW   REAL,
+  AvgPowerKW   REAL,
+  AvgPowerFromForcesKW REAL,
+  RBImpact     REAL,
+  PathEfficiency REAL,
+  EnergyTankMJkm REAL,
+  EnergyPlugMJkm REAL,
+  EnergyWeightedMJkm REAL,
+  PRIMARY KEY (RunID, IDCase, IDTN, Run),
+  FOREIGN KEY (IDA, IDCase) REFERENCES D07_AnalysisVehicle(IDA, IDCase)
+);
+
+CREATE TABLE IF NOT EXISTS C20_PowerSizing (
+  RunID          TEXT    NOT NULL REFERENCES D09_Run(RunID),
+  IDA            INTEGER NOT NULL,
+  IDCase         INTEGER NOT NULL,
+  Iteration      INTEGER NOT NULL CHECK (Iteration >= 0),
+  IDTN           TEXT    NOT NULL,
+  RequiredPowerKW REAL,
+  ReferenceMarginFactor REAL,
+  ICEPowerKW     REAL,
+  EEPowerKW      REAL,
+  GeneratorKW    REAL,
+  CombinedPowerKW REAL,
+  SizingOrigin   TEXT NOT NULL CHECK (SizingOrigin IN ('Calculated','ExcelReference',
+                                                       'Manufacturer')),
+  PRIMARY KEY (RunID, IDCase, Iteration),
+  FOREIGN KEY (IDA, IDCase) REFERENCES D07_AnalysisVehicle(IDA, IDCase)
+);
+
+CREATE TABLE IF NOT EXISTS C21_BatterySizing (
+  RunID          TEXT    NOT NULL REFERENCES D09_Run(RunID),
+  IDA            INTEGER NOT NULL,
+  IDCase         INTEGER NOT NULL,
+  Iteration      INTEGER NOT NULL CHECK (Iteration >= 0),
+  BatteryRule    TEXT NOT NULL CHECK (BatteryRule IN ('Range','Parameter','None')),
+  TargetRangeKm  REAL,
+  EnergyPlugMJkm REAL,
+  UsableFactor   REAL,
+  BatteryKWh     REAL,
+  ResultRangeKm  REAL,
+  IDB            TEXT,
+  PRIMARY KEY (RunID, IDCase, Iteration),
+  FOREIGN KEY (IDA, IDCase) REFERENCES D07_AnalysisVehicle(IDA, IDCase)
+);
+
+CREATE TABLE IF NOT EXISTS C22_EqualizationLog (
+  RunID          TEXT    NOT NULL REFERENCES D09_Run(RunID),
+  IDA            INTEGER NOT NULL,
+  IDCase         INTEGER NOT NULL,
+  Iteration      INTEGER NOT NULL CHECK (Iteration >= 0),
+  OperatingMassKg REAL,
+  ICEPowerKW     REAL,
+  EEPowerKW      REAL,
+  GeneratorKW    REAL,
+  BatteryKWh     REAL,
+  MaxRelChange   REAL,
+  Status         TEXT NOT NULL CHECK (Status IN ('Iterating','Converged','NotConverged')),
+  Tolerance      REAL,
+  PRIMARY KEY (RunID, IDCase, Iteration),
+  FOREIGN KEY (IDA, IDCase) REFERENCES D07_AnalysisVehicle(IDA, IDCase)
+);
+"""
+
+#: Tabelas de parametros do B3, pais primeiro (entram no ParamBaseHash).
+PARAM_TABLES_013 = ["P37_TestCycle", "P38_TestCyclePoint", "P39_TestNorm",
+                    "P40_PowertrainSystem"]
+#: Tabelas de resultado do B3.
+CALC_TABLES_013 = ["C17_CycleStatistics", "C18_TractiveEnergy", "C19_EnergyIntensity",
+                   "C20_PowerSizing", "C21_BatterySizing", "C22_EqualizationLog"]
+#: Tudo o que a 0.13 cria.
+TABLES_013 = PARAM_TABLES_013 + CALC_TABLES_013
+
+
+# --------------------------------------------------------------------------
+# BLOCO S19 -- apply_013
+# --------------------------------------------------------------------------
+def apply_013(conn: sqlite3.Connection) -> list[str]:
+    """Cria as tabelas do B3 (S17, S18). Nao altera dados; pode ser repetido."""
+    antes = table_names(conn)
+    conn.executescript(DDL_PARAMS_013)
+    conn.executescript(DDL_CALC_013)
+    return [f"criada {n}" for n in TABLES_013 if n not in antes]
+
+
 # --------------------------------------------------------------------------
 # BLOCO S9 -- Impressao digital da base (ParamBaseHash)
 #   O que faz : calcula o SHA-256 do conteudo das tabelas de parametros. E a
@@ -1725,7 +1956,8 @@ def param_base_hash(conn: sqlite3.Connection) -> str:
 
     presentes = table_names(conn)
     h = hashlib.sha256()
-    for tabela in PARAM_TABLES + PARAM_TABLES_010 + PARAM_TABLES_011 + PARAM_TABLES_012:
+    for tabela in (PARAM_TABLES + PARAM_TABLES_010 + PARAM_TABLES_011 + PARAM_TABLES_012
+                   + PARAM_TABLES_013):
         if tabela not in presentes or tabela in EDITORIAL_TABLES:
             continue
         h.update(tabela.encode("utf-8"))

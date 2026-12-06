@@ -28,7 +28,7 @@ def conn():
 
 def test_secoes_derivadas_tem_o_tamanho_da_base(conn):
     d = brd.derived(conn)
-    assert len(d[("panel", "params")]) == 205
+    assert len(d[("panel", "params")]) == 224   # 205 do painel + 19 do M3 (0.13)
     assert len(d[("panel", "out")]) == 47
     assert len(d[("market", "params")]) == 58
     assert len(d[("market", "vehicles")]) == 154
