@@ -284,3 +284,19 @@ Os parâmetros de `P30` já estão no instantâneo (`control_params`).
 - EC da A0 com a regra de paridade: as cinco calculadas dão as massas e potências gravadas pela planilha. Partindo delas, a primeira passada já converge.
 - Com outro ICEV de referência: as seis convergem, e todas as linhas de `C20` têm a mesma folga.
 
+---
+
+## 10. Telas (passo 5)
+
+| Tela | Menu | Lê | O que mostra |
+|---|---|---|---|
+| T19 Test cycles | Auxiliary Data | P37 a P39 | Velocidade e aceleração segundo a segundo, normas com os pesos, estatísticas; CSV. Abre sem projeto |
+| T20 Performance parameters | Auxiliary Data | P30, D08 | Parâmetros do M3 por grupo, com o valor de referência e o adotado na análise; edição na T04 |
+| T21 Powertrain architecture | Auxiliary Data | P40 | Caminho da energia, fórmula da eficiência, matriz de componentes e regras de potência e de bateria. Abre sem projeto |
+| T22 Energy results | Results | C18, C19 | Intensidade energética (EID e PD), energia por força, perfil segundo a segundo refeito com as entradas congeladas; CSV |
+| T23 Power sizing | Results | C20, P52 | Folga do ICEV de referência, potências por componente, comparação com o gravado na planilha |
+| T24 Battery sizing | Results | C21 | Regra, autonomia alvo, kWh, autonomia resultante |
+| T25 Equalization | Results | C22 | Situação da convergência, passadas, dimensionamento final, registro por passada e gráficos; CSV |
+| T44 Autonomy sweep | Results | instantâneo da rodada | Refaz a equalização com a autonomia do BEV (X23) ou dos plug-in (X24) em vários valores; kWh, massa, potência e GEE de fabricação; nada é gravado |
+
+As telas de resultado só mostram dados de rodadas com a equalização calculada. Sem essas rodadas, explicam como obtê-las (T03 e T41).

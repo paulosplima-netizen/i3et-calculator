@@ -38,13 +38,23 @@ SCREENS = {
     "T39": ("pages/T39_PBEV_import.py", "PBEV INMETRO import", "⛽"),
     "T40": ("pages/T40_FENABRAVE_import.py", "FENABRAVE import", "📥"),
     "T42": ("pages/T42_Weighted_references.py", "Concept vehicles and weighted references", "⚖"),
+    # B3 (0.13): energia e dimensionamento (M3)
+    "T19": ("pages/T19_Test_cycles.py", "Test cycles", "🛣"),
+    "T20": ("pages/T20_Performance_parameters.py", "Performance parameters", "⚙"),
+    "T21": ("pages/T21_Powertrain_architecture.py", "Powertrain architecture", "🔌"),
+    "T22": ("pages/T22_Energy_results.py", "Energy results", "⚡"),
+    "T23": ("pages/T23_Power_sizing.py", "Power sizing", "🏎"),
+    "T24": ("pages/T24_Battery_sizing.py", "Battery sizing", "🔋"),
+    "T25": ("pages/T25_Equalization.py", "Equalization", "🔁"),
+    "T44": ("pages/T44_Autonomy_sweep.py", "Autonomy sweep", "📈"),
 }
 
 MENUS = {
     "Home": ["T01", "T02", "T03"],
     "Analysis Parameters Setup": ["T04", "T10", "T11", "T16", "T17", "T38", "T41"],
-    "Results": ["T05", "T06", "T18"],
-    "Auxiliary Data": ["T09", "T12", "T13", "T14", "T15", "T46", "T48", "T39", "T40", "T42"],
+    "Results": ["T05", "T06", "T18", "T22", "T23", "T24", "T25", "T44"],
+    "Auxiliary Data": ["T09", "T12", "T13", "T14", "T15", "T46", "T48", "T39", "T40", "T42",
+                       "T19", "T20", "T21"],
     "Help and export": ["T07", "T08", "T47"],
 }
 
