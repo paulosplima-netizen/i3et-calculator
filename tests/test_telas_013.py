@@ -53,5 +53,13 @@ def test_t44_varredura_curta(projeto):  # noqa: F811
     at = at.button[0].click().run()
     assert not at.exception, at.exception
     tabela = at.dataframe[0].value
-    assert list(tabela["RangeKm"]) == [300.0, 400.0]
-    assert tabela["BatteryKWh"].iloc[1] > tabela["BatteryKWh"].iloc[0]
+    assert list(tabela["Range (km)"]) == [300.0, 400.0]
+    assert tabela["Battery (kWh)"].iloc[1] > tabela["Battery (kWh)"].iloc[0]
+
+
+
+def test_t25_casas_do_formato(projeto):  # noqa: F811
+    """T25 segue o formato do projeto (T47): massa e potência com 1 casa no padrão."""
+    at = _abrir("T25_Equalization", projeto)
+    cfg = at.dataframe[0].proto.columns
+    assert "Operating mass (kg)" in cfg and '"%.1f"' in cfg

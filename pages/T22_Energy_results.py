@@ -16,7 +16,6 @@ import streamlit as st
 from core import b3_run
 from core import cycles as cy
 from core import energy as en
-from core import formatting as fm
 from core import sizing as sz
 from ui import energy, flow, navigation
 
@@ -48,17 +47,15 @@ with tab_e:
         "CaseKey", "Powertrain", "OperatingMassKg", "EIWheel", "EIWheelNoRB", "RBImpact",
         "MaxPowerKW", "AvgPowerKW", "PathEfficiency", "EnergyTankMJkm", "EnergyPlugMJkm",
         "EnergyWeightedMJkm"]]
-    st.dataframe(fm.frame(t, {"OperatingMassKg": "mass", "MaxPowerKW": "power",
-                              "AvgPowerKW": "power", "EIWheel": "ratio", "EIWheelNoRB": "ratio",
-                              "RBImpact": "ratio", "PathEfficiency": "share",
-                              "EnergyTankMJkm": "ratio", "EnergyPlugMJkm": "ratio",
-                              "EnergyWeightedMJkm": "ratio"}, fmt).rename(columns={
+    energy.show(t, {"OperatingMassKg": "mass", "MaxPowerKW": "power", "AvgPowerKW": "power",
+                    "EIWheel": "ratio", "EIWheelNoRB": "ratio", "RBImpact": "ratio",
+                    "PathEfficiency": "share", "EnergyTankMJkm": "ratio",
+                    "EnergyPlugMJkm": "ratio", "EnergyWeightedMJkm": "ratio"}, fmt, {
         "OperatingMassKg": "Operating mass (kg)", "EIWheel": "EI wheel (MJ/km)",
         "EIWheelNoRB": "EI wheel w/o RB (MJ/km)", "RBImpact": "RB impact ƒrb",
         "MaxPowerKW": "Max power (kW)", "AvgPowerKW": "Avg power (kW)",
         "PathEfficiency": "Path efficiency (%)", "EnergyTankMJkm": "Tank (MJ/km)",
-        "EnergyPlugMJkm": "Plug (MJ/km)", "EnergyWeightedMJkm": "Weighted (MJ/km)"}),
-                 hide_index=True, use_container_width=True)
+        "EnergyPlugMJkm": "Plug (MJ/km)", "EnergyWeightedMJkm": "Weighted (MJ/km)"})
     st.caption("EI = energy intensity at the wheel axle (MJ/km). Tank and plug energies "
                "divide it by the efficiency of each path and add idle and auxiliaries; the "
                "weighted value uses the utility factor of the plug-in hybrids.")
@@ -69,7 +66,7 @@ with tab_f:
     run_f = st.radio("Conditions", ["EID", "PD"], horizontal=True, key="t22_runf")
     f = c18[c18["Run"] == run_f].set_index("Powertrain")[
         ["EAero", "ERolling", "EInertia", "EGrade", "ETransmission", "ERegen", "ENetRequired"]]
-    st.dataframe(f.round(4), use_container_width=True)
+    energy.show(f, {c: "ratio" for c in f.columns}, fmt, index=True)
     st.bar_chart(f[["EAero", "ERolling", "EInertia", "EGrade", "ETransmission"]], height=260)
 
 with tab_p:

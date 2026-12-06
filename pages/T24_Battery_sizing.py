@@ -10,7 +10,6 @@ from __future__ import annotations
 import pandas as pd
 import streamlit as st
 
-from core import formatting as fm
 from ui import energy, flow, navigation
 
 ctx = flow.begin("Battery sizing")
@@ -28,13 +27,11 @@ with flow.connect(ctx.path) as conn:
 
 t = c21[["CaseKey", "Powertrain", "BatteryRule", "TargetRangeKm", "EnergyPlugMJkm",
          "UsableFactor", "BatteryKWh", "ResultRangeKm", "IDB"]]
-st.dataframe(fm.frame(t, {"TargetRangeKm": "distance", "ResultRangeKm": "distance",
-                          "EnergyPlugMJkm": "ratio", "UsableFactor": "share",
-                          "BatteryKWh": "ratio"}, fmt).rename(columns={
-    "TargetRangeKm": "Target range (km)", "EnergyPlugMJkm": "Plug energy (MJ/km)",
-    "UsableFactor": "Usable factor (%)", "BatteryKWh": "Battery (kWh)",
-    "ResultRangeKm": "Resulting range (km)", "IDB": "Battery model"}),
-             hide_index=True, use_container_width=True)
+energy.show(t, {"TargetRangeKm": "distance", "ResultRangeKm": "distance",
+                "EnergyPlugMJkm": "ratio", "UsableFactor": "share", "BatteryKWh": "ratio"},
+            fmt, {"TargetRangeKm": "Target range (km)", "EnergyPlugMJkm": "Plug energy (MJ/km)",
+                  "UsableFactor": "Usable factor (%)", "BatteryKWh": "Battery (kWh)",
+                  "ResultRangeKm": "Resulting range (km)", "IDB": "Battery model"})
 st.bar_chart(t.set_index("Powertrain")[["BatteryKWh"]], height=240)
 st.caption("A larger battery adds mass, which raises consumption and required power; the "
            "final values come from the equalization (T25). Motor power is not battery "

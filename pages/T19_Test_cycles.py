@@ -21,6 +21,7 @@ conn = sqlite3.connect(path)
 try:
     ciclos = cy.load_cycles(conn)
     normas = cy.load_norms(conn)
+    fmt = flow.display_format(conn)
 finally:
     conn.close()
 
@@ -49,7 +50,15 @@ with tab_n:
 
 with tab_s:
     stats = pd.DataFrame([dict(Cycle=c.name, **cy.statistics(c)) for c in ciclos.values()])
-    st.dataframe(stats.round(3), hide_index=True, use_container_width=True)
+    energy.show(stats, {"DistanceKm": "ratio", "TotalTimeS": "integer", "IdleTimeS": "integer",
+                        "AvgSpeedKmh": "power", "AvgDrivingSpeedKmh": "power",
+                        "MaxSpeedKmh": "power", "AvgAccelMs2": "ratio", "MaxAccelMs2": "ratio",
+                        "AvgDecelMs2": "ratio", "MaxDecelMs2": "ratio"}, fmt, {
+        "DistanceKm": "Distance (km)", "TotalTimeS": "Total time (s)", "IdleTimeS": "Idle (s)",
+        "AvgSpeedKmh": "Avg speed (km/h)", "AvgDrivingSpeedKmh": "Avg driving speed (km/h)",
+        "MaxSpeedKmh": "Max speed (km/h)", "AvgAccelMs2": "Avg accel (m/s²)",
+        "MaxAccelMs2": "Max accel (m/s²)", "AvgDecelMs2": "Avg decel (m/s²)",
+        "MaxDecelMs2": "Max decel (m/s²)"})
 
 navigation.link("T20")
 navigation.link("T22")

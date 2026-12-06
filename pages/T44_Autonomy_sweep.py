@@ -26,6 +26,7 @@ with flow.connect(ctx.path) as conn:
     if sel is None:
         st.stop()
     ida, rid = sel
+    fmt = flow.display_format(conn)
     snap = json.loads(conn.execute("SELECT InputSnapshot FROM D09_Run WHERE RunID = ?",
                                    (rid,)).fetchone()[0])
 
@@ -70,7 +71,12 @@ if st.button("Run sweep", type="primary"):
 
 df = st.session_state.get(chave)
 if df is not None and len(df):
-    st.dataframe(df.round(2), hide_index=True, use_container_width=True)
+    energy.show(df, {"RangeKm": "distance", "BatteryKWh": "ratio", "ResultRangeKm": "distance",
+                     "OperatingMassKg": "mass", "EEPowerKW": "power",
+                     "GHGCradleToGate": "ghg"}, fmt, {
+        "RangeKm": "Range (km)", "BatteryKWh": "Battery (kWh)",
+        "ResultRangeKm": "Resulting range (km)", "OperatingMassKg": "Operating mass (kg)",
+        "EEPowerKW": "Motor (kW)", "GHGCradleToGate": "GHG cradle to gate (kg CO₂e)"})
     for y in ("BatteryKWh", "OperatingMassKg", "GHGCradleToGate"):
         st.line_chart(df.pivot_table(index="RangeKm", columns="Powertrain", values=y),
                       height=220, y_label=y)

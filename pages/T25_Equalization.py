@@ -18,6 +18,7 @@ with flow.connect(ctx.path) as conn:
     if sel is None:
         st.stop()
     ida, rid = sel
+    fmt = flow.display_format(conn)
     casos = energy.cases(conn, ida)
     log = pd.read_sql_query("SELECT * FROM C22_EqualizationLog WHERE RunID = ? "
                             "ORDER BY Iteration, IDCase", conn, params=(rid,)).merge(
@@ -34,19 +35,22 @@ if status != "Converged":
                "this run are shown but must be read with care (rule I68).")
 
 tab_s, tab_l, tab_g = st.tabs(["Final sizing", "Iteration log", "Convergence"])
+NOMES = {"SizingOrigin": "Sizing", "OperatingMassKg": "Operating mass (kg)",
+         "ICEPowerKW": "Engine (kW)", "EEPowerKW": "Motor (kW)",
+         "GeneratorKW": "Generator (kW)", "BatteryKWh": "Battery (kWh)",
+         "MaxRelChange": "Largest relative change"}
+CLASSES = {"OperatingMassKg": "mass", "ICEPowerKW": "power", "EEPowerKW": "power",
+           "GeneratorKW": "power", "BatteryKWh": "ratio", "Iteration": "integer",
+           "MaxRelChange": "sci"}
 with tab_s:
-    st.dataframe(final[["CaseKey", "Powertrain", "SizingOrigin", "OperatingMassKg",
-                        "ICEPowerKW", "EEPowerKW", "GeneratorKW", "BatteryKWh"]].round(3)
-                 .rename(columns={"OperatingMassKg": "Operating mass (kg)",
-                                  "ICEPowerKW": "Engine (kW)", "EEPowerKW": "Motor (kW)",
-                                  "GeneratorKW": "Generator (kW)",
-                                  "BatteryKWh": "Battery (kWh)"}),
-                 hide_index=True, use_container_width=True)
+    energy.show(final[["CaseKey", "Powertrain", "SizingOrigin", "OperatingMassKg",
+                       "ICEPowerKW", "EEPowerKW", "GeneratorKW", "BatteryKWh"]],
+                CLASSES, fmt, NOMES)
 with tab_l:
     pt = st.selectbox("Powertrain", list(final["Powertrain"]), key="t25_pt")
-    st.dataframe(log[log["Powertrain"] == pt][[
+    energy.show(log[log["Powertrain"] == pt][[
         "Iteration", "OperatingMassKg", "ICEPowerKW", "EEPowerKW", "GeneratorKW",
-        "BatteryKWh", "MaxRelChange", "Status"]], hide_index=True, use_container_width=True)
+        "BatteryKWh", "MaxRelChange", "Status"]], CLASSES, fmt, NOMES)
     st.download_button("Download iteration log (CSV)", log.to_csv(index=False),
                        file_name=f"{rid}_equalization.csv", mime="text/csv")
 with tab_g:

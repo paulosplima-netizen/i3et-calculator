@@ -31,15 +31,14 @@ with flow.connect(ctx.path) as conn:
 
 k = c20["ReferenceMarginFactor"].dropna()
 if len(k):
-    st.metric("Margin of the reference ICEV (rated ÷ required)", f"{k.iloc[0]:.4f}")
+    st.metric("Margin of the reference ICEV (rated ÷ required)", fm.fmt(k.iloc[0], "ratio", fmt))
 t = c20[["CaseKey", "Powertrain", "SizingOrigin_x", "RequiredPowerKW", "ICEPowerKW",
          "EEPowerKW", "GeneratorKW", "CombinedPowerKW"]].rename(
     columns={"SizingOrigin_x": "Sizing"})
 NOMES = {"RequiredPowerKW": "Required (kW)", "ICEPowerKW": "Combustion engine (kW)",
          "EEPowerKW": "Electric motor (kW)", "GeneratorKW": "Generator (kW)",
          "CombinedPowerKW": "Combined (kW)"}
-st.dataframe(fm.frame(t, {c: "power" for c in t.columns if c.endswith("KW")}, fmt)
-             .rename(columns=NOMES), hide_index=True, use_container_width=True)
+energy.show(t, {c: "power" for c in t.columns if c.endswith("KW")}, fmt, NOMES)
 st.bar_chart(t.set_index("Powertrain")[["ICEPowerKW", "EEPowerKW", "GeneratorKW"]]
              .rename(columns=NOMES), height=260, stack=False)
 
@@ -50,7 +49,7 @@ if len(excel):
         piv, how="inner")
     if len(comp):
         with st.expander("Compare with the sizing recorded in the Excel model"):
-            st.dataframe(comp.round(2), use_container_width=True)
+            energy.show(comp, {c: "power" for c in comp.columns}, fmt, NOMES, index=True)
             st.caption("Recorded only for the SELEÇÃO of each category. With the default "
                        "combined power rule the HEV differs (divergence A2 of phase A); with "
                        "'Excel parity' the five calculated powertrains match.")
