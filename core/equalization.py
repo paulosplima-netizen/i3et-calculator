@@ -23,21 +23,28 @@ SIZED_IDVP = {"ICEPowerKW": 2, "EEPowerKW": 3, "GeneratorKW": 31, "Bat_BatteryKW
 # --------------------------------------------------------------------------
 # BLOCO EQ1 -- massa de um caso
 # --------------------------------------------------------------------------
-def case_mass(base, ef_table, cp_values: dict, case: dict, sized: dict) -> float:
-    """Massa do veículo (sem motorista e combustível) com o dimensionamento `sized`."""
+def case_result(base, ef_table, cp_values: dict, case: dict,
+                sized: dict | None = None) -> dict:
+    """Resultado completo de um caso (calc.calculate_vehicle), com os parâmetros do caso e,
+    se vier, o dimensionamento `sized` por cima (IDVP 2, 3, 31 e 5)."""
     alt, pf = case["alternative"], case["power_factors"]
     gc = {q["IDVP"]: float(q["GC"] or 0.0) for q in case["params"]}
     for key, idvp in SIZED_IDVP.items():
-        gc[idvp] = float(sized.get(key) or 0.0)
+        if sized is not None:
+            gc[idvp] = float(sized.get(key) or 0.0)
     supplied = {q["IDVP"] for q in case["params"] if not q["IsCalculated"]}
     bat = next((q["GCText"] for q in case["params"] if q["IDVP"] == 32), None)
     bat = bat if bat not in (None, "", "ND") else None
-    out = calc.calculate_vehicle(
+    return calc.calculate_vehicle(
         base, gc, powertrain=case["vehicle"]["IDVPT"], battery_id=bat, idmpv=alt["IDMPV"],
         idvmr=alt["IDVMR"], idefv=alt["IDEFV"], idapv=alt["IDAPV"], boundary=alt["Boundary"],
         ef_table=ef_table, supplied=supplied, power_factors=(pf["ice"], pf["ee"]),
         generic_battery=battery_mod.generic_model(base.get("P58"), bat, cp_values))
-    return float(out["totals"]["MassIDV"])
+
+
+def case_mass(base, ef_table, cp_values: dict, case: dict, sized: dict) -> float:
+    """Massa do veículo (sem motorista e combustível) com o dimensionamento `sized`."""
+    return float(case_result(base, ef_table, cp_values, case, sized)["totals"]["MassIDV"])
 
 
 # --------------------------------------------------------------------------

@@ -71,7 +71,11 @@ def test_ec_has_six_cases_and_passes_rules(proj):
     rows = conn.execute("SELECT CaseRole, SizingOrigin FROM D07_AnalysisVehicle "
                         "WHERE IDA = ? ORDER BY IDCase", (ida,)).fetchall()
     assert [r[0] for r in rows] == ["REF"] + ["EQ"] * 5
-    assert {r[1] for r in rows} == {"ExcelReference"}
+    # 0.13 (B3, decisao 2): o padrao e o dimensionamento calculado pelo M3
+    assert [r[1] for r in rows] == ["ExcelReference"] + ["Calculated"] * 5
+    ida2 = analysis.create_ec(conn, "EC-x", "A0", dict(_cfg(conn), sizing="ExcelReference"))
+    assert {r[0] for r in conn.execute("SELECT SizingOrigin FROM D07_AnalysisVehicle "
+                                       "WHERE IDA = ?", (ida2,))} == {"ExcelReference"}
 
 
 def test_ec_with_other_reference_leaves_pending(proj):
@@ -80,11 +84,35 @@ def test_ec_with_other_reference_leaves_pending(proj):
     other = conn.execute("SELECT IDMV FROM P26_MarketVehicle WHERE IDVPT='ICEV' AND IDMV<>? "
                          "AND MarketGroup = (SELECT MarketGroup FROM P29_VehicleCategory "
                          "WHERE IDVC='A0') LIMIT 1", (sel,)).fetchone()[0]
-    ida = analysis.create_ec(conn, "EC2", "A0", _cfg(conn), idmv_ref=other)
+    ida = analysis.create_ec(conn, "EC2", "A0", dict(_cfg(conn), sizing="ExcelReference"),
+                             idmv_ref=other)
     origins = [r[0] for r in conn.execute("SELECT SizingOrigin FROM D07_AnalysisVehicle "
                                           "WHERE IDA = ? ORDER BY IDCase", (ida,))]
     assert origins[0] == "Manufacturer" and set(origins[1:]) == {"Pending"}
     assert validate.check_analysis(conn, ida) == []
+
+
+def test_ec_com_outro_icev_e_calculada_pelo_m3(proj):
+    """B3: com qualquer ICEV de referencia, as cinco motorizacoes sao calculadas."""
+    conn, path = proj
+    sel = conn.execute("SELECT IDMVSelecao FROM P29_VehicleCategory WHERE IDVC='A0'").fetchone()[0]
+    other = conn.execute("SELECT IDMV FROM P26_MarketVehicle WHERE IDVPT='ICEV' AND IDMV<>? "
+                         "AND MarketGroup = (SELECT MarketGroup FROM P29_VehicleCategory "
+                         "WHERE IDVC='A0') LIMIT 1", (sel,)).fetchone()[0]
+    ida = analysis.create_ec(conn, "EC3", "A0", _cfg(conn), idmv_ref=other)
+    origins = [r[0] for r in conn.execute("SELECT SizingOrigin FROM D07_AnalysisVehicle "
+                                          "WHERE IDA = ? ORDER BY IDCase", (ida,))]
+    assert origins == ["Manufacturer"] + ["Calculated"] * 5
+    assert validate.check_analysis(conn, ida) == []
+    rid = run.freeze(conn, ida, calculator_version="t", reference_workbook="x")
+    res = run.execute(conn, path, rid)
+    assert len(res) == 6
+    assert conn.execute("SELECT COUNT(DISTINCT IDCase) FROM C22_EqualizationLog WHERE RunID = ? "
+                        "AND Status = 'Converged'", (rid,)).fetchone()[0] == 6
+    k = {r[0] for r in conn.execute("SELECT ReferenceMarginFactor FROM C20_PowerSizing "
+                                    "WHERE RunID = ? AND ReferenceMarginFactor IS NOT NULL",
+                                    (rid,))}
+    assert len(k) == 1          # uma folga so, a do ICEV de referencia (I66)
 
 
 def test_fc_limits(proj):

@@ -8,6 +8,10 @@ seus parametros (D03) e a alternativa de avaliacao (D02).
         dimensionamento vem do bloco auxiliar (P52, conjunto MV_AUX), com
         SizingOrigin = ExcelReference. Com outro ICEV de referencia, so o caso
         REF e calculavel; os demais ficam Pending ate o M3.
+        B3 (0.13): com cfg['sizing'] = 'Calculated' (padrao, decisao 2 do autor de
+        06/12/2026), as cinco motorizacoes equalizadas sao dimensionadas pelo M3
+        (SizingOrigin = Calculated) com qualquer ICEV de referencia; o gravado na
+        planilha fica para comparacao (cfg['sizing'] = 'ExcelReference').
     FC  comparacao livre: de 1 a `max_cases` casos, parametros do catalogo
         (P26/P27), SizingOrigin = Manufacturer.
 
@@ -40,6 +44,14 @@ _COMPUTED_CLASSES = ("End", "Res")
 
 _VP_MAX = 40       # IDVP 2 a 40 vem da planilha; 41 e 42 sao do nucleo
 BATTERY_IDVP = 32
+
+#: Parametros de carroceria e geometria: iguais nas seis configuracoes gravadas de cada
+#: categoria (conferido nas 36 do bloco auxiliar). Numa EC calculada com outro ICEV de
+#: referencia, vem do veiculo de referencia; os da motorizacao vem da configuracao gravada.
+BODY_IDVP = frozenset({6, 7, 8, 9, 10, 11, 12, 13, 14, 27, 28})
+
+#: Fontes do dimensionamento em EC (cfg['sizing']).
+SIZING_SOURCES = ("Calculated", "ExcelReference")
 
 
 # --------------------------------------------------------------------------
@@ -238,14 +250,25 @@ def create_ec(conn: sqlite3.Connection, name: str, idvc: str, cfg: dict, *,
     keys = sorted(pts, key=lambda k: EC_ORDER.index(pts[k]))
     if len(keys) != 6:
         raise ValueError(f"category {idvc} has {len(keys)} recorded configurations, expected 6")
+    sizing = cfg.get("sizing", "Calculated")
+    if sizing not in SIZING_SOURCES:
+        raise ValueError(f"unknown sizing source: {sizing}")
     for n, key in enumerate(keys, start=1):
         pt = pts[key]
         if recorded:
             params, sheet_recipe = _recorded_params(conn, key)
-            origin = "ExcelReference"
-        else:
+            origin = "ExcelReference" if (n == 1 or sizing == "ExcelReference") \
+                else "Calculated"
+        elif n == 1 or sizing == "ExcelReference":
             params, sheet_recipe = _market_params(conn, ref), None
             origin = "Manufacturer" if n == 1 else "Pending"
+        else:
+            # B3: motorizacao da configuracao gravada da categoria, carroceria do veiculo de
+            # referencia; potencias e bateria vem da equalizacao (core.equalization)
+            params, sheet_recipe = _recorded_params(conn, key)
+            mercado = _market_params(conn, ref)
+            params.update({k: v for k, v in mercado.items() if k in BODY_IDVP})
+            origin = "Calculated"
         idvmr = _pick_recipe(conn, recipes.get(key, sheet_recipe), pt, dt, vs)
         idv, idea = _new_vehicle(conn, name=f"{key} {pt}", idvpt=pt, idvdt=dt, idvs=vs, idlr=lr,
                                  params=params, idvmr=idvmr, d06=d06,

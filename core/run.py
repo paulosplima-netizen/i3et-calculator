@@ -25,6 +25,7 @@ import sqlite3
 
 from . import (
     b1_choices,
+    b3_run,
     calc,
     control_params,
     ef_edit,
@@ -111,6 +112,8 @@ def _snapshot(conn, ida: int, *, calculator_version: str, base_hash: str,
     escolhas = b1_choices.load(conn, ida)
     if escolhas is not None:        # sem escolha, o instantaneo e o mesmo de antes do B1
         snap["b1"] = escolhas
+    if b3_run.needs_b3(d06, cases):  # B3: entradas do M3 da equalizacao (core/b3_run.py)
+        snap["b3"] = b3_run.snapshot_inputs(conn, d06, cases)
     return snap
 
 
@@ -197,6 +200,8 @@ def _compute_cases(db_path: str, snap: dict):
         res["mass_calibration"]["BodyShareReference"] = b1_choices.reference_body_share(
             base, alt["IDVMR"])
         results[c["case"]["CaseKey"]] = (c, res)
+    if snap.get("b3"):              # B3: equalizacao dos casos Calculated (RN3b)
+        results = b3_run.equalize_cases(db_path, base, ef_table, cp_values, results, snap)
     return base, ef_table, cp_values, results
 
 
@@ -225,6 +230,8 @@ def execute(conn: sqlite3.Connection, db_path: str, run_id: str) -> dict:
         raise
     write_results(conn, run_id, results, snap)
     write_b1(conn, run_id, base, ef_table, results, cp_values, snap.get("b1"))
+    if snap.get("b3"):
+        b3_run.write(conn, run_id, results, snap)
     return results
 
 

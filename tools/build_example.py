@@ -38,7 +38,9 @@ def build(destino: str) -> str:
                                  ).fetchone()[0]
             apv = conn.execute("SELECT IDAPV FROM P23_AssemblyParamVersion ORDER BY IDAPV "
                                "LIMIT 1").fetchone()[0]
-            cfg = dict(fuel="E27", norm="NBR", curve="Default", idefv=idefv, idmpv=1, idapv=apv)
+            # o exemplo e o modelo em Excel: dimensionamento gravado na planilha (B3, decisao 2)
+            cfg = dict(fuel="E27", norm="NBR", curve="Default", idefv=idefv, idmpv=1, idapv=apv,
+                       sizing="ExcelReference")
             ida = analysis.create_ec(conn, "Example: Hatch Compact Regular", "A0", cfg)
             workbook = conn.execute("SELECT Value FROM M00_BaseInfo WHERE Key='FaseAWorkbook'"
                                     ).fetchone()

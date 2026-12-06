@@ -1,7 +1,7 @@
 # Dicionário de Dados — Bloco B3 (esquema 0.13)
 ## Passo 2 do método para o B3: base e esquema
 
-06/12/2026 · versão b (massa adicional separada em motorista e combustível) · Complementa `11-dicionario-de-dados-b2.md`. Especificação de origem: `EspecificacaoB3_EnergiaEDimensionamento_20261206c.md` (pasta Documentação), com as decisões do autor de 06/12/2026. A definição normativa é o DDL de `core/schema.py` (blocos S17 a S19); este documento explica cada tabela e cada coluna.
+06/12/2026 · versão c (massa adicional separada; integração com a rodada, §9) · Complementa `11-dicionario-de-dados-b2.md`. Especificação de origem: `EspecificacaoB3_EnergiaEDimensionamento_20261206c.md` (pasta Documentação), com as decisões do autor de 06/12/2026. A definição normativa é o DDL de `core/schema.py` (blocos S17 a S19); este documento explica cada tabela e cada coluna.
 
 Referência de validação: `LCA_LV_i3ET_20261119.xlsx`. Fixtures: `tools/import_cycles.py` (P37 a P40 e parâmetros novos de P30) e `tools/extract_b3_reference.py` (gabarito `tests/fixtures/b3_reference.json`). Carga numa base pronta: `tools/load_b3.py`.
 
@@ -251,3 +251,36 @@ Todas por rodada congelada (`RunID`, `D09`), com o caso (`IDA`, `IDCase` → `D0
 - **I70** Massa adicional em operação: com `AM_METHOD = Standard`, `M4P78` para todas as motorizações; com `Separate`, `AM_DRIVER` + tanque × enchimento × densidade, com o BEV sem combustível. A forma usada é gravada com a rodada.
 
 Testes: `tests/test_b3_fixtures.py` (I63, I64, P40 e os parâmetros novos; ciclos contra a planilha).
+
+---
+
+## 9. Na rodada (`core/b3_run.py`)
+
+**Fonte do dimensionamento em EC** (decisão 2 do autor; `cfg['sizing']` de `analysis.create_ec`, escolhido na T03):
+
+| Escolha | ICEV de referência = SELEÇÃO da categoria | Outro ICEV de referência |
+|---|---|---|
+| `Calculated` (padrão) | REF `ExcelReference`; as cinco equalizadas `Calculated` | REF `Manufacturer`; as cinco `Calculated` |
+| `ExcelReference` | as seis `ExcelReference` (como até a 0.12) | REF `Manufacturer`; as cinco `Pending` |
+
+O projeto de exemplo continua sendo o modelo em Excel: usa `ExcelReference`.
+
+**Parâmetros dos casos `Calculated` com outro ICEV de referência:** os da motorização vêm da configuração gravada da categoria (P52, `MV_AUX`). Os de carroceria e geometria (`BODY_IDVP`: IDVP 6 a 14, 27 e 28) vêm do veículo de referência (P27): conferido nas 36 configurações gravadas, esses parâmetros são iguais nas seis motorizações de cada categoria. Potências e bateria (IDVP 2, 3, 31 e 5) vêm da equalização.
+
+**Instantâneo da rodada** (`D09.InputSnapshot`, chave `b3`):
+- norma: `D06.TestNorm`;
+- coeficientes de estrada de cada motorização (IDMP 55 δ, 49 fr, 48 Cd, 50 área frontal): na configuração gravada, os de cada configuração (P52, `MV_AUX`), como a planilha, em que a área do ICEV difere da dos demais; com outro ICEV, os do veículo de referência (P27) para as seis;
+- cilindrada (IDMP 52) e potência informada do ICEV de referência;
+- tolerância 10⁻⁶ e limite de 100 passadas.
+
+Os parâmetros de `P30` já estão no instantâneo (`control_params`).
+
+**Execução** (`run._compute_cases`): calcula os casos com os parâmetros iniciais, usa as massas resultantes (mais a massa adicional, I70) como ponto de partida da equalização (`core/equalization.py`) e refaz os casos `Calculated` com o dimensionamento final. A rodada grava `C17` a `C22` (`b3_run.write`):
+- `C17` e `C18` por norma (`IDTC` vazio) e por ciclo da norma;
+- `C19` da rodada EID e da PD;
+- `C20`, `C21` e `C22` uma linha por passada.
+
+**Conferência** (`tests/test_project_analysis_run.py`, `tests/test_equalization.py`):
+- EC da A0 com a regra de paridade: as cinco calculadas dão as massas e potências gravadas pela planilha. Partindo delas, a primeira passada já converge.
+- Com outro ICEV de referência: as seis convergem, e todas as linhas de `C20` têm a mesma folga.
+

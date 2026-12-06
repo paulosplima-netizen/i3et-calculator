@@ -58,11 +58,20 @@ with st.form("new_analysis"):
     rule = e3.selectbox("Combined power rule", ["Default", "ExcelParity"],
                         format_func={"Default": "Default factors",
                                      "ExcelParity": "Excel parity"}.get)
+    sizing = st.radio(
+        "Sizing of the equalized powertrains (EC)", ["Calculated", "ExcelReference"],
+        horizontal=True,
+        format_func={"Calculated": "Calculated by the energy module (M3)",
+                     "ExcelReference": "Recorded in the Excel model"}.get,
+        help="Calculated: power and battery of HEV, SHEV, PHEV, SPHEV and BEV come from the "
+             "M3 equalization, for any reference ICEV. Recorded: the values stored in the "
+             "Excel model (only for the SELEÇÃO of the category; with another reference "
+             "ICEV the five cases stay pending).")
     go = st.form_submit_button("Create analysis", type="primary", disabled=not ctx.can_edit)
 
 if go:
     cfg = dict(fuel=fuel, norm=norm, curve=curve, idefv=idefv, idmpv=idmpv, idapv=idapv,
-               sphev_eco=int(eco), profile=profile, power_rule=rule)
+               sphev_eco=int(eco), profile=profile, power_rule=rule, sizing=sizing)
     try:
         with flow.connect(ctx.path) as conn:
             if mode == "EC":

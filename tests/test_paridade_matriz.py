@@ -88,7 +88,8 @@ def test_caso_pending_nao_recebe_valor_calculado_de_outra_rodada(proj):
         "SELECT IDMV FROM P26_MarketVehicle WHERE IDVPT='ICEV' AND IDMV<>? AND MarketGroup = "
         "(SELECT MarketGroup FROM P29_VehicleCategory WHERE IDVC='A0') LIMIT 1",
         (sel,)).fetchone()[0]
-    ida = analysis.create_ec(conn, "Pend", "A0", _cfg(conn), idmv_ref=other)
+    ida = analysis.create_ec(conn, "Pend", "A0", dict(_cfg(conn), sizing="ExcelReference"),
+                             idmv_ref=other)
     rid = _go(conn, path, ida)
     assert validate.check_run_origin(conn, rid) == []
     pend = [r[0] for r in conn.execute(
