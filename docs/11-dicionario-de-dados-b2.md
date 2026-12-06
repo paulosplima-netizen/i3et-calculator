@@ -123,6 +123,7 @@ T39 reformulada (`pages/T39_PBEV_import.py`, blocos T39.1 a T39.4): edições da
 
 **B2-4 · ANFAVEA (P60)**
 14. **DECIDIDO (22/11): Anuário ANFAVEA 2026 anexado e importado; vale a edição mais recente; `P60` (emplacamento 1957–2025) e `P71` (frota estimada 2000–2025) guardam a edição de cada número, para o módulo de frota (LCA_LV_i3EF_20261101). Séries conferidas: 2.2.1 (2026: 2016–2025), 2.3 (2025: 1957–2024, não 1953), 1.11 (2025: 2000–2024; 2026: 2016–2025).** [pergunta original] O total de 2025 só vem da Carta mensal de dezembro/2025 ou do Anuário 2026: você anexa um deles?
+    *Nota de 06/12/2026:* a importação da ANFAVEA é feita por script (`tools/import_anfavea.py`, `tools/import_fleet_characteristics.py`, `tools/load_b2.py`), não por tela; o aplicativo só mostra as séries na T42. A tela de importação (T49, item do Monday) fica para o módulo de frota.
 15. **Parcialmente decidido (22/11): o total de mercado é o da FENABRAVE (todos os dados do modelo vêm dela); a T42 mostra três níveis (seis referências 78,8%, ranking 50+50 95,1%, mercado 100%) e a ANFAVEA como comparação.** Resta confirmar o texto da ressalva.
 16. Numeração: usar `P60`; posso corrigir o nome do item no Monday (`P59`)?
 

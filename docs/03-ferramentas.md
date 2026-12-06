@@ -1,7 +1,7 @@
 # Ferramentas do Projeto
 ## Calculadora da Pegada de Carbono de Veículos Leves — do Berço ao Portão
 
-**Anexo à documentação** · Versão `20260919a` · Projeto NIPE/UNICAMP
+**Anexo à documentação** · Versão `20261206a` (revisão da `20260919a`: `pdfplumber` na seção 3.2 e a seção 7, camada visual) · Projeto NIPE/UNICAMP
 
 Inventário completo das ferramentas do projeto: o que instalar no computador, que contas manter, que bibliotecas o programa usa e o que cada uma faz. Este documento é anexo dos quatro documentos principais, não um quinto documento da especificação.
 
@@ -67,6 +67,7 @@ O projeto usa um **ambiente virtual próprio**, em `repo/.venv`, criado com o m�
 | **altair** | Gráficos declarativos; acompanha o Streamlit | BSD-3-Clause |
 | **jinja2** | Modelo do relatório HTML | BSD-3-Clause |
 | **weasyprint** | Conversão do relatório HTML em PDF | BSD-3-Clause |
+| **pdfplumber** | Leitura dos PDFs da FENABRAVE, do PBEV INMETRO e do Anuário ANFAVEA (desde a 0.12; a 0.11.10 exige Pillow>=12.2, incompatível com o Streamlit 1.41.1) | MIT |
 
 **Da biblioteca padrão, sem instalar:** `sqlite3` (banco de dados), `csv`, `zipfile`, `hashlib` (impressão digital da base), `uuid`, `datetime`, `pathlib`.
 
@@ -144,6 +145,17 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
+## 7. Camada visual (18/11/2026)
+
+O cálculo e as telas funcionais vêm primeiro; a estética entra por uma camada separada, que não toca `core/`.
+
+- `ui/theme.css` — folha de estilo única: variáveis (`--i3-ink`, `--i3-muted`, `--i3-line`, `--i3-accent`), paleta e formas copiadas do `review.css` dos protótipos. Escopo restrito a classes e chaves `i3-*`, para não alterar o comportamento do Streamlit.
+- `ui/theme.py` — `inject()` carrega o CSS na página; `asset_b64(nome)` embute imagens de `ui/assets/` no HTML.
+- `ui/blocks.py` — blocos de HTML via Jinja2 com `autoescape=True`; cada bloco novo entra aqui, nunca em linha dentro das páginas.
+- Tokens: cores e raios só em `theme.css`; páginas usam classes `i3-*` ou `st.container(border=True, key="i3-box-...")`.
+- Estado: piloto na T01. As demais telas recebem a camada no fim do projeto, depois dos módulos B1–B6.
+- Teste visual (fim do projeto): conferir cada tela no navegador, em largura de computador e de celular (≤640 px), contra o protótipo correspondente; checar o contraste; confirmar que sem o CSS as telas continuam utilizáveis.
+
 ---
 
-*Documento gerado em 19/09/2026 — versão `a`.*
+*Documento gerado em 19/09/2026 — versão `a`; revisto em 06/12/2026.*

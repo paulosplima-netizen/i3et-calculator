@@ -91,9 +91,11 @@ calculator differs from the spreadsheet on purpose, `docs/05c-lista-de-diferenca
 lists each case for the author to decide. See `CHANGELOG.md`.
 
 **Version 0.12.0 ("Bloco B2") brings in the market data.** The master user imports the
-PBEV INMETRO tables (T39), the FENABRAVE licensing bulletins (T40) and the ANFAVEA
-yearbook series; each source is a library with one table explicitly adopted in the
-application. Every market vehicle is associated with a PBEV INMETRO record (suggested by
+PBEV INMETRO tables (T39) and the FENABRAVE licensing bulletins (T40); each of these two
+sources is a library with one table explicitly adopted in the application. The ANFAVEA
+yearbook series (P60, P71, P72) are loaded by scripts (`tools/import_anfavea.py`,
+`tools/import_fleet_characteristics.py`, `tools/load_b2.py`) and only shown in T42; an
+import screen is planned for the fleet module. Every market vehicle is associated with a PBEV INMETRO record (suggested by
 name similarity among records of a fitting propulsion type, then confirmed by the master),
 and the weighted reference vehicles are computed from the adopted FENABRAVE edition (T42).
 Local accounts with Master and User roles control who may change the reference data

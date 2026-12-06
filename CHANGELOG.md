@@ -3,14 +3,15 @@
 ## Unreleased
 
 - Regras de integridade: o par do modelo de bateria do usuário passa de I44 e I45 para I61 e I62 (`docs/09`, `core/user_assets.py`, T46). I44 e I45 ficam só com a calibração de massa, como no código, nos testes e no Manual do motor de cálculo. Nenhum resultado muda.
+- Documentação: o README e o resumo da 0.12.0 diziam que o master importa as séries do Anuário ANFAVEA no aplicativo. Não importa: P60, P71 e P72 entram por `tools/import_anfavea.py`, `tools/import_fleet_characteristics.py` e `tools/load_b2.py` e só aparecem na T42. A tela de importação (T49) fica planejada para o módulo de frota.
 
 ## 0.12.0 - Bloco B2 (imports, market data and reference vehicles) — 06/12/2026
 
 DOI: [10.5281/zenodo.24892740](https://doi.org/10.5281/zenodo.24892740).
 
-Summary: the master imports the PBEV INMETRO tables (T39), the FENABRAVE bulletins (T40) and
-the ANFAVEA yearbook series, keeps each source as a library with one table adopted in the
-application, associates every market vehicle with a PBEV INMETRO record and computes the
+Summary: the master imports the PBEV INMETRO tables (T39) and the FENABRAVE bulletins (T40),
+keeps each of these two sources as a library with one table adopted in the application (the
+ANFAVEA yearbook series are loaded by scripts and only shown in T42; corrected on 06/12/2026), associates every market vehicle with a PBEV INMETRO record and computes the
 weighted reference vehicles (T42). Local accounts with Master and User roles (T01). The data
 dictionary inside the base (P01) is complete and, with the market-data tables, outside the
 `ParamBaseHash`: the hash changes once from 0.11.0 (`c972269f…` → `54738fcc…`) and no result
