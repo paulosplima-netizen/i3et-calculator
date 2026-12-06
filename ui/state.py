@@ -186,6 +186,20 @@ def current():
     return run(caminho, _stamp(caminho))
 
 
+def reference_hash() -> str | None:
+    """ParamBaseHash of the reference base, shown even with no project open."""
+    try:
+        conn = sqlite3.connect(f"file:{REFERENCE_DB}?mode=ro", uri=True)
+        try:
+            row = conn.execute(
+                "SELECT Value FROM M00_BaseInfo WHERE Key = 'ParamBaseHash'").fetchone()
+        finally:
+            conn.close()
+        return row[0] if row else None
+    except sqlite3.Error:
+        return None
+
+
 def current_base():
     caminho = project_path()
     if not caminho:

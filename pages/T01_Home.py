@@ -199,9 +199,14 @@ with left:
 
 with right:
     st.subheader("Reference base")
+    ref_hash = state.reference_hash()
+    st.metric("Parameter hash", (ref_hash or "not stamped")[:16],
+              help="Fingerprint of the reference parameter base of this program version.")
     base = state.current_base()
     if base is not None:
-        st.metric("Parameter hash", (base.param_hash or "")[:16])
+        if (base.param_hash or "") != (ref_hash or ""):
+            st.caption(f"The open project was built on the parameter base "
+                       f"`{(base.param_hash or 'not stamped')[:16]}`, from an earlier version.")
         st.metric("Vehicles in the project", len(base["D01"]))
     st.metric("Program version", __version__)
 
