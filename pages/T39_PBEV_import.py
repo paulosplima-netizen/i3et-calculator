@@ -1,7 +1,9 @@
-"""T39 · PBEV import (master only).
+"""T39 · PBEV INMETRO import (master only).
 
-The PBEV library: the PBEV/INMETRO tables saved in the reference base (the one that came from
-the Excel model and each table the master imports). A table is chosen from the library, its
+The PBEV INMETRO library: the PBEV/INMETRO tables saved in the reference base (the one that
+came from the Excel model and each table the master imports). One of them is the table
+adopted in the application (P74, decision of 06/12/2026); an imported table enters the
+library without being adopted. A table is chosen from the library, its
 title can be edited, it is viewed with the main columns or all of them, and each market
 vehicle is associated with one of its records (decisions of 03/12/2026). Importing a new
 table compares it with the chosen one and saves it to the library, even before the
@@ -12,7 +14,7 @@ powertrain. Source: PBEV/INMETRO (Creative Commons BY-ND 3.0; cite the source an
 edition).
 
 Blocks:
-    T39.1  the PBEV library (saved tables) and the chosen table's title
+    T39.1  the PBEV INMETRO library, the adopted table and the chosen table's title
     T39.2  records of the chosen table (main columns, or all of them)
     T39.3  market vehicles x records of the chosen table (recommend, choose, save)
     T39.4  import a new table: compare with the chosen one and save it to the library
@@ -29,8 +31,8 @@ import streamlit as st
 from core import market_data as md
 from ui import flow, master
 
-flow.begin("PBEV import", needs_project=False)
-master.require_master("PBEV import")
+flow.begin("PBEV INMETRO import", needs_project=False)
+master.require_master("PBEV INMETRO import")
 
 st.caption("Source: Programa Brasileiro de Etiquetagem Veicular (PBEV), INMETRO. Cite the "
            "source and the edition whenever these data are used.")
@@ -48,7 +50,7 @@ def records_frame(registros: list[dict], todas: bool) -> pd.DataFrame:
 
 
 # --------------------------------------------------------------------------
-# BLOCK T39.1 -- the PBEV library and the chosen table's title
+# BLOCK T39.1 -- the PBEV INMETRO library, the adopted table and the title
 # --------------------------------------------------------------------------
 with master.reference_conn() as conn:
     biblioteca = md.pbev_editions(conn)
@@ -56,18 +58,36 @@ with master.reference_conn() as conn:
         "SELECT IDPBE, COUNT(*) FROM P73_PBEVAssociation WHERE IDPBR IS NOT NULL "
         "GROUP BY IDPBE"))
     n_veiculos = len(md.market_vehicles_for_link(conn))
-st.subheader("PBEV library")
+    adotada = md.adopted_in_app(conn, "PBEV")
+st.subheader("PBEV INMETRO library")
 st.dataframe(pd.DataFrame([{
-    "Title": e["Title"], "Edition ID": e["IDPBE"], "Year": e["Year"], "Version": e["Version"],
+    "Title": e["Title"], "Adopted in the app": "Yes" if e["IDPBE"] == adotada else "No",
+    "Edition ID": e["IDPBE"], "Year": e["Year"], "Version": e["Version"],
     "Records": e["Records"],
     "Market vehicles associated": f"{com_registro.get(e['IDPBE'], 0)} of {n_veiculos}",
     "Imported": e["Imported"], "Source": e["Source"]} for e in biblioteca]),
     hide_index=True, use_container_width=True)
 
 titulos = {e["IDPBE"]: e["Title"] for e in biblioteca}
+st.caption("Adopted in the application: "
+           + (f"**{titulos[adotada]}**" if adotada in titulos else "none")
+           + ". It is the reference for the recommendations of the next import and, when the "
+             "energy module (M3) exists, the table the energy use is read from. An imported "
+             "table enters the library without being adopted.")
 if "pbev_select_next" in st.session_state:          # tabela recem-gravada: ja vem escolhida
     st.session_state["pbev_edition"] = st.session_state.pop("pbev_select_next")
-edicao = st.selectbox("PBEV table", list(titulos), format_func=titulos.get, key="pbev_edition")
+ordem_ed = sorted(titulos, key=lambda i: i != adotada)  # a adotada primeiro
+edicao = st.selectbox("PBEV INMETRO table", ordem_ed,
+                      format_func=lambda i: titulos[i] + ("  (adopted)" if i == adotada else ""),
+                      key="pbev_edition")
+if edicao != adotada and st.button("Adopt this table in the application",
+                                   key="pbev_adopt"):
+    with master.reference_write_conn() as wconn:
+        md.adopt_in_app(wconn, "PBEV", edicao)
+    st.session_state["pbev_msg"] = (f"'{titulos[edicao]}' is now the PBEV INMETRO table "
+                                    "adopted in the application. On Streamlit Cloud the disk "
+                                    "is temporary: commit the reference base to publish it.")
+    st.rerun()
 with st.expander("Edit the title of this table"):
     novo_titulo = st.text_input("Title", value=titulos[edicao], key=f"pbev_title_{edicao}")
     if st.button("Save title", key="pbev_save_title"):
@@ -85,7 +105,7 @@ with st.expander("Edit the title of this table"):
 # --------------------------------------------------------------------------
 todas = st.checkbox("Show all columns", key="pbev_all_cols",
                     help="Off (compact): category, brand, model, version, engine and "
-                         "propulsion type. On: every column of the PBEV table.")
+                         "propulsion type. On: every column of the PBEV INMETRO table.")
 with master.reference_conn() as conn:
     registros = md.pbev_records(conn, edicao)
 filtro = st.text_input("Filter by brand or model", key="pbev_filter")
@@ -100,7 +120,7 @@ st.dataframe(records_frame(vistos, todas), hide_index=True, use_container_width=
 st.subheader("Market vehicles × records of this table")
 st.caption("Each market vehicle is associated with one record of the table. Origin: Workbook "
            "(the association in the Excel model), Previous (the record that matches the "
-           "association in the previous table), Suggested (the most similar record among "
+           "association in the adopted table), Suggested (the most similar record among "
            "those whose propulsion type fits the powertrain) or Master (chosen here). "
            "Alerts point to recommendations that may not make sense.")
 with master.reference_conn() as conn:
@@ -115,7 +135,7 @@ st.caption(f"{len(assoc)} market vehicles: "
 so_pendentes = st.checkbox("Only vehicles with an alert or without a record",
                            key="pbev_only_open")
 tab = pd.DataFrame([{"Market vehicle": a["DsMV"], "Powertrain": a["IDVPT"],
-                     "PBEV record": a["Record"] or "—", "Origin": a["LinkOrigin"] or "—",
+                     "PBEV INMETRO record": a["Record"] or "—", "Origin": a["LinkOrigin"] or "—",
                      "Similarity": a["Similarity"], "Alert": a["Alert"] or "",
                      "Note": a["NotesLink"] or ""}
                     for a in assoc if not so_pendentes or a["Alert"] or a["IDPBR"] is None])
@@ -155,8 +175,8 @@ sims = {r["IDPBR"]: s for s, r in ordem}
 nomes = {r["IDPBR"]: md.record_label(r) for _, r in ordem}
 indice = opcoes.index(atual["IDPBR"]) if atual["IDPBR"] in opcoes else 0
 escolhido = st.selectbox(
-    "PBEV record (most similar first)", opcoes, index=indice, key=f"pbev_rec_{idmv}",
-    format_func=lambda i: "— no PBEV record for this vehicle —" if i is None
+    "PBEV INMETRO record (most similar first)", opcoes, index=indice, key=f"pbev_rec_{idmv}",
+    format_func=lambda i: "— no PBEV INMETRO record for this vehicle —" if i is None
     else f"{nomes[i]}   ·  similarity {sims[i]:.2f}")
 nota = st.text_input("Note (optional)", value=atual["NotesLink"] or "", key=f"pbev_note_{idmv}")
 if st.button("Save association", key="pbev_save_link"):
@@ -171,8 +191,8 @@ if st.button("Save association", key="pbev_save_link"):
 # --------------------------------------------------------------------------
 # BLOCK T39.4 -- import a new table
 # --------------------------------------------------------------------------
-st.subheader("Import a new PBEV table")
-up = st.file_uploader("PBEV table (PDF from Inmetro)", type=["pdf"], key="pbev_pdf")
+st.subheader("Import a new PBEV INMETRO table")
+up = st.file_uploader("PBEV INMETRO table (PDF from Inmetro)", type=["pdf"], key="pbev_pdf")
 if up is not None:
     with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as fh:
         fh.write(up.getvalue())
@@ -189,9 +209,10 @@ if up is not None:
 
     st.markdown("**Save this table to the library**")
     st.caption("The table is saved with all its records (repeated keys included) and its "
-               "title appears in the PBEV library at once, even if the associations are not "
-               "complete. Each market vehicle receives a recommendation: the record that "
-               "matches its association in the previous table (Previous, with an alert when "
+               "title appears in the PBEV INMETRO library at once, even if the associations "
+               "are not complete; it is not adopted in the application until you adopt it. "
+               "Each market vehicle receives a recommendation: the record that matches its "
+               "association in the adopted table (Previous, with an alert when "
                "it does not make sense) or the most similar record (Suggested). Review and "
                "change them above, at any time.")
     c1, c2 = st.columns(2)
@@ -201,7 +222,7 @@ if up is not None:
     padrao_id = f"PBEV{int(ano)}" + (f"_{versao.strip().replace(' ', '')}"
                                      if versao.strip() else "")
     c3, c4 = st.columns(2)
-    titulo = c3.text_input("Title", value=f"PBEV {int(ano)}"
+    titulo = c3.text_input("Title", value=f"PBEV INMETRO {int(ano)}"
                            + (f" {versao.strip()}" if versao.strip() else "")
                            + f" ({up.name})", key="pbev_new_title")
     novo_id = c4.text_input("Edition ID", value=padrao_id, key="pbev_new_id")

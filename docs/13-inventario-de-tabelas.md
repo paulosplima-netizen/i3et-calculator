@@ -1,6 +1,6 @@
 # Inventário de tabelas do aplicativo i3ET Calculator
 
-**Gerado por** `tools/doc_inventory.py` · **SCHEMA_VERSION no código** 0.11, mais as tabelas do B2 (bloco 0.12) · **código** 897581f 2026-12-03 · **data** 2026-12-03
+**Gerado por** `tools/doc_inventory.py` · **SCHEMA_VERSION no código** 0.11, mais as tabelas do B2 (bloco 0.12) · **código** 57b1c14 2026-12-06 · **data** 2026-12-06
 
 Este documento unifica os dicionários de dados por fase (`docs/02`, `docs/07`, `docs/09` e `docs/11`). Não é escrito à mão: é gerado do esquema que o próprio aplicativo cria, por isso mostra a composição atual de cada tabela, com as colunas acrescentadas nas versões 0.10, 0.11 e 0.12. As regras e equações detalhadas continuam nos dicionários por fase e na especificação funcional. Refazer a cada versão publicada (§8.1 de `docs/04`).
 
@@ -20,7 +20,7 @@ Este documento unifica os dicionários de dados por fase (`docs/02`, `docs/07`, 
 
 Prefixos: **P** parâmetros da base de referência (imutável) · **D** dados do usuário no arquivo de projeto · **C** cálculo, derivado · **R** resultado · **M** metadados. Versões do esquema: 0.9 (setembro), 0.10 (Fase A), 0.11 (B1 e Painel de parâmetros), 0.12 (B2).
 
-## Índice — 106 tabelas, 813 colunas
+## Índice — 107 tabelas, 817 colunas
 
 | Tabela | Conteúdo | Desde | Colunas | Chave primária |
 |---|---|---|---|---|
@@ -86,6 +86,7 @@ Prefixos: **P** parâmetros da base de referência (imutável) · **D** dados do
 | [P71_FleetEstimate](#p71_fleetestimate) | Frota estimada (ANFAVEA) | 0.12 | 9 | IDFE |
 | [P72_FleetLicensingByPowertrain](#p72_fleetlicensingbypowertrain) | Emplacamento por combustível, tecnologia e cilindrada (ANFAVEA e i3EF) | 0.12 | 11 | IDFP |
 | [P73_PBEVAssociation](#p73_pbevassociation) | Associação de cada veículo de mercado a um registro de cada edição do PBEV: sugerida pela importação, ajustada pelo master na T39 | 0.12 | 8 | IDMV + IDPBE |
+| [P74_AdoptedEdition](#p74_adoptededition) | Tabela adotada no aplicativo de cada biblioteca (FENABRAVE e PBEV INMETRO), escolhida pelo master na T40 e na T39 (decisão de 06/12/2026) | 0.12 | 4 | Source |
 | [D01_Vehicle](#d01_vehicle) | Veículos do projeto | 0.9 | 8 | IDV |
 | [D02_EvaluationAlternative](#d02_evaluationalternative) | Alternativas de avaliação do veículo (versões de massa, receita, fatores, montagem) | 0.9 | 8 | IDV + IDEA |
 | [D03_VehicleParamValue](#d03_vehicleparamvalue) | Valores dos parâmetros de cada veículo do projeto | 0.9 | 5 | IDV + IDVP |
@@ -1093,6 +1094,17 @@ Associação de cada veículo de mercado a um registro de cada edição do PBEV:
 | 6 | `LinkedAt` | TEXT | — | N | Data e hora em que a associação foi gravada |  |  |  |
 | 7 | `NotesLink` | TEXT | — | N | Observação do master sobre a associação |  |  |  |
 | 8 | `AlertLink` | TEXT | — | N | Alerta da recomendação vinda da edição anterior: versão ou modelo que não está na edição nova, propulsão que não serve à motorização |  |  |  |
+
+### P74_AdoptedEdition
+
+Tabela adotada no aplicativo de cada biblioteca (FENABRAVE e PBEV INMETRO), escolhida pelo master na T40 e na T39 (decisão de 06/12/2026) · desde 0.12 · chave primária: **Source**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **Source** | TEXT | PK | S | Biblioteca: FENABRAVE ou PBEV (PBEV INMETRO) |  | 'FENABRAVE', 'PBEV' |  |
+| 2 | `IDEdition` | TEXT | — | S | Tabela adotada no aplicativo: IDMSE (P48) na FENABRAVE, IDPBE (P36) no PBEV INMETRO |  |  |  |
+| 3 | `AdoptedAt` | TEXT | — | N | Data e hora em que o master adotou a tabela |  |  |  |
+| 4 | `NotesAdopted` | TEXT | — | N | Observação sobre a adoção (a da planilha: "tabela do modelo i3ET em Excel") |  |  |  |
 
 ## Tabelas do usuário (D) — arquivo de projeto
 

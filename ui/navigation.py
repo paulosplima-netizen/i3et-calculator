@@ -35,7 +35,7 @@ SCREENS = {
     "T08": ("pages/T08_Export.py", "Export", "📤"),
     "T47": ("pages/T47_Display_format.py", "Display format", "🔢"),
     "T48": ("pages/T48_Parameter_review.py", "Parameter review", "🔍"),
-    "T39": ("pages/T39_PBEV_import.py", "PBEV import", "⛽"),
+    "T39": ("pages/T39_PBEV_import.py", "PBEV INMETRO import", "⛽"),
     "T40": ("pages/T40_FENABRAVE_import.py", "FENABRAVE import", "📥"),
     "T42": ("pages/T42_Weighted_references.py", "Concept vehicles and weighted references", "⚖"),
 }

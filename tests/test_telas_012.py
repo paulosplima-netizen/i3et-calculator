@@ -41,9 +41,12 @@ def test_t39_mostra_a_edicao_e_o_vinculo():
     ed = at.dataframe[0].value
     assert ed["Edition ID"].tolist() == ["PBEV2026"] and int(ed["Records"].iloc[0]) == 843
     assert ed["Title"].iloc[0] == "PBEV 2026 (tabela do modelo i3ET em Excel)"
+    assert ed["Adopted in the app"].tolist() == ["Yes"]                # decisao de 06/12
+    assert not any(b.key == "pbev_adopt" for b in at.button)          # ja e a adotada
     assert ed["Market vehicles associated"].iloc[0] == "92 of 148"
     assoc = at.dataframe[2].value
-    assert list(assoc.columns) == ["Market vehicle", "Powertrain", "PBEV record", "Origin",
+    assert list(assoc.columns) == ["Market vehicle", "Powertrain", "PBEV INMETRO record",
+                                   "Origin",
                                    "Similarity", "Alert", "Note"]
     alertas = assoc[assoc["Alert"] != ""]["Market vehicle"].tolist()
     assert {"HONDA CITY", "GWM HAVAL H6", "TOYOTA RAV4"} <= set(alertas)  # da planilha
@@ -72,7 +75,7 @@ def test_t39_escolha_do_registro_lista_os_compativeis_primeiro():
     at.selectbox(key="pbev_mv").set_value(8).run()                     # FIAT ARGO (ICEV)
     assert not at.exception, at.exception
     registro = at.selectbox(key="pbev_rec_8")
-    assert registro.options[0].startswith("— no PBEV record")
+    assert registro.options[0].startswith("— no PBEV INMETRO record")
     assert "ARGO" in registro.options[1] and "Combustão" in registro.options[1]
     assert not any("Elétrico" in o for o in registro.options[1:])     # so compativeis
 
@@ -81,6 +84,7 @@ def test_t40_lista_os_111_modelos_e_os_ajustados():
     at = _abrir("T40_FENABRAVE_import", master_ok=True)
     assert not at.exception, at.exception
     assert at.dataframe[0].value["Adopted"].tolist() == ["Yes"]      # Sim/Nao, nao 1/0
+    assert at.dataframe[0].value["Adopted in the app"].tolist() == ["Yes"]
     tot = at.dataframe[1].value                       # semitotais do boletim x adotado
     assert tot["Units (source)"].tolist() == [1872220, 552062, 2424282]
     assert tot["Units (adopted)"].tolist() == [1872219, 552062, 2424281]

@@ -9,7 +9,8 @@
 - Gravação de edições novas do PBEV pela T39 (todos os registros, inclusive repetidos; decisões 6 a 8 do `docs/11` resolvidas).
 - `P36`, `P28`, `P55`, `P50` e `P73` passam a editoriais (fora do `ParamBaseHash`), como as da FENABRAVE: nenhuma conta as lê.
 - Biblioteca do PBEV na T39: toda tabela importada é gravada com título editável (`P36.TitlePBE`) e aparece na biblioteca mesmo com as associações incompletas; a associação da tabela anterior vale como recomendação para a nova (origem `Previous`), com alerta quando a versão ou o modelo sumiu ou a propulsão não serve (`P73.AlertLink`).
-- Núcleo `core/market_data.py`, bloco MD12; testes `tests/test_pbev_link.py`.
+- Tabela adotada no aplicativo, explícita, em cada biblioteca (FENABRAVE e PBEV INMETRO; nova `P74_AdoptedEdition`, decisão de 06/12/2026): as da planilha começam adotadas (FEN2025, PBEV2026); tabela importada entra sem ser adotada; botões de adoção na T40 e na T39. Na FENABRAVE, a adotada no aplicativo é sempre a série do seu ano. T39 passa a "PBEV INMETRO import".
+- Núcleo `core/market_data.py`, blocos MD12 e MD13; testes `tests/test_pbev_link.py`.
 
 ## B2e (03/12/2026)
 

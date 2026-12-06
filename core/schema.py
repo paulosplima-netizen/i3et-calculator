@@ -1397,7 +1397,9 @@ EDITORIAL_TABLES = (# 0.12: o dicionario de dados so descreve as tabelas; regene
                     # tabelas (o que entra na conta e o veiculo de mercado, P26/P27). Saem do
                     # hash na mesma versao que a P01.
                     "P36_PBEVEdition", "P28_PBEVRecord", "P55_PBEVRecordValue",
-                    "P50_MarketVehiclePBEV", "P73_PBEVAssociation")
+                    "P50_MarketVehiclePBEV", "P73_PBEVAssociation",
+                    # 0.12 (06/12/2026): a tabela adotada no aplicativo de cada biblioteca
+                    "P74_AdoptedEdition")
 
 #: Tabelas do usuario do B1, pais primeiro.
 USER_TABLES_011 = ["D10_MaintenanceScenario", "D10_Item", "D13_UserRecipe",
@@ -1511,6 +1513,13 @@ CREATE TABLE IF NOT EXISTS P73_PBEVAssociation (
   PRIMARY KEY (IDMV, IDPBE)
 );
 
+CREATE TABLE IF NOT EXISTS P74_AdoptedEdition (
+  Source       TEXT PRIMARY KEY CHECK (Source IN ('FENABRAVE','PBEV')),
+  IDEdition    TEXT NOT NULL,
+  AdoptedAt    TEXT,
+  NotesAdopted TEXT
+);
+
 CREATE TABLE IF NOT EXISTS P70_ReferenceSegment (
   IDRS      INTEGER PRIMARY KEY,
   IDVC      TEXT REFERENCES P29_VehicleCategory(IDVC),
@@ -1528,7 +1537,7 @@ CREATE TABLE IF NOT EXISTS P70_ReferenceSegment (
 PARAM_TABLES_012 = ["P48_MarketSalesEdition", "P47_MarketSales", "P60_FleetLicensingTotal",
                     "P70_ReferenceSegment", "P71_FleetEstimate", "P72_FleetLicensingByPowertrain"]
 #: Tabelas do B2 gravadas so pelo master (nao recarregadas de CSV por tools/load_b2.py).
-MASTER_TABLES_012 = ["P73_PBEVAssociation"]
+MASTER_TABLES_012 = ["P73_PBEVAssociation", "P74_AdoptedEdition"]
 TABLES_012 = PARAM_TABLES_012 + MASTER_TABLES_012
 
 

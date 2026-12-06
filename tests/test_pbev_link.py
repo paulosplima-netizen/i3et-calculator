@@ -196,3 +196,47 @@ def test_biblioteca_e_titulo_editavel(copia):
     assert md.pbev_editions(copia)[0]["Title"] == "PBEV 2027 — versão de agosto"
     with pytest.raises(ValueError):
         md.rename_pbev_edition(copia, "PBEV2027", "  ")
+
+
+# --------------------------------------------------------------------------
+# Tabela adotada no aplicativo (P74, decisao de 06/12/2026)
+# --------------------------------------------------------------------------
+def test_adotadas_da_planilha_na_base(conn):
+    assert md.adopted_in_app(conn, "PBEV") == "PBEV2026"
+    assert md.adopted_in_app(conn, "FENABRAVE") == "FEN2025"
+    assert md.adopted_edition(conn) == "FEN2025"
+    assert "P74_AdoptedEdition" in schema.EDITORIAL_TABLES
+
+
+def test_tabela_importada_nao_e_adotada_e_o_master_adota(copia):
+    lidos = _como_lidos(copia)[:20]
+    md.save_pbev_edition(copia, "PBEV2027", 2027, lidos)
+    assert md.adopted_in_app(copia, "PBEV") == "PBEV2026"            # importar nao adota
+    hash_antes = schema.param_base_hash(copia)
+    md.adopt_in_app(copia, "PBEV", "PBEV2027")
+    assert md.adopted_in_app(copia, "PBEV") == "PBEV2027"
+    assert schema.param_base_hash(copia) == hash_antes
+    with pytest.raises(ValueError):
+        md.adopt_in_app(copia, "PBEV", "NAO_EXISTE")
+
+
+def test_recomendacao_parte_da_tabela_adotada_e_nao_da_mais_recente(copia):
+    lidos = _como_lidos(copia)
+    md.save_pbev_edition(copia, "PBEV2027", 2027, lidos[:50])      # mais recente, quase vazia
+    md.save_pbev_edition(copia, "PBEV2028", 2028, lidos)
+    previos = copia.execute("SELECT COUNT(*) FROM P73_PBEVAssociation WHERE IDPBE = "
+                            "'PBEV2028' AND LinkOrigin = 'Previous'").fetchone()[0]
+    assert previos == 92                         # vieram da PBEV2026 (a adotada), nao da 2027
+
+
+def test_fenabrave_adotada_no_app_e_a_serie_do_ano(copia):
+    copia.execute("INSERT INTO P48_MarketSalesEdition (IDMSE, SourceName, SourceMSE, "
+                  "PeriodKind, PeriodStart, PeriodEnd, IsAdopted) SELECT 'FEN2025_06', "
+                  "SourceName, SourceMSE, PeriodKind, PeriodStart, '2025-06', 0 FROM "
+                  "P48_MarketSalesEdition WHERE IDMSE = 'FEN2025'")
+    md.adopt_edition(copia, "FEN2025_06")                 # troca a serie de 2025
+    assert md.adopted_in_app(copia, "FENABRAVE") == "FEN2025_06"
+    md.adopt_in_app(copia, "FENABRAVE", "FEN2025")         # e volta, pelo botao do app
+    assert md.adopted_in_app(copia, "FENABRAVE") == "FEN2025"
+    assert dict(copia.execute("SELECT IDMSE, IsAdopted FROM P48_MarketSalesEdition")) == \
+        {"FEN2025": 1, "FEN2025_06": 0}

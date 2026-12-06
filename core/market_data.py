@@ -12,6 +12,7 @@ Blocos:
     MD5  referencia ponderada por segmento (C33)
     MD6  cobertura contra o total da ANFAVEA (P60)
     MD12 associacao veiculo de mercado x registro do PBEV (P73) e gravacao de edicoes do PBEV
+    MD13 tabela adotada no aplicativo de cada biblioteca (P74)
 """
 
 from __future__ import annotations
@@ -871,15 +872,27 @@ def adopt_edition(conn: sqlite3.Connection, idmse: str) -> None:
                      (idmse,)).fetchone()
     if r is None:
         raise ValueError(f"edition {idmse} not found")
+    no_app = adopted_in_app(conn, "FENABRAVE")
+    mesmo_ano = no_app and conn.execute(
+        "SELECT substr(PeriodEnd,1,4) = ? FROM P48_MarketSalesEdition WHERE IDMSE = ?",
+        (r[0][:4], no_app)).fetchone()
     conn.execute("UPDATE P48_MarketSalesEdition SET IsAdopted = 0 WHERE substr(PeriodEnd,1,4) = ?",
                  (r[0][:4],))
     conn.execute("UPDATE P48_MarketSalesEdition SET IsAdopted = 1 WHERE IDMSE = ?", (idmse,))
+    if mesmo_ano and mesmo_ano[0]:
+        # a adotada no aplicativo era a serie deste ano: passa a ser a nova
+        _grava_adotada(conn, "FENABRAVE", idmse)
     conn.commit()
 
 
 def adopted_edition(conn: sqlite3.Connection, year: int | None = None) -> str | None:
-    """Edicao adotada da FENABRAVE: a do `year`; sem ele, a do ultimo ano completo (acumulado
-    ate dezembro) e, se nao houver, a mais recente (decisao 11)."""
+    """Edicao adotada da FENABRAVE: a do `year`; sem ele, a adotada no aplicativo (P74,
+    decisao de 06/12/2026) e, se nao houver, a do ultimo ano completo (acumulado ate
+    dezembro) ou a mais recente (decisao 11)."""
+    if year is None:
+        explicita = adopted_in_app(conn, "FENABRAVE")
+        if explicita:
+            return explicita
     if year is not None:
         r = conn.execute("SELECT IDMSE FROM P48_MarketSalesEdition WHERE IsAdopted = 1 AND "
                          "substr(PeriodEnd,1,4) = ?", (str(year),)).fetchone()
@@ -1302,13 +1315,17 @@ def carry_over(conn: sqlite3.Connection, idpbe: str, anterior: str) -> list[dict
 
 def write_suggestions(conn: sqlite3.Connection, idpbe: str) -> int:
     """Grava recomendacoes so para os veiculos ainda sem associacao na edicao; nunca troca uma
-    associacao existente. Primeiro a da edicao anterior (origem 'Previous', com alerta quando
-    nao faz sentido); depois, para os demais, a sugestao por semelhanca ('Suggested').
-    Devolve quantas gravou."""
+    associacao existente. Primeiro a da tabela adotada no aplicativo (ou, sem ela, a da edicao
+    anterior), com origem 'Previous' e alerta quando nao faz sentido; depois, para os
+    demais, a sugestao por semelhanca ('Suggested'). Devolve quantas gravou."""
     feitas = {r[0] for r in conn.execute(
         "SELECT IDMV FROM P73_PBEVAssociation WHERE IDPBE = ?", (idpbe,))}
     n = 0
-    anterior = previous_edition(conn, idpbe)
+    adotada = adopted_in_app(conn, "PBEV")
+    tem = adotada and adotada != idpbe and conn.execute(
+        "SELECT 1 FROM P73_PBEVAssociation WHERE IDPBE = ? AND IDPBR IS NOT NULL",
+        (adotada,)).fetchone()
+    anterior = adotada if tem else previous_edition(conn, idpbe)
     if anterior:
         for c in carry_over(conn, idpbe, anterior):
             if c["IDMV"] not in feitas:
@@ -1395,3 +1412,69 @@ def rename_pbev_edition(conn: sqlite3.Connection, idpbe: str, titulo: str) -> No
     if conn.execute("UPDATE P36_PBEVEdition SET TitlePBE = ? WHERE IDPBE = ?",
                     (titulo.strip(), idpbe)).rowcount != 1:
         raise ValueError(f"edicao {idpbe} nao encontrada")
+
+
+# --------------------------------------------------------------------------
+# BLOCO MD13 -- tabela adotada no aplicativo (decisao de 06/12/2026)
+#   Cada biblioteca (FENABRAVE e PBEV INMETRO) tem uma tabela adotada no
+#   aplicativo, gravada de forma explicita em P74 pelo master (T40 e T39). Uma
+#   tabela importada entra na biblioteca sem ser adotada. A FENABRAVE guarda
+#   ainda a serie de cada ano (P48.IsAdopted); a adotada no aplicativo e sempre
+#   a serie do seu ano. A do PBEV INMETRO e a referencia das recomendacoes da
+#   proxima importacao; quando o M3 existir, e dela que o consumo sera lido.
+#   Le/Grava: P74 (e P48.IsAdopted, pela FENABRAVE)
+# --------------------------------------------------------------------------
+SOURCES = ("FENABRAVE", "PBEV")
+
+
+def adopted_in_app(conn: sqlite3.Connection, fonte: str) -> str | None:
+    """Identificador da tabela adotada no aplicativo para a biblioteca `fonte`, ou None."""
+    try:
+        r = conn.execute("SELECT IDEdition FROM P74_AdoptedEdition WHERE Source = ?",
+                         (fonte,)).fetchone()
+    except sqlite3.OperationalError:          # base anterior a P74
+        return None
+    return r[0] if r else None
+
+
+def _grava_adotada(conn: sqlite3.Connection, fonte: str, ident: str,
+                   nota: str | None = None) -> None:
+    from datetime import datetime
+    conn.execute("INSERT INTO P74_AdoptedEdition (Source, IDEdition, AdoptedAt, NotesAdopted) "
+                 "VALUES (?,?,?,?) ON CONFLICT (Source) DO UPDATE SET IDEdition = "
+                 "excluded.IDEdition, AdoptedAt = excluded.AdoptedAt, NotesAdopted = "
+                 "excluded.NotesAdopted",
+                 (fonte, ident, datetime.now().isoformat(timespec="seconds"), nota))
+
+
+def adopt_in_app(conn: sqlite3.Connection, fonte: str, ident: str,
+                 nota: str | None = None) -> None:
+    """Adota a tabela `ident` no aplicativo. Na FENABRAVE, ela passa tambem a ser a serie do
+    seu ano (as outras do mesmo ano ficam como historico)."""
+    if fonte not in SOURCES:
+        raise ValueError(f"biblioteca invalida: {fonte}")
+    tabela, chave = (("P48_MarketSalesEdition", "IDMSE") if fonte == "FENABRAVE"
+                     else ("P36_PBEVEdition", "IDPBE"))
+    if not conn.execute(f"SELECT 1 FROM {tabela} WHERE {chave} = ?", (ident,)).fetchone():
+        raise ValueError(f"a tabela {ident} nao esta na biblioteca {fonte}")
+    _grava_adotada(conn, fonte, ident, nota)
+    if fonte == "FENABRAVE":
+        adopt_edition(conn, ident)              # tambem faz o commit
+    else:
+        conn.commit()
+
+
+def seed_adopted(conn: sqlite3.Connection) -> int:
+    """Grava a adotada de cada biblioteca que ainda nao tem: FENABRAVE, a da regra anterior
+    (ultimo ano completo); PBEV INMETRO, a tabela da planilha (PBEV2026)."""
+    n = 0
+    if adopted_in_app(conn, "FENABRAVE") is None:
+        ed = adopted_edition(conn)
+        if ed:
+            _grava_adotada(conn, "FENABRAVE", ed, "tabela do modelo i3ET em Excel")
+            n += 1
+    if adopted_in_app(conn, "PBEV") is None and conn.execute(
+            "SELECT 1 FROM P36_PBEVEdition WHERE IDPBE = 'PBEV2026'").fetchone():
+        _grava_adotada(conn, "PBEV", "PBEV2026", "tabela do modelo i3ET em Excel")
+        n += 1
+    return n

@@ -44,6 +44,8 @@ def main(argv: list[str]) -> int:
         print(f"   {tabela:28s} {n:5d}")
     print(f"   {'P73_PBEVAssociation':28s} {md.seed_workbook_associations(conn):5d} "
           "(associacoes da planilha acrescentadas)")
+    print(f"   {'P74_AdoptedEdition':28s} {md.seed_adopted(conn):5d} "
+          "(tabelas adotadas no aplicativo acrescentadas)")
     conn.execute("UPDATE P36_PBEVEdition SET TitlePBE = 'PBEV 2026 (tabela do modelo i3ET "
                  "em Excel)' WHERE IDPBE = 'PBEV2026' AND TitlePBE IS NULL")
     conn.commit()

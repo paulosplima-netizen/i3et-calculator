@@ -25,15 +25,22 @@ master.require_master("FENABRAVE import")
 st.caption("Source: FENABRAVE, Informativo Emplacamentos. Cite the source and the period "
            "whenever these data are used.")
 with master.reference_conn() as conn:
+    no_app = md.adopted_in_app(conn, "FENABRAVE")
     ed = pd.read_sql_query(
-        "SELECT IDMSE AS Edition, PeriodKind AS Kind, PeriodStart AS Start, PeriodEnd AS End, "
+        "SELECT IDMSE AS Edition, "
+        "CASE WHEN IDMSE = ? THEN 'Yes' ELSE 'No' END AS [Adopted in the app], "
+        "PeriodKind AS Kind, PeriodStart AS Start, PeriodEnd AS End, "
         "EditionRef AS Bulletin, RecordCount AS Records, "
         "CASE WHEN IsAdopted = 1 THEN 'Yes' ELSE 'No' END AS Adopted "
-        "FROM P48_MarketSalesEdition", conn)
+        "FROM P48_MarketSalesEdition", conn, params=(no_app,))
 with master.reference_conn() as conn_tot:
     quadro_edicoes = pd.DataFrame(md.edition_totals(conn_tot))
 st.subheader("Editions in the reference base")
 st.dataframe(ed, hide_index=True, use_container_width=True)
+st.caption(f"Adopted in the application: **{no_app or 'none'}** (decision of 06/12/2026). "
+           "It is the weighting the application uses by default (T42). \"Adopted\" marks the "
+           "series of each year; the edition adopted in the application is always the series "
+           "of its year. An imported bulletin enters the library without being adopted.")
 st.caption("Totals by class: the bulletin subtotals (left) × the units adopted by the model "
            "(right). A difference means the model departs from the bulletin.")
 st.dataframe(quadro_edicoes, hide_index=True, use_container_width=True)
@@ -47,6 +54,10 @@ nomes_ed = list(rotulos)
 escolhida = st.selectbox("Bulletin", nomes_ed,
                          index=nomes_ed.index(adotada) if adotada else 0, key="fen_stored")
 idmse = rotulos[escolhida]
+if idmse != no_app and st.button(f"Adopt {idmse} in the application", key="fen_adopt_app"):
+    with master.reference_write_conn() as wconn:
+        md.adopt_in_app(wconn, "FENABRAVE", idmse)
+    st.rerun()
 if ed.loc[ed["Edition"] == idmse, "Adopted"].iloc[0] == "Yes":
     st.caption("This bulletin is the one adopted for its year: it is the weighting used by the "
                "reference vehicles (T42).")
