@@ -204,8 +204,8 @@ Uma linha por receita de `P15` (68: 56 GREET, 6 BISD, 6 PBP_BISD), vinda das col
 | I41 | O ajuste reparte só a diferença entre A e B pela parcela `s` (0 a 1); sem transferência de massa | código |
 | I42 | O ajuste de massa altera massa e GEE do grupo recomposto | código |
 | I43 | Massa declarada ausente → sem Δ, nunca Δ = 0 | código |
-| I44 | Modelo de bateria do usuário fecha cada grupo em 1 | código |
-| I45 | Bateria genérica não admite composição | banco |
+| I61 | Modelo de bateria do usuário fecha cada grupo em 1 (era I44 até 06/12/2026; renumerada porque I44 é a regra da calibração de massa) | código |
+| I62 | Bateria genérica não admite composição (era I45 até 06/12/2026; renumerada porque I45 é a regra da calibração de massa) | banco |
 | I46 | Montagem `process` reconcilia com `from_EF` (relatório, não bloqueia) | teste |
 | I47 | A versão de montagem é escolha da análise; mudar cria nova rodada | código |
 | I48 | `Published` não é editável; `Typed` (da base, alterada só no projeto) e `Own` registram toda alteração em `D19` | código |

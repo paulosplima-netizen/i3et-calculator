@@ -2,8 +2,8 @@
 
 Read-only for the reference records. You can make an editable copy of a battery
 model (prefix UB-) or of an assembly version (prefix UA-). A battery draft whose
-groups do not close on 1 (or 0) cannot be used (I44). Generic batteries have no
-composition (I45): mass = control parameter × power or energy.
+groups do not close on 1 (or 0) cannot be used (I61). Generic batteries have no
+composition (I62): mass = control parameter × power or energy.
 """
 
 from __future__ import annotations

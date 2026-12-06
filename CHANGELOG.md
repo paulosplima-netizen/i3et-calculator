@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Regras de integridade: o par do modelo de bateria do usuário passa de I44 e I45 para I61 e I62 (`docs/09`, `core/user_assets.py`, T46). I44 e I45 ficam só com a calibração de massa, como no código, nos testes e no Manual do motor de cálculo. Nenhum resultado muda.
+
 ## 0.12.0 - Bloco B2 (imports, market data and reference vehicles) — 06/12/2026
 
 DOI: [10.5281/zenodo.24892740](https://doi.org/10.5281/zenodo.24892740).

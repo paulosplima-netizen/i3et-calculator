@@ -1,6 +1,6 @@
 # Inventário de tabelas do aplicativo i3ET Calculator
 
-**Gerado por** `tools/doc_inventory.py` · **SCHEMA_VERSION no código** 0.12 · **código** 36d0458 2026-12-06 · **data** 2026-12-06
+**Gerado por** `tools/doc_inventory.py` · **SCHEMA_VERSION no código** 0.12 · **código** d06e515 2026-12-06 · **data** 2026-12-06
 
 Este documento unifica os dicionários de dados por fase (`docs/02`, `docs/07`, `docs/09` e `docs/11`). Não é escrito à mão: é gerado do esquema que o próprio aplicativo cria, por isso mostra a composição atual de cada tabela, com as colunas acrescentadas nas versões 0.10, 0.11 e 0.12. As regras e equações detalhadas continuam nos dicionários por fase e na especificação funcional. Refazer a cada versão publicada (§8.1 de `docs/04`).
 

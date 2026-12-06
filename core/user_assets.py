@@ -40,7 +40,7 @@ def _new_id(conn, ident, prefix, tabelas) -> str:
 
 # --------------------------------------------------------------------------
 # BLOCO UA1 -- bateria
-#   I44: cada grupo fecha em 1 (1e-6) ou e todo zero; so material entra na soma.
+#   I61: cada grupo fecha em 1 (1e-6) ou e todo zero; so material entra na soma.
 # --------------------------------------------------------------------------
 def copy_battery(conn: sqlite3.Connection, ident: str, base_id: str, name: str,
                  author: str = "") -> None:
