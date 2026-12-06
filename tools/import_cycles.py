@@ -190,6 +190,9 @@ NEW_PARAMS = [
      "Test load added to vehicle mass (NBR 6601 / FTP-75: 300 lb), same for all powertrains",
      "kg", "M4 P78 (digitado; nota R78: a NBR 6601 (FTP-75) soma 300 lb (136 kg) a todas as "
      "motorizacoes; forma Standard da massa adicional)"),
+    ("M4P160", "M4!P160", "PET", "X",
+     "Series hybrid (SHEV) auxiliary systems as a share of the conventional vehicle's", "-",
+     "M4 P160 (digitado; W160 = P160 x V160)"),
     ("M4U75", "M4!U75", "PET", "E", "Fuel tank volume: ICEV", "liters",
      "M4 U75 (digitado: capacidade media brasileira do tanque; forma Separate)"),
     ("M4V75", "M4!V75", "PET", "E", "Fuel tank volume: HEV", "liters", "M4 V75 (= U75)"),
@@ -237,7 +240,7 @@ def new_params(wb) -> list[dict]:
         wb.grid("i3ET Control Panel")
     valor = {"M4W73": m4[(73, 23)], "M4P42": m4[(42, 16)], "M4P67": m4[(67, 16)],
              "M4P78": m4[(78, 16)], "M3E47": m3[(47, 5)], "M3E48": m3[(48, 5)],
-             "CPV35": cp[(35, 22)]}
+             "CPV35": cp[(35, 22)], "M4P160": m4[(160, 16)]}
     for col, n in (("U", 21), ("V", 22), ("W", 23), ("X", 24), ("Y", 25)):
         valor[f"M4{col}75"] = m4[(75, n)]
     modulo = {"M3E47": "M3", "M3E48": "M3"}

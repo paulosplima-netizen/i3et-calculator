@@ -11,7 +11,7 @@ Referência de validação: `LCA_LV_i3ET_20261119.xlsx`. Fixtures: `tools/import
 
 | Bloco | Tabelas | Entram no `ParamBaseHash` |
 |---|---|---|
-| S17 parâmetros | `P37`, `P38`, `P39`, `P40` e 19 linhas novas em `P30` | Sim (o cálculo os lê) |
+| S17 parâmetros | `P37`, `P38`, `P39`, `P40` e 20 linhas novas em `P30` | Sim (o cálculo os lê) |
 | S18 resultados | `C17` a `C22`, por rodada congelada | Não (resultados) |
 
 Próximos números livres depois do B3: P75, D23, C36, R54, I71.
@@ -20,7 +20,7 @@ Próximos números livres depois do B3: P75, D23, C36, R54, I71.
 
 ## 2. Parâmetros novos em `P30_ControlParam`
 
-Decisão do autor (06/12/2026): todo fator do M3 é **parâmetro escolhido**, editável na T04 e por perfil (`D08`), nunca um valor fixo no código. Doze valores estavam digitados fora do bloco X:Z do Control Panel; entram como linhas de `P30` (arquivo `data/csv/fase_a/P30_ControlParam.energia.csv`), com o código `IDCP` dizendo a guia e a célula de origem. Outros sete não têm célula na planilha: são os da forma separada da massa adicional (§2.1), com `Cell` = "Aplicativo (B3)".
+Decisão do autor (06/12/2026): todo fator do M3 é **parâmetro escolhido**, editável na T04 e por perfil (`D08`), nunca um valor fixo no código. Treze valores estavam digitados fora do bloco X:Z do Control Panel; entram como linhas de `P30` (arquivo `data/csv/fase_a/P30_ControlParam.energia.csv`), com o código `IDCP` dizendo a guia e a célula de origem. Outros sete não têm célula na planilha: são os da forma separada da massa adicional (§2.1), com `Cell` = "Aplicativo (B3)".
 
 | IDCP | Origem | Nome | Unidade | Padrão |
 |---|---|---|---|---|
@@ -31,6 +31,7 @@ Decisão do autor (06/12/2026): todo fator do M3 é **parâmetro escolhido**, ed
 | `M4U75` a `M4Y75` | M4 U75:Y75 | Fuel tank volume: ICEV, HEV, SHEV, PHEV, SPHEV (um parâmetro por motorização; o BEV não tem tanque) | L | 50 |
 | `M3E47` | M3 E47 | NBR combined cycle: urban share (NBR 6601) | % | 0,55 |
 | `M3E48` | M3 E48 | EPA combined cycle: urban share (FTP-75) | % | 0,55 |
+| `M4P160` | M4 P160 | Series hybrid auxiliary systems as a share of the conventional vehicle's | – | 0,8 |
 | `CPV35` | Control Panel V35 | Engine displacement threshold (GE Compact below, GE at or above) | L | 1,4 |
 
 ### 2.1 Massa adicional em operação: motorista e combustível

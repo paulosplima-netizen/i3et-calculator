@@ -3,6 +3,7 @@ M4W73;M4!W73;PET;E;HEV and SHEV Energy Battery (not sized by range);kWh;0;2.3;;;
 M4P42;M4!P42;PET;E;HEV electric motor power / ICE power;-;0;0.5;;;;;;;;;"i3ET LCA_LV_i3ET_20261119.xlsx, M4 P42 (digitado; V72 = V71 x P42)";M3
 M4P67;M4!P67;PET;X;Idle fuel energy per engine displacement;MJ/(h.liter);0;16;;;;;;;;;"i3ET LCA_LV_i3ET_20261119.xlsx, M4 P67 (digitado; linha 67, energia em marcha lenta)";M3
 M4P78;M4!P78;PET;E;Test load added to vehicle mass (NBR 6601 / FTP-75: 300 lb), same for all powertrains;kg;0;136;;;;;;;;;"i3ET LCA_LV_i3ET_20261119.xlsx, M4 P78 (digitado; nota R78: a NBR 6601 (FTP-75) soma 300 lb (136 kg) a todas as motorizacoes; forma Standard da massa adicional)";M3
+M4P160;M4!P160;PET;X;Series hybrid (SHEV) auxiliary systems as a share of the conventional vehicle's;-;0;0.8;;;;;;;;;"i3ET LCA_LV_i3ET_20261119.xlsx, M4 P160 (digitado; W160 = P160 x V160)";M3
 M4U75;M4!U75;PET;E;Fuel tank volume: ICEV;liters;0;50;;;;;;;;;"i3ET LCA_LV_i3ET_20261119.xlsx, M4 U75 (digitado: capacidade media brasileira do tanque; forma Separate)";M3
 M4V75;M4!V75;PET;E;Fuel tank volume: HEV;liters;0;50;;;;;;;;;i3ET LCA_LV_i3ET_20261119.xlsx, M4 V75 (= U75);M3
 M4W75;M4!W75;PET;E;Fuel tank volume: SHEV;liters;0;50;;;;;;;;;i3ET LCA_LV_i3ET_20261119.xlsx, M4 W75 (= U75);M3
