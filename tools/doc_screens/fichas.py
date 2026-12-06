@@ -161,26 +161,26 @@ F = {
     tem="—", acr="Tela inteira (21/11), a partir do artefato “I3et Parametros Expert”.", falta="—",
     docs="EspecificacaoPainelDeParametros_20261121h; docs/09 (P64–P69)."),
 "T39": dict(
-    fin="Só para o Master: edições do PBEV/INMETRO na base e comparação de uma edição nova (PDF) com a da base. Não grava.",
+    fin="Só para o Master: a biblioteca do PBEV INMETRO (as tabelas gravadas na base, uma adotada no aplicativo), a tabela escolhida no modo compacto ou com todas as colunas, a associação de cada veículo de mercado a um registro da tabela e a importação de uma tabela nova (PDF do Inmetro), comparada com a escolhida e gravada na biblioteca.",
     sit="Segue o protótipo com acréscimos",
     tem="Importação do PBEV e edições publicadas.",
-    acr="Leitura direta do PDF do Inmetro (22/11); quadro de adicionados, removidos e alterados.",
-    falta="Importar a edição nova para a base: o protótipo prevê a importação; hoje a tela só compara; a gravação de edições do PBEV não entrou no B2 e a carga é feita por `tools/import_pbev.py`.",
-    docs="EspecificacaoB2_ImportacoesEVeiculos_20261123c; docs/11."),
+    acr="Leitura direta do PDF do Inmetro (22/11); biblioteca com título editável e tabela adotada no aplicativo (P74, 06/12); seis colunas ou todas; associação veículo de mercado × registro (P73): sugestão por semelhança entre registros de propulsão compatível, recomendação a partir da tabela adotada com alerta, escolha do Master (03/12); quadro de adicionados, removidos e alterados com o consumo da base e do arquivo.",
+    falta="—",
+    docs="EspecificacaoB2_ImportacoesEVeiculos_20261206a; docs/11 (4f)."),
 "T40": dict(
-    fin="Só para o Master: edição de licenciamentos na base (P48, P47) e importação de um boletim da FENABRAVE, com divisão por motorização, conferência dos totais e gravação da edição.",
+    fin="Só para o Master: a biblioteca de boletins da FENABRAVE (P48, P47), com a série de cada ano e o boletim adotado no aplicativo, e a importação de um boletim novo, com divisão por motorização, conferência dos totais e gravação da edição.",
     sit="Segue o protótipo com acréscimos",
     tem="Importação da FENABRAVE e edições publicadas.",
-    acr="Divisão de cada modelo por motorização com origem (Reported, Previous, PBEV, Master, Base); quadro boletim × adotado por classe; modelos fora do catálogo; exportação em Excel.",
-    falta="—",
-    docs="EspecificacaoB2_ImportacoesEVeiculos_20261123c; docs/12 (roteiro de teste)."),
+    acr="Divisão de cada modelo por motorização com origem (Reported, Previous, PBEV, Master, Base); quadro boletim × adotado por classe; modelos fora do catálogo incluídos como pendentes; boletim adotado no aplicativo (P74, 06/12); exportação em Excel.",
+    falta="Editor do boletim (corrigir valores, religar, excluir e inserir linhas), planejado no Monday.",
+    docs="EspecificacaoB2_ImportacoesEVeiculos_20261206a; docs/12 (roteiro de teste)."),
 "T42": dict(
     fin="Veículos de referência ponderados por categoria (C33), com os segmentos que compõem cada referência, os níveis de cobertura do mercado e a comparação com a planilha.",
     sit="Segue o protótipo com acréscimos",
     tem="Referências SELEÇÃO da planilha.",
     acr="Três níveis de cobertura (referências, ranking 50+50, total FENABRAVE); segmentos editáveis pelo Master com restauração; veículos de mercado mais próximos da referência; exportação Excel planilha × recálculo.",
     falta="Aba “My concept vehicles” (veículos-conceito do usuário).",
-    docs="EspecificacaoB2_ImportacoesEVeiculos_20261123c; docs/11."),
+    docs="EspecificacaoB2_ImportacoesEVeiculos_20261206a; docs/11."),
 }
 
 # Telas do plano (Monday) que ainda não existem no aplicativo

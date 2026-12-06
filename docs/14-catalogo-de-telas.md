@@ -1,6 +1,6 @@
 # Catálogo de telas do aplicativo i3ET Calculator
 
-**Gerado por** `tools/doc_screens/` · **código** 5ae73da 2026-11-24 · **data** 2026-12-02 · **telas em uso:** 26 · **referência de interface:** Interfaces Revisadas para o i3ET_T01-T46_20261116
+**Gerado por** `tools/doc_screens/` · **código** 36d0458 2026-12-06 · **data** 2026-12-06 · **telas em uso:** 26 · **referência de interface:** Interfaces Revisadas para o i3ET_T01-T46_20261116
 
 Este catálogo documenta as telas **como estão no aplicativo**, uma ficha por tela, e compara cada uma com a tela revisada que é a especificação-alvo desde 16/11/2026. Ele substitui, para as telas em uso, a descrição das sete telas da 0.9.0 no §4 de `docs/04` e completa as descrições por fase (`docs/06` §8 e as especificações do B1 e do B2), que registram como cada tela foi especificada, e não como ficou.
 
@@ -37,7 +37,7 @@ Este catálogo documenta as telas **como estão no aplicativo**, uma ficha por t
 | Auxiliary Data | [T15 · Emission factors](#t15) | `pages/T15_Emission_factors.py` | T15 — Emission factors | Segue o protótipo com acréscimos |
 | Auxiliary Data | [T46 · Battery and assembly](#t46) | `pages/T46_Battery_assembly.py` | T46 · Battery and assembly | Segue o protótipo com acréscimos |
 | Auxiliary Data | [T48 · Parameter review](#t48) | `pages/T48_Parameter_review.py` | — | Nova, sem protótipo |
-| Auxiliary Data | [T39 · PBEV import](#t39) | `pages/T39_PBEV_import.py` | T39 · PBEV import | Segue o protótipo com acréscimos |
+| Auxiliary Data | [T39 · PBEV INMETRO import](#t39) | `pages/T39_PBEV_import.py` | T39 · PBEV import | Segue o protótipo com acréscimos |
 | Auxiliary Data | [T40 · FENABRAVE import](#t40) | `pages/T40_FENABRAVE_import.py` | T40 · FENABRAVE import | Segue o protótipo com acréscimos |
 | Auxiliary Data | [T42 · Concept vehicles and weighted references](#t42) | `pages/T42_Weighted_references.py` | T42 · Weighted references | Segue o protótipo com acréscimos |
 | Help and export | [T07 · Equations & glossary](#t07) | `pages/T07_Equations_and_glossary.py` | Equations and glossary | Simplificada em relação ao protótipo |
@@ -116,7 +116,7 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 
 #### T02
 
-**T02 · Vehicle picker** · menu Home · arquivo `pages/T02_Vehicle_picker.py` (42 linhas)
+**T02 · Vehicle picker** · menu Home · arquivo `pages/T02_Vehicle_picker.py` (43 linhas)
 
 **Finalidade.** Catálogo dos 154 veículos de mercado (P26) com filtros de motorização, carroceria, porte e busca; escolhe o ICEV de referência (EC) ou os casos da comparação livre (FC) e devolve a escolha à T03.
 
@@ -148,7 +148,7 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 
 #### T03
 
-**T03 · Project Configuration** · menu Home · arquivo `pages/T03_Project_configuration.py` (132 linhas)
+**T03 · Project Configuration** · menu Home · arquivo `pages/T03_Project_configuration.py` (134 linhas)
 
 **Finalidade.** Configuração da análise: modo (EC ou FC), categoria e referência, combustível, norma, curva de distância, versões (fatores, massa, montagem), perfil de parâmetros, regra de potência combinada, receita por caso e fatores de uso combinado de HEV e PHEV.
 
@@ -850,9 +850,9 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 
 #### T39
 
-**T39 · PBEV import** · menu Auxiliary Data · arquivo `pages/T39_PBEV_import.py` (68 linhas) · **só Master**
+**T39 · PBEV INMETRO import** · menu Auxiliary Data · arquivo `pages/T39_PBEV_import.py` (276 linhas) · **só Master**
 
-**Finalidade.** Só para o Master: edições do PBEV/INMETRO na base e comparação de uma edição nova (PDF) com a da base. Não grava.
+**Finalidade.** Só para o Master: a biblioteca do PBEV INMETRO (as tabelas gravadas na base, uma adotada no aplicativo), a tabela escolhida no modo compacto ou com todas as colunas, a associação de cada veículo de mercado a um registro da tabela e a importação de uma tabela nova (PDF do Inmetro), comparada com a escolhida e gravada na biblioteca.
 
 | Aplicativo (02/12/2026) | Protótipo revisado (16/11/2026) |
 |---|---|
@@ -860,34 +860,53 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 
 **Blocos e controles** (na ordem do código)
 
-- **Editions in the reference base**
-- **Compare a new edition**
-  - Importação de arquivo: “PBEV table (PDF from Inmetro)”
+- **PBEV INMETRO library**
+  - Lista: “PBEV INMETRO table”
+  - Botão: “Adopt this table in the application”
+- Painel recolhível: *Edit the title of this table*
+  - Campo: “Title”
+  - Botão: “Save title”
+  - Caixa: “Show all columns”
+  - Campo: “Filter by brand or model”
+- **Market vehicles × records of this table**
+  - Caixa: “Only vehicles with an alert or without a record”
+  - Botão: “Recommend records for the … vehicles without association”
+  - Lista: “Market vehicle”
+  - Caixa: “List records of any propulsion type”
+  - Lista: “PBEV INMETRO record (most similar first)”
+  - Campo: “Note (optional)”
+  - Botão: “Save association”
+- **Import a new PBEV INMETRO table**
+  - Importação de arquivo: “PBEV INMETRO table (PDF from Inmetro)”
+  - Número: “Year”
+  - Campo: “Version (as published by Inmetro)”
+  - Campo: “Edition ID”
+  - Botão: “Save to the library”
   - Indicador: “Records in the file”
-  - Indicador: “Added vs base”
-  - Indicador: “Removed vs base”
+  - Indicador: “Added”
+  - Indicador: “Removed”
   - Indicador: “Energy use changed”
-- Abas: *Added · Removed · Changed*
+- Abas: *All records in the file · Added · Removed · Changed*
 
-**Tabelas lidas:** P26_MarketVehicle, P36_PBEVEdition, P50_MarketVehiclePBEV
+**Tabelas lidas:** P26_MarketVehicle, P28_PBEVRecord, P36_PBEVEdition, P55_PBEVRecordValue, P73_PBEVAssociation, P74_AdoptedEdition
 
-**Tabelas gravadas:** nenhuma (somente consulta)
+**Tabelas gravadas:** P28_PBEVRecord, P36_PBEVEdition, P48_MarketSalesEdition, P55_PBEVRecordValue, P73_PBEVAssociation, P74_AdoptedEdition
 
 **Comparação com o protótipo — segue o protótipo com acréscimos**
 
 | | |
 |---|---|
 | No protótipo | Importação do PBEV e edições publicadas. |
-| Acrescentado no aplicativo | Leitura direta do PDF do Inmetro (22/11); quadro de adicionados, removidos e alterados. |
-| Do protótipo, ainda não no aplicativo | Importar a edição nova para a base: o protótipo prevê a importação; hoje a tela só compara; a gravação de edições do PBEV não entrou no B2 e a carga é feita por `tools/import_pbev.py`. |
+| Acrescentado no aplicativo | Leitura direta do PDF do Inmetro (22/11); biblioteca com título editável e tabela adotada no aplicativo (P74, 06/12); seis colunas ou todas; associação veículo de mercado × registro (P73): sugestão por semelhança entre registros de propulsão compatível, recomendação a partir da tabela adotada com alerta, escolha do Master (03/12); quadro de adicionados, removidos e alterados com o consumo da base e do arquivo. |
+| Do protótipo, ainda não no aplicativo | — |
 
-**Referências:** EspecificacaoB2_ImportacoesEVeiculos_20261123c; docs/11.
+**Referências:** EspecificacaoB2_ImportacoesEVeiculos_20261206a; docs/11 (4f).
 
 #### T40
 
-**T40 · FENABRAVE import** · menu Auxiliary Data · arquivo `pages/T40_FENABRAVE_import.py` (179 linhas) · **só Master**
+**T40 · FENABRAVE import** · menu Auxiliary Data · arquivo `pages/T40_FENABRAVE_import.py` (287 linhas) · **só Master**
 
-**Finalidade.** Só para o Master: edição de licenciamentos na base (P48, P47) e importação de um boletim da FENABRAVE, com divisão por motorização, conferência dos totais e gravação da edição.
+**Finalidade.** Só para o Master: a biblioteca de boletins da FENABRAVE (P48, P47), com a série de cada ano e o boletim adotado no aplicativo, e a importação de um boletim novo, com divisão por motorização, conferência dos totais e gravação da edição.
 
 | Aplicativo (02/12/2026) | Protótipo revisado (16/11/2026) |
 |---|---|
@@ -896,11 +915,20 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 **Blocos e controles** (na ordem do código)
 
 - **Editions in the reference base**
-- Abas: *All models · Adjusted by the author*
+- **Select a bulletin to view or adjust**
+  - Lista: “Bulletin”
+  - Botão: “Adopt … in the application”
+  - Botão: “Adopt … as the weighting of its year”
+- Abas: *All models · Adjusted by the author · Adjust the units of this bulletin*
+  - Botão: “Save adjusted units to this bulletin”
 - **Match a new bulletin**
   - Importação de arquivo: “FENABRAVE bulletin (PDF or text)”
   - Lista: “Table”
   - Opção: “Show”
+- **Not in the Market Vehicle list**
+  - Caixa: “Select all”
+  - Botão: “Include in the Market Vehicle list”
+- Painel recolhível: *Pending vehicles (…): parameters not filled in yet*
 - **Split by powertrain**
   - Caixa: “Only models with more than one powertrain”
   - Campo: “Edition ID”
@@ -908,19 +936,19 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
   - Botão: “Save edition to the reference base”
   - Download: “Export this split to Excel”
 
-**Tabelas lidas:** P26_MarketVehicle, P47_MarketSales, P48_MarketSalesEdition
+**Tabelas lidas:** P26_MarketVehicle, P47_MarketSales, P48_MarketSalesEdition, P74_AdoptedEdition
 
-**Tabelas gravadas:** P47_MarketSales, P48_MarketSalesEdition
+**Tabelas gravadas:** P26_MarketVehicle, P47_MarketSales, P48_MarketSalesEdition, P74_AdoptedEdition
 
 **Comparação com o protótipo — segue o protótipo com acréscimos**
 
 | | |
 |---|---|
 | No protótipo | Importação da FENABRAVE e edições publicadas. |
-| Acrescentado no aplicativo | Divisão de cada modelo por motorização com origem (Reported, Previous, PBEV, Master, Base); quadro boletim × adotado por classe; modelos fora do catálogo; exportação em Excel. |
-| Do protótipo, ainda não no aplicativo | — |
+| Acrescentado no aplicativo | Divisão de cada modelo por motorização com origem (Reported, Previous, PBEV, Master, Base); quadro boletim × adotado por classe; modelos fora do catálogo incluídos como pendentes; boletim adotado no aplicativo (P74, 06/12); exportação em Excel. |
+| Do protótipo, ainda não no aplicativo | Editor do boletim (corrigir valores, religar, excluir e inserir linhas), planejado no Monday. |
 
-**Referências:** EspecificacaoB2_ImportacoesEVeiculos_20261123c; docs/12 (roteiro de teste).
+**Referências:** EspecificacaoB2_ImportacoesEVeiculos_20261206a; docs/12 (roteiro de teste).
 
 #### T42
 
@@ -950,7 +978,7 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 - **Weighted parameters**
 - **Vehicles in the segments**
 
-**Tabelas lidas:** P26_MarketVehicle, P27_MarketVehicleParam, P29_VehicleCategory, P47_MarketSales, P48_MarketSalesEdition, P54_MarketParam, P59_EquationConstant, P60_FleetLicensingTotal, P70_ReferenceSegment
+**Tabelas lidas:** P26_MarketVehicle, P27_MarketVehicleParam, P29_VehicleCategory, P47_MarketSales, P48_MarketSalesEdition, P54_MarketParam, P59_EquationConstant, P60_FleetLicensingTotal, P70_ReferenceSegment, P74_AdoptedEdition
 
 **Tabelas gravadas:** P70_ReferenceSegment
 
@@ -962,7 +990,7 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 | Acrescentado no aplicativo | Três níveis de cobertura (referências, ranking 50+50, total FENABRAVE); segmentos editáveis pelo Master com restauração; veículos de mercado mais próximos da referência; exportação Excel planilha × recálculo. |
 | Do protótipo, ainda não no aplicativo | Aba “My concept vehicles” (veículos-conceito do usuário). |
 
-**Referências:** EspecificacaoB2_ImportacoesEVeiculos_20261123c; docs/11.
+**Referências:** EspecificacaoB2_ImportacoesEVeiculos_20261206a; docs/11.
 
 ### Menu Help and export
 

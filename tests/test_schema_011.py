@@ -53,7 +53,7 @@ def novo():
 # Um esquema so, por dois caminhos
 # --------------------------------------------------------------------------
 def test_versao_do_esquema_e_011():
-    assert schema.SCHEMA_VERSION == "0.11"
+    assert schema.SCHEMA_VERSION == "0.12"   # 0.12.0: B2 (apply_012)
 
 
 def test_banco_vazio_tem_todas_as_tabelas_da_011(novo):
@@ -81,7 +81,8 @@ def test_colunas_acrescentadas_existem(novo):
 def test_migracao_pode_ser_repetida(migrado):
     assert schema.apply_011(migrado) == []
     assert schema.migrate(migrado) == [] or True        # nao falha
-    assert migrado.execute("SELECT SchemaVersion FROM M03_Project").fetchone()[0] == "0.11"
+    assert migrado.execute("SELECT SchemaVersion FROM M03_Project").fetchone()[0] == \
+        schema.SCHEMA_VERSION
 
 
 def test_migracao_so_acrescenta_dados(tmp_path):
@@ -194,6 +195,6 @@ def test_base_de_referencia_integra_e_na_011(ref):
     assert ref.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
     assert ref.execute("PRAGMA foreign_key_check").fetchall() == []
     assert ref.execute("SELECT Value FROM M00_BaseInfo WHERE Key='SchemaVersion'") \
-        .fetchone()[0] == "0.11"
+        .fetchone()[0] == schema.SCHEMA_VERSION
     assert ref.execute("SELECT Value FROM M00_BaseInfo WHERE Key='ParamBaseHash'") \
         .fetchone()[0] == schema.param_base_hash(ref)

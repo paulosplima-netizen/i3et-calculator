@@ -90,6 +90,16 @@ adds the end-of-life method and the declared mass to the analysis. Where the
 calculator differs from the spreadsheet on purpose, `docs/05c-lista-de-diferencas-b1.md`
 lists each case for the author to decide. See `CHANGELOG.md`.
 
+**Version 0.12.0 ("Bloco B2") brings in the market data.** The master user imports the
+PBEV INMETRO tables (T39), the FENABRAVE licensing bulletins (T40) and the ANFAVEA
+yearbook series; each source is a library with one table explicitly adopted in the
+application. Every market vehicle is associated with a PBEV INMETRO record (suggested by
+name similarity among records of a fitting propulsion type, then confirmed by the master),
+and the weighted reference vehicles are computed from the adopted FENABRAVE edition (T42).
+Local accounts with Master and User roles control who may change the reference data
+(T01). Schema 0.12; the market-data tables and the data dictionary stay outside the
+parameter-base hash, so no result changes.
+
 ## Running it
 
 ```
@@ -138,8 +148,8 @@ tested, not assumed.
 ## How to cite
 
 Lima, P. S. P. (2026). *i3ET Calculator: Light Vehicle Cradle-to-Gate Carbon
-Footprint* (version 0.11.0) [Software]. Zenodo.
-https://doi.org/10.5281/zenodo.24416267
+Footprint* (version 0.12.0) [Software]. Zenodo.
+https://doi.org/10.5281/zenodo.22867012
 
 Cite the version you used: each release on GitHub is archived by Zenodo with its
 own DOI, so a result can always be traced to the exact code that produced it.

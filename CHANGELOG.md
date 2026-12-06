@@ -1,8 +1,16 @@
 # Changelog
 
-## Unreleased - Bloco B2 (imports and reference vehicles; in progress)
+## 0.12.0 - Bloco B2 (imports, market data and reference vehicles) — 06/12/2026
 
-## B2f (03/12/2026)
+Summary: the master imports the PBEV INMETRO tables (T39), the FENABRAVE bulletins (T40) and
+the ANFAVEA yearbook series, keeps each source as a library with one table adopted in the
+application, associates every market vehicle with a PBEV INMETRO record and computes the
+weighted reference vehicles (T42). Local accounts with Master and User roles (T01). The data
+dictionary inside the base (P01) is complete and, with the market-data tables, outside the
+`ParamBaseHash`: the hash changes once from 0.11.0 (`c972269f…` → `54738fcc…`) and no result
+changes. Schema 0.12. The blocks below are the history of the development (B2a to B2f).
+
+### B2f (03/12/2026)
 
 - T39 (PBEV import) reformulada: a tabela de uma edição abre com Category, Brand, Model, Version, Engine e Propulsion type, e "Show all columns" mostra as 24 colunas do PBEV; filtro por marca ou modelo. As abas da importação (arquivo, adicionados, removidos, alterados) usam as mesmas colunas; "Changed" mostra o consumo da base e o do arquivo.
 - Associação de cada veículo de mercado a um registro de cada edição do PBEV (`P73_PBEVAssociation`; decisão de 03/12/2026): a importação sugere pela semelhança de marca e modelo, só entre registros de propulsão compatível com a motorização, e o master escolhe o registro de cada veículo na T39 (origens Workbook, Suggested, Master). As 92 associações da planilha entram como Workbook (a sugestão reproduz 87; das outras 5, 3 são associações da planilha a registros de outra propulsão, para revisão do autor).
@@ -12,12 +20,12 @@
 - Tabela adotada no aplicativo, explícita, em cada biblioteca (FENABRAVE e PBEV INMETRO; nova `P74_AdoptedEdition`, decisão de 06/12/2026): as da planilha começam adotadas (FEN2025, PBEV2026); tabela importada entra sem ser adotada; botões de adoção na T40 e na T39. Na FENABRAVE, a adotada no aplicativo é sempre a série do seu ano. T39 passa a "PBEV INMETRO import".
 - Núcleo `core/market_data.py`, blocos MD12 e MD13; testes `tests/test_pbev_link.py`.
 
-## B2e (03/12/2026)
+### B2e (03/12/2026)
 
 - P01 (dicionário de dados dentro da base) passa a ser editorial: sai do `ParamBaseHash` e é regenerada por `tools/load_dictionary.py` da mesma fonte do inventário de tabelas (`docs/13`). Agora cobre todas as tabelas (805 colunas de 105 tabelas depois do B2f; antes, 54 tabelas e 358 colunas), e a R44 das exportações sai completa. Com a saída das tabelas do PBEV (B2f), o `ParamBaseHash` da 0.12.0 muda uma única vez em relação à 0.11.0, de `c972269f…` para `54738fcc…`; nenhum resultado mudou (regressão recongelada: só o hash difere; o projeto de exemplo foi refeito e o `R45` é idêntico, 263 valores). Atualizações futuras da P01 não mudam o hash.
 - CSV com fim de linha `\n` em qualquer sistema (`core/formatting.py`, `core/export.py`): no Windows o pandas gravava `\r\n` e o mesmo projeto exportava arquivos diferentes conforme a máquina (falha de `test_csv_nao_arredonda_salvo_pedido` no Windows).
 
-## B2d (23/11/2026)
+### B2d (23/11/2026)
 
 - T40: seletor "Select a bulletin to view or adjust" (qualquer edicao gravada, a adotada ou so da biblioteca); as abas "All models" e "Adjusted by the author" passam a mostrar a edicao escolhida; nova aba "Adjust the units of this bulletin" para redistribuir unidades entre as motorizacoes de um modelo (o total do modelo nao muda; grava como `Master`); botao "Adopt ... as the weighting of its year" para adotar uma edicao guardada (as outras do mesmo ano viram historico).
 - T40: veiculos do boletim que nao estao na Lista de Veiculos de Mercado aparecem numa lista com caixa por linha ("Select all"), com motorizacao, carroceria e porte para o Master escolher; o botao "Include in the Market Vehicle list" cria cada um como **pendente** (`P26.IsPending = 1`): pareia com o boletim, mas fica fora das listas do usuario (T02, T03), da ponderacao (T42) e do `ParamBaseHash` ate ter parametros (T09-T11). O que ficar de fora nao e gravado com a edicao (importacao parcial); ao reabrir o boletim a mesma lista reaparece. `schema.apply_012` acrescenta a coluna e a linha no dicionario; o `ParamBaseHash` nao muda.
@@ -26,7 +34,7 @@
 
 - T40: o topo mostra, por edição, o semitotal do informativo (V, CL, V+CL; novas colunas `BulletinUnitsV` e `BulletinUnitsCL` na P48) × o adotado. Conferência dos totais do boletim × adotado (V, CL, V+CL, mais os modelos fora do catálogo) e por modelo, que reage ao que o Master digita; as motorizações de cada modelo ficam uma embaixo da outra; a edição gravada mostra os totais adotados por classe. A senha de instalação é lida do `secrets.toml` mesmo com BOM (PowerShell 5).
 
-## B2c (23/11/2026)
+### B2c (23/11/2026)
 
 - Decisão 18: o fator da área frontal (0,85) é o parâmetro `FRONTAL_AREA_FACTOR` da P59; o `ParamBaseHash` mudou para `c972269f…` e a regressão congelada foi atualizada.
 - Decisão 17: os segmentos da P70 são editáveis pelo Master na T42 (coluna `Origin`); o padrão é o do Excel e pode ser restaurado.

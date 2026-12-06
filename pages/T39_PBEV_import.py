@@ -62,10 +62,10 @@ with master.reference_conn() as conn:
 st.subheader("PBEV INMETRO library")
 st.dataframe(pd.DataFrame([{
     "Title": e["Title"], "Adopted in the app": "Yes" if e["IDPBE"] == adotada else "No",
-    "Edition ID": e["IDPBE"], "Year": e["Year"], "Version": e["Version"],
+    "Edition ID": e["IDPBE"], "Year": str(e["Year"]), "Version": e["Version"] or "",
     "Records": e["Records"],
     "Market vehicles associated": f"{com_registro.get(e['IDPBE'], 0)} of {n_veiculos}",
-    "Imported": e["Imported"], "Source": e["Source"]} for e in biblioteca]),
+    "Imported": e["Imported"] or "", "Source": e["Source"]} for e in biblioteca]),
     hide_index=True, use_container_width=True)
 
 titulos = {e["IDPBE"]: e["Title"] for e in biblioteca}

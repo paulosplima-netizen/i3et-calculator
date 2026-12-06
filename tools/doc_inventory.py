@@ -219,7 +219,7 @@ def render(info, views, colver, desc):
     a = out.append
     a("# Inventário de tabelas do aplicativo i3ET Calculator")
     a("")
-    a(f"**Gerado por** `tools/doc_inventory.py` · **SCHEMA_VERSION no código** {schema.SCHEMA_VERSION}, mais as tabelas do B2 (bloco 0.12) · "
+    a(f"**Gerado por** `tools/doc_inventory.py` · **SCHEMA_VERSION no código** {schema.SCHEMA_VERSION} · "
       f"**código** {commit or '—'} · **data** {dt.date.today().isoformat()}")
     a("")
     a("Este documento unifica os dicionários de dados por fase (`docs/02`, `docs/07`, `docs/09` e `docs/11`). "

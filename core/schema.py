@@ -517,7 +517,7 @@ def create_schema(conn: sqlite3.Connection, *, with_calc: bool = True) -> None:
 # mesmos blocos a um banco vazio e a um projeto da 0.9.0 ja preenchido.
 
 #: Versao do esquema do arquivo de projeto, gravada em M03_Project.
-SCHEMA_VERSION = "0.11"
+SCHEMA_VERSION = "0.12"
 
 # --------------------------------------------------------------------------
 # BLOCO S5 -- Parametros da Fase A (P26 a P30, P35, P36, P49 a P55)
