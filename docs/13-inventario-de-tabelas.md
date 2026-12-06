@@ -1,6 +1,6 @@
 # Inventário de tabelas do aplicativo i3ET Calculator
 
-**Gerado por** `tools/doc_inventory.py` · **SCHEMA_VERSION no código** 0.13 · **código** e429f72 2026-12-06 · **data** 2026-12-06
+**Gerado por** `tools/doc_inventory.py` · **SCHEMA_VERSION no código** 0.14 · **código** e429f72 2026-12-06 · **data** 2026-12-06
 
 Este documento unifica os dicionários de dados por fase (`docs/02`, `docs/07`, `docs/09`, `docs/11` e `docs/15`). Não é escrito à mão: é gerado do esquema que o próprio aplicativo cria, por isso mostra a composição atual de cada tabela, com as colunas acrescentadas nas versões 0.10, 0.11 e 0.12. As regras e equações detalhadas continuam nos dicionários por fase e na especificação funcional. Refazer a cada versão publicada (§8.1 de `docs/04`).
 
@@ -20,7 +20,7 @@ Este documento unifica os dicionários de dados por fase (`docs/02`, `docs/07`, 
 
 Prefixos: **P** parâmetros da base de referência (imutável) · **D** dados do usuário no arquivo de projeto · **C** cálculo, derivado · **R** resultado · **M** metadados. Versões do esquema: 0.9 (setembro), 0.10 (Fase A), 0.11 (B1 e Painel de parâmetros), 0.12 (B2).
 
-## Índice — 117 tabelas, 950 colunas
+## Índice — 125 tabelas, 1046 colunas
 
 | Tabela | Conteúdo | Desde | Colunas | Chave primária |
 |---|---|---|---|---|
@@ -63,6 +63,8 @@ Prefixos: **P** parâmetros da base de referência (imutável) · **D** dados do
 | [P38_TestCyclePoint](#p38_testcyclepoint) |  | 0.13 | 4 | IDTC + Second |
 | [P39_TestNorm](#p39_testnorm) |  | 0.13 | 6 | IDTN + IDTC |
 | [P40_PowertrainSystem](#p40_powertrainsystem) |  | 0.13 | 28 | IDVPT |
+| [P41_VehicleFuel](#p41_vehiclefuel) |  | 0.14 | 17 | IDVF |
+| [P42_DailyDistanceCurve](#p42_dailydistancecurve) |  | 0.14 | 9 | IDProfile + Segment |
 | [P47_MarketSales](#p47_marketsales) | Licenciamentos por modelo e motorização (FENABRAVE) | 0.12 | 17 | IDMS |
 | [P48_MarketSalesEdition](#p48_marketsalesedition) | Edições (boletins) da FENABRAVE importadas | 0.12 | 14 | IDMSE |
 | [P49_DefaultRuleVersion](#p49_defaultruleversion) | Versões das regras de valor padrão | 0.10 | 4 | IDDRV |
@@ -91,6 +93,7 @@ Prefixos: **P** parâmetros da base de referência (imutável) · **D** dados do
 | [P72_FleetLicensingByPowertrain](#p72_fleetlicensingbypowertrain) | Emplacamento por combustível, tecnologia e cilindrada (ANFAVEA e i3EF) | 0.12 | 11 | IDFP |
 | [P73_PBEVAssociation](#p73_pbevassociation) | Associação de cada veículo de mercado a um registro de cada edição do PBEV: sugerida pela importação, ajustada pelo master na T39 | 0.12 | 8 | IDMV + IDPBE |
 | [P74_AdoptedEdition](#p74_adoptededition) | Tabela adotada no aplicativo de cada biblioteca (FENABRAVE e PBEV INMETRO), escolhida pelo master na T40 e na T39 (decisão de 06/12/2026) | 0.12 | 4 | Source |
+| [P75_FuelFactorReference](#p75_fuelfactorreference) |  | 0.14 | 5 | IDVF + RefSet |
 | [D01_Vehicle](#d01_vehicle) | Veículos do projeto | 0.9 | 8 | IDV |
 | [D02_EvaluationAlternative](#d02_evaluationalternative) | Alternativas de avaliação do veículo (versões de massa, receita, fatores, montagem) | 0.9 | 8 | IDV + IDEA |
 | [D03_VehicleParamValue](#d03_vehicleparamvalue) | Valores dos parâmetros de cada veículo do projeto | 0.9 | 5 | IDV + IDVP |
@@ -133,6 +136,11 @@ Prefixos: **P** parâmetros da base de referência (imutável) · **D** dados do
 | [C20_PowerSizing](#c20_powersizing) |  | 0.13 | 12 | RunID + IDCase + Iteration |
 | [C21_BatterySizing](#c21_batterysizing) |  | 0.13 | 11 | RunID + IDCase + Iteration |
 | [C22_EqualizationLog](#c22_equalizationlog) |  | 0.13 | 12 | RunID + IDCase + Iteration |
+| [C23_UtilityFactor](#c23_utilityfactor) |  | 0.14 | 14 | RunID |
+| [C24_UsePhaseEnergy](#c24_usephaseenergy) |  | 0.14 | 17 | RunID + IDCase + IDVF |
+| [C25_UsePhaseGHG](#c25_usephaseghg) |  | 0.14 | 12 | RunID + IDCase + IDVF |
+| [C26_CradleToGrave](#c26_cradletograve) |  | 0.14 | 15 | RunID + IDCase + IDVF |
+| [C27_CumulativeGHG](#c27_cumulativeghg) |  | 0.14 | 7 | RunID + IDCase + IDVF + Year |
 | [C34_MassValidation](#c34_massvalidation) | Validação de massa contra o fabricante (T38) | 0.11 | 18 | RunID + IDCase |
 | [C35_VehicleLifeStage](#c35_vehiclelifestage) | Vida do veículo por estágio (T18) | 0.11 | 10 | RunID + IDCase + Stage + SubStage |
 | [R45_PowertrainSummary](#r45_powertrainsummary) | Resultado da rodada por caso e indicador | 0.10 | 7 | RunID + CaseKey + IDInd |
@@ -578,7 +586,7 @@ Sua chave é usada em: D06_Analysis, P70_ReferenceSegment.
 
 Catálogo de parâmetros do i3ET Control Panel (Basic, Expert, Expanded) · desde 0.10 · chave primária: **IDCP**
 
-Sua chave é usada em: D08_ControlParamValue, P39_TestNorm, P40_PowertrainSystem, P58_GenericBatteryModel, P61_BRRouteFactor, P62_BRRouteShare, P64_ParamRevision, P67_ParamAlertParam, P69_ParamRangeAccept.
+Sua chave é usada em: D08_ControlParamValue, P39_TestNorm, P40_PowertrainSystem, P41_VehicleFuel, P58_GenericBatteryModel, P61_BRRouteFactor, P62_BRRouteShare, P64_ParamRevision, P67_ParamAlertParam, P69_ParamRangeAccept.
 
 | # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
 |---|---|---|---|---|---|---|---|---|
@@ -762,6 +770,50 @@ Sua chave é usada em: C17_CycleStatistics, C18_TractiveEnergy, C19_EnergyIntens
 | 27 | `SourceCells` | TEXT | — | N | Células da planilha que a regra reproduz |  |  |  |
 | 28 | `NotesPS` | TEXT | — | N | Fórmula do caminho de eficiência e observações |  |  |  |
 
+### P41_VehicleFuel
+
+ · desde 0.14 · chave primária: **IDVF**
+
+Sua chave é usada em: C24_UsePhaseEnergy, C25_UsePhaseGHG, C26_CradleToGrave, C27_CumulativeGHG, P75_FuelFactorReference.
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDVF** | TEXT | PK | S | Código: ELEC, E100, ETHA, GASA, GASC, B100, DSLA, DSLB, CBM, CNG, VMB |  |  |  |
+| 2 | `DsVF` | TEXT | — | S | Nome do energético |  |  |  |
+| 3 | `SeqVF` | INTEGER | — | S | Ordem de apresentação |  |  |  |
+| 4 | `Kind` (P68_ParamReviewNote) | TEXT | ref | S | Electricity, Liquid ou Gas |  | 'Electricity', 'Liquid', 'Gas' |  |
+| 5 | `Role` | TEXT | — | S | Single (usado como está), Component (só entra em mistura) ou Blend (mistura) |  | 'Single', 'Component', 'Blend' |  |
+| 6 | `UnitVF` | TEXT | — | S | Unidade de venda: kWh, L ou Nm3 |  | 'kWh', 'L', 'Nm3' |  |
+| 7 | `MJIDCP` (P30_ControlParam) | TEXT | FK | N | Parâmetro com o conteúdo energético (MJ por unidade); vazio nas misturas |  |  |  |
+| 8 | `GHGIDCP` (P30_ControlParam) | TEXT | FK | N | Parâmetro com o fator do poço à roda (g CO₂e/MJ); vazio nas misturas e quando o fator é razão de outro |  |  |  |
+| 9 | `GHGRatioIDCP` (P30_ControlParam) | TEXT | FK | N | Parâmetro da razão sobre o fator de outro energético (`F100R` no anidro) |  |  |  |
+| 10 | `GHGBaseIDVF` (P41_VehicleFuel) | TEXT | FK | N | Energético cujo fator a razão multiplica (E100 no anidro) |  |  |  |
+| 11 | `FossilIDVF` (P41_VehicleFuel) | TEXT | FK | N | Componente fóssil da mistura |  |  |  |
+| 12 | `BioIDVF` (P41_VehicleFuel) | TEXT | FK | N | Componente renovável da mistura |  |  |  |
+| 13 | `ShareIDCP` (P30_ControlParam) | TEXT | FK | N | Parâmetro do teor do componente renovável, em volume |  |  |  |
+| 14 | `EngineFamily` | TEXT | — | N | Família do motor a combustão nos cenários de uso: GE (flex) ou Diesel |  |  |  |
+| 15 | `ScenarioLabel` | TEXT | — | N | Rótulo do cenário de combustível (o mesmo de `X19`, quando existe); vazio = não é cenário |  |  |  |
+| 16 | `SourceCells` | TEXT | — | N | Células da planilha que o registro reproduz |  |  |  |
+| 17 | `NotesVF` | TEXT | — | N | Observações |  |  |  |
+
+### P42_DailyDistanceCurve
+
+ · desde 0.14 · chave primária: **IDProfile + Segment**
+
+Sua chave é usada em: C23_UtilityFactor.
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDProfile** | TEXT | PK | S | Perfil: SAE_J2841_EPA_USA, NBR_16567, WLTC_EU (o mesmo texto de `X27`) |  |  |  |
+| 2 | **Segment** | INTEGER | PK | S | Trecho 1, 2 ou 3 |  | 1 a 3 |  |
+| 3 | `UpperKm` | REAL | — | N | Limite superior do trecho; vazio no último | km |  |  |
+| 4 | `CoefA` | REAL | — | S | Coeficiente de d³ |  |  |  |
+| 5 | `CoefB` | REAL | — | S | Coeficiente de d² |  |  |  |
+| 6 | `CoefC` | REAL | — | S | Coeficiente de d |  |  |  |
+| 7 | `CoefK` | REAL | — | S | Constante |  |  |  |
+| 8 | `DsProfile` | TEXT | — | S | Nome do perfil |  |  |  |
+| 9 | `Reference` | TEXT | — | N | Células e norma de origem |  |  |  |
+
 ### P47_MarketSales
 
 Licenciamentos por modelo e motorização (FENABRAVE) · desde 0.12 · chave primária: **IDMS**
@@ -858,7 +910,7 @@ Valores gravados na planilha, com a célula de origem · desde 0.10 · chave pri
 | # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
 |---|---|---|---|---|---|---|---|---|
 | 1 | **IDXR** | INTEGER | PK | S | Valor de referência |  |  |  |
-| 2 | `RefSet` | TEXT | — | S | Conjunto: `CP_OUT_EC` (saídas da rodada equalizada gravada), `CP_OUT_FC` (saídas da livre escolha), `MV_AUX` (bloco auxiliar da Market Vehicles, B164:DC204) ou `M2_IN` (entradas que o M2, colunas ET:EY, usa nas seis configurações da rodada gravada) |  | 'CP_OUT_EC', 'CP_OUT_FC', 'MV_AUX', 'M2_IN' |  |
+| 2 | `RefSet` (P75_FuelFactorReference) | TEXT | ref | S | Conjunto: `CP_OUT_EC` (saídas da rodada equalizada gravada), `CP_OUT_FC` (saídas da livre escolha), `MV_AUX` (bloco auxiliar da Market Vehicles, B164:DC204) ou `M2_IN` (entradas que o M2, colunas ET:EY, usa nas seis configurações da rodada gravada) |  | 'CP_OUT_EC', 'CP_OUT_FC', 'MV_AUX', 'M2_IN' |  |
 | 3 | `CaseKey` | TEXT | — | S | Caso, como `A01` ou `SV3` |  |  |  |
 | 4 | `IDInd` (P51_OutputIndicator) | TEXT | FK | N | Indicador, nos conjuntos `CP_OUT_*` |  |  |  |
 | 5 | `IDMP` (P54_MarketParam) | INTEGER | FK | N | Parâmetro, nos conjuntos `MV_AUX` e `M2_IN` |  |  |  |
@@ -914,7 +966,7 @@ Fatores de uso combinado arbitrados para igualar a planilha · desde 0.10 · cha
 |---|---|---|---|---|---|---|---|---|
 | 1 | **CaseKey** | TEXT | PK | S | Configuração: `A01`…`A56` ou `SV1`…`SV4` |  |  |  |
 | 2 | `IDVPT` (P12_Powertrain) | TEXT | FK | S | Motorização |  |  |  |
-| 3 | `RefSet` | TEXT | — | S | Conjunto de `P52` de onde vieram as potências (`CP_OUT_*` quando a configuração está na rodada gravada; senão `MV_AUX`) |  |  |  |
+| 3 | `RefSet` (P75_FuelFactorReference) | TEXT | ref | S | Conjunto de `P52` de onde vieram as potências (`CP_OUT_*` quando a configuração está na rodada gravada; senão `MV_AUX`) |  |  |  |
 | 4 | `PowerICE` | REAL | — | S | Potência do motor a combustão gravada, kW |  |  |  |
 | 5 | `PowerEE` | REAL | — | S | Potência do motor elétrico gravada, kW |  |  |  |
 | 6 | `PowerCombined` | REAL | — | S | Potência combinada gravada, kW |  |  |  |
@@ -1100,7 +1152,7 @@ Parâmetros ligados a cada alerta · desde 0.11 · chave primária: **IDAL + IDC
 
 Notas da revisão por parâmetro · desde 0.11 · chave primária: **ReviewDate + Kind + Seq**
 
-Sua chave é usada em: P37_TestCycle.
+Sua chave é usada em: P37_TestCycle, P41_VehicleFuel.
 
 | # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
 |---|---|---|---|---|---|---|---|---|
@@ -1198,6 +1250,20 @@ Tabela adotada no aplicativo de cada biblioteca (FENABRAVE e PBEV INMETRO), esco
 | 3 | `AdoptedAt` | TEXT | — | N | Data e hora em que o master adotou a tabela |  |  |  |
 | 4 | `NotesAdopted` | TEXT | — | N | Observação sobre a adoção (a da planilha: "tabela do modelo i3ET em Excel") |  |  |  |
 
+### P75_FuelFactorReference
+
+ · desde 0.14 · chave primária: **IDVF + RefSet**
+
+Sua chave é usada em: P52_ExcelReferenceValue, P56_CombinedPowerFit.
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDVF** (P41_VehicleFuel) | TEXT | PK · FK | S | Energético |  |  |  |
+| 2 | **RefSet** | TEXT | PK | S | Série (FE_FUELS = guia 'FE Fuels' da planilha) |  |  |  |
+| 3 | `MJPerUnit` | REAL | — | N | Conteúdo energético da série | MJ/u |  |  |
+| 4 | `GHGPerMJ` | REAL | — | N | Fator do poço à roda da série | g CO₂e/MJ |  |  |
+| 5 | `SourceRef` | TEXT | — | N | Células de origem |  |  |  |
+
 ## Tabelas do usuário (D) — arquivo de projeto
 
 ### D01_Vehicle
@@ -1290,7 +1356,7 @@ Fatores de emissão do usuário · desde 0.9 · chave primária: **IDM + IDEFV**
 
 Configuração da análise (modo EC ou FC, categoria, combustível, versões) · desde 0.10 · chave primária: **IDA**
 
-Sua chave é usada em: D07_AnalysisVehicle, D08_ControlParamValue, D09_Run, D10_MaintenanceScenario.
+Sua chave é usada em: C23_UtilityFactor, C24_UsePhaseEnergy, C25_UsePhaseGHG, C26_CradleToGrave, C27_CumulativeGHG, D07_AnalysisVehicle, D08_ControlParamValue, D09_Run, D10_MaintenanceScenario.
 
 | # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
 |---|---|---|---|---|---|---|---|---|
@@ -1318,7 +1384,7 @@ Sua chave é usada em: D07_AnalysisVehicle, D08_ControlParamValue, D09_Run, D10_
 
 Casos da análise (um por motorização ou veículo escolhido) · desde 0.10 · chave primária: **IDA + IDCase**
 
-Sua chave é usada em: C15_Replacement, C16_EndOfLife, C17_CycleStatistics, C18_TractiveEnergy, C19_EnergyIntensity, C20_PowerSizing, C21_BatterySizing, C22_EqualizationLog, C34_MassValidation, C35_VehicleLifeStage, D12_CombinedPowerOverride.
+Sua chave é usada em: C15_Replacement, C16_EndOfLife, C17_CycleStatistics, C18_TractiveEnergy, C19_EnergyIntensity, C20_PowerSizing, C21_BatterySizing, C22_EqualizationLog, C24_UsePhaseEnergy, C25_UsePhaseGHG, C26_CradleToGrave, C27_CumulativeGHG, C34_MassValidation, C35_VehicleLifeStage, D12_CombinedPowerOverride.
 
 | # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
 |---|---|---|---|---|---|---|---|---|
@@ -1357,7 +1423,7 @@ Parâmetros do Control Panel alterados pelo usuário · desde 0.10 · chave prim
 
 Rodada congelada (entradas, hash e estado) · desde 0.10 · chave primária: **RunID**
 
-Sua chave é usada em: C15_Replacement, C16_EndOfLife, C17_CycleStatistics, C18_TractiveEnergy, C19_EnergyIntensity, C20_PowerSizing, C21_BatterySizing, C22_EqualizationLog, C34_MassValidation, C35_VehicleLifeStage, R45_PowertrainSummary.
+Sua chave é usada em: C15_Replacement, C16_EndOfLife, C17_CycleStatistics, C18_TractiveEnergy, C19_EnergyIntensity, C20_PowerSizing, C21_BatterySizing, C22_EqualizationLog, C23_UtilityFactor, C24_UsePhaseEnergy, C25_UsePhaseGHG, C26_CradleToGrave, C27_CumulativeGHG, C34_MassValidation, C35_VehicleLifeStage, R45_PowertrainSummary.
 
 | # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
 |---|---|---|---|---|---|---|---|---|
@@ -1886,6 +1952,106 @@ Fim de vida (T17) · desde 0.11 · chave primária: **RunID + IDCase**
 | 10 | `MaxRelChange` | REAL | — | N | Maior variação relativa em relação à iteração anterior, entre massa, potências e bateria |  |  |  |
 | 11 | `Status` | TEXT | — | S | Iterating, Converged ou NotConverged (regra I68) |  | 'Iterating', 'Converged', 'NotConverged' |  |
 | 12 | `Tolerance` | REAL | — | N | Tolerância usada (decisão 3: 10⁻⁶ relativa, até 100 iterações) |  |  |  |
+
+### C23_UtilityFactor
+
+ · desde 0.14 · chave primária: **RunID**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **RunID** (D09_Run) | TEXT | PK · FK | S | Rodada |  |  |  |
+| 2 | `IDA` (D06_Analysis) | INTEGER | ref | S | Análise |  |  |  |
+| 3 | `Method` | TEXT | — | S | Calculated ou Entered (`UF_METHOD`) |  | 'Calculated', 'Entered' |  |
+| 4 | `IDProfile` (P42_DailyDistanceCurve) | TEXT | ref | N | Perfil de distância diária usado |  |  |  |
+| 5 | `ElectricRangeKm` | REAL | — | N | Autonomia elétrica dos plug-in usada (`X24`) | km |  |  |
+| 6 | `AnnualKm` | REAL | — | S | Distância anual = vida em km ÷ vida em anos | km/ano |  |  |
+| 7 | `DaysBelow` | REAL | — | N | Dias por ano com distância diária até a autonomia | dias |  |  |
+| 8 | `AvgBelowKm` | REAL | — | N | Distância média nesses dias | km |  |  |
+| 9 | `AvgAboveKm` | REAL | — | N | Distância média nos demais dias | km |  |  |
+| 10 | `BRF` | REAL | — | N | Falha de recarga (`X29`) |  |  |  |
+| 11 | `ElectricKmYear` | REAL | — | N | Distância anual em modo elétrico | km/ano |  |  |
+| 12 | `FuelKmYear` | REAL | — | N | Distância anual a combustível | km/ano |  |  |
+| 13 | `UFFullCharge` | REAL | — | N | Fator de utilização com recarga em todos os dias (sem BRF) |  |  |  |
+| 14 | `UF` | REAL | — | S | Fator de utilização usado (PHEV e SPHEV) |  | 0 a 1 |  |
+
+### C24_UsePhaseEnergy
+
+ · desde 0.14 · chave primária: **RunID + IDCase + IDVF**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **RunID** (D09_Run) | TEXT | PK · FK | S | Rodada |  |  |  |
+| 2 | `IDA` (D06_Analysis) | INTEGER | ref | S | Análise |  |  |  |
+| 3 | **IDCase** (D07_AnalysisVehicle) | INTEGER | PK · ref | S | Caso |  |  |  |
+| 4 | **IDVF** (P41_VehicleFuel) | TEXT | PK · ref | S | Cenário de combustível |  |  |  |
+| 5 | `IsAnalysisFuel` | INTEGER | — | S | 1 no combustível da análise (`X19`) |  | 0, 1 |  |
+| 6 | `EngineEfficiency` | REAL | — | N | Eficiência do motor a combustão no cenário (família do combustível) |  |  |  |
+| 7 | `EnergyTankMJkm` | REAL | — | N | Energia exigida do tanque | MJ/km |  |  |
+| 8 | `EnergyPlugMJkm` | REAL | — | N | Energia exigida da tomada | MJ/km |  |  |
+| 9 | `UF` | REAL | — | N | Fator de utilização da motorização (0, UF ou 1) |  |  |  |
+| 10 | `ElectricKmYear` | REAL | — | N | Distância anual em modo elétrico | km/ano |  |  |
+| 11 | `FuelKmYear` | REAL | — | N | Distância anual a combustível | km/ano |  |  |
+| 12 | `KmPerUnit` | REAL | — | N | Rendimento do combustível | km/u |  |  |
+| 13 | `KmPerKWh` | REAL | — | N | Rendimento elétrico | km/kWh |  |  |
+| 14 | `FuelUnitsYear` | REAL | — | N | Consumo anual de combustível | u/ano |  |  |
+| 15 | `KWhYear` | REAL | — | N | Consumo anual de eletricidade | kWh/ano |  |  |
+| 16 | `FuelAutonomyKm` | REAL | — | N | Autonomia com o tanque (o maior entre o tanque padrão e o necessário) | km |  |  |
+| 17 | `TankForTargetL` | REAL | — | N | Volume do tanque para a autonomia recomendada | u |  |  |
+
+### C25_UsePhaseGHG
+
+ · desde 0.14 · chave primária: **RunID + IDCase + IDVF**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **RunID** (D09_Run) | TEXT | PK · FK | S | Identificador da execução (UUID) |  |  |  |
+| 2 | `IDA` (D06_Analysis) | INTEGER | ref | S | Análise |  |  |  |
+| 3 | **IDCase** (D07_AnalysisVehicle) | INTEGER | PK · ref | S | Ordem do caso, de 1 a 7 |  |  |  |
+| 4 | **IDVF** (P41_VehicleFuel) | TEXT | PK · ref | S | Código: ELEC, E100, ETHA, GASA, GASC, B100, DSLA, DSLB, CBM, CNG, VMB |  |  |  |
+| 5 | `FuelGPerUnit` | REAL | — | N | Fator do combustível por unidade | g CO₂e/u |  |  |
+| 6 | `ElecGPerMJ` | REAL | — | N | Fator da eletricidade | g CO₂e/MJ |  |  |
+| 7 | `FuelKgYear` | REAL | — | N | GEE anual do combustível | kg CO₂e/ano |  |  |
+| 8 | `ElecKgYear` | REAL | — | N | GEE anual da eletricidade | kg CO₂e/ano |  |  |
+| 9 | `UseKgYear` | REAL | — | N | GEE anual do uso | kg CO₂e/ano |  |  |
+| 10 | `FuelGkm` | REAL | — | N | GEE do combustível por km rodado a combustível | g CO₂e/km |  |  |
+| 11 | `ElecGkm` | REAL | — | N | GEE da eletricidade por km rodado em modo elétrico | g CO₂e/km |  |  |
+| 12 | `UseGkm` | REAL | — | N | GEE do uso por km rodado | g CO₂e/km |  |  |
+
+### C26_CradleToGrave
+
+ · desde 0.14 · chave primária: **RunID + IDCase + IDVF**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **RunID** (D09_Run) | TEXT | PK · FK | S | Identificador da execução (UUID) |  |  |  |
+| 2 | `IDA` (D06_Analysis) | INTEGER | ref | S | Análise |  |  |  |
+| 3 | **IDCase** (D07_AnalysisVehicle) | INTEGER | PK · ref | S | Ordem do caso, de 1 a 7 |  |  |  |
+| 4 | **IDVF** (P41_VehicleFuel) | TEXT | PK · ref | S | Código: ELEC, E100, ETHA, GASA, GASC, B100, DSLA, DSLB, CBM, CNG, VMB |  |  |  |
+| 5 | `LifespanKm` | REAL | — | S | Vida do veículo | km |  |  |
+| 6 | `LifespanYears` | REAL | — | S | Vida do veículo | anos |  |  |
+| 7 | `ProductionKg` | REAL | — | N | Produção inicial (berço ao portão, `C35`) | kg CO₂e |  |  |
+| 8 | `ReplacementsKg` | REAL | — | N | Reposições ao longo da vida (`C35`) | kg CO₂e |  |  |
+| 9 | `EndOfLifeKg` | REAL | — | N | Fim de vida (`C35`) | kg CO₂e |  |  |
+| 10 | `VehicleKg` | REAL | — | N | Vida do veículo sem a energia de uso | kg CO₂e |  |  |
+| 11 | `UseKg` | REAL | — | N | Uso ao longo da vida | kg CO₂e |  |  |
+| 12 | `TotalKg` | REAL | — | N | Berço ao túmulo | kg CO₂e |  |  |
+| 13 | `VehicleGkm` | REAL | — | N | Veículo por km | g CO₂e/km |  |  |
+| 14 | `UseGkm` | REAL | — | N | Uso por km | g CO₂e/km |  |  |
+| 15 | `TotalGkm` | REAL | — | N | Berço ao túmulo por km | g CO₂e/km |  |  |
+
+### C27_CumulativeGHG
+
+ · desde 0.14 · chave primária: **RunID + IDCase + IDVF + Year**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **RunID** (D09_Run) | TEXT | PK · FK | S | Identificador da execução (UUID) |  |  |  |
+| 2 | `IDA` (D06_Analysis) | INTEGER | ref | S | Análise |  |  |  |
+| 3 | **IDCase** (D07_AnalysisVehicle) | INTEGER | PK · ref | S | Ordem do caso, de 1 a 7 |  |  |  |
+| 4 | **IDVF** (P41_VehicleFuel) | TEXT | PK · ref | S | Código: ELEC, E100, ETHA, GASA, GASC, B100, DSLA, DSLB, CBM, CNG, VMB |  |  |  |
+| 5 | **Year** | INTEGER | PK | S | Ano da vida (0 = produção) |  | >= 0 |  |
+| 6 | `Km` | REAL | — | S | Quilometragem acumulada no fim do ano | km |  |  |
+| 7 | `CumulativeKg` | REAL | — | S | GEE acumulado até o fim do ano | kg CO₂e |  |  |
 
 ### C34_MassValidation
 

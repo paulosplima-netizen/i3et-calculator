@@ -11,6 +11,7 @@ Blocos:
     SZ3  eficiência do caminho e energia exigida (M4 linhas 52 a 87, 159 a 161)
     SZ4  potência e bateria (M4 linhas 69 a 76, 89 e 90)
     SZ5  equalização (laço com a massa)  -- passo 4b
+    SZ6  energia de um veículo sem dimensionar (B4: fase de uso fora da equalização)
 """
 
 from __future__ import annotations
@@ -85,14 +86,26 @@ class Vehicle:
 # --------------------------------------------------------------------------
 # BLOCO SZ3 -- eficiência do caminho (linhas 52 a 60)
 # --------------------------------------------------------------------------
-def engine_efficiency(rule: str, displacement_l: float, p: Params) -> float:
-    """Monte Carlo Model AS8 a AS10: diesel; senão GE Compact (cilindrada < CPV35) ou GE."""
-    diesel = p.text("X19").startswith("Diesel")
-    codes = {"ICEV": ("X45", "X35", "X40"), "HEV": ("X47", "X37", "X42"),
-             "PHEV": ("X49", "X39", "X44")}[rule]
+def engine_efficiency(rule: str, displacement_l: float, p: Params,
+                      family: str | None = None) -> float:
+    """Monte Carlo Model AS8 a AS10: diesel; senão GE Compact (cilindrada < CPV35) ou GE.
+
+    `family` ('GE' ou 'Diesel') vem do cenário de combustível da fase de uso (B4, I75); sem
+    ela, vale o combustível da análise (X19). Com LPS_METHOD = FromLPS (I77), o HEV é o ICEV
+    x LPS e o PHEV é o HEV x LPS da família (Control Panel Z37 = Z35 x Z36, Z39 = Z37 x Z38).
+    """
+    diesel = (family == "Diesel") if family else p.text("X19").startswith("Diesel")
     if diesel:
-        return p(codes[0])
-    return p(codes[1]) if displacement_l < p("CPV35") else p(codes[2])
+        fam = ("X45", "X46", "X47", "X48", "X49")
+    elif displacement_l < p("CPV35"):
+        fam = ("X35", "X36", "X37", "X38", "X39")
+    else:
+        fam = ("X40", "X41", "X42", "X43", "X44")
+    if p.text("LPS_METHOD", "Separate") == "FromLPS":
+        ice = p(fam[0])
+        hev = ice * p(fam[1])
+        return {"ICEV": ice, "HEV": hev, "PHEV": hev * p(fam[3])}[rule]
+    return p({"ICEV": fam[0], "HEV": fam[2], "PHEV": fam[4]}[rule])
 
 
 def displacement(pt: str, ice_kw: float, ref: Vehicle) -> float:
@@ -116,10 +129,11 @@ def series_chain(rule: dict, p: Params) -> float:
         p(rule["PowerElecIDCP"]) * p(rule["GeneratorIDCP"])
 
 
-def path_efficiency(pt: str, rule: dict, p: Params, disp_l: float) -> dict[str, float]:
+def path_efficiency(pt: str, rule: dict, p: Params, disp_l: float,
+                    family: str | None = None) -> dict[str, float]:
     """Linha 60 e a eficiência do motor a combustão usada (linha 52)."""
     kind = rule["PathKind"]
-    eta_ice = engine_efficiency(rule["EngineEffRule"], disp_l, p) \
+    eta_ice = engine_efficiency(rule["EngineEffRule"], disp_l, p, family) \
         if rule["EngineEffRule"] else None
     uf = p(rule["UFIDCP"]) if rule["UFIDCP"] else None
     if kind == "Combustion":
@@ -389,3 +403,25 @@ def equalize(size_fn, mass_fn, start_masses: dict[str, float], *, tol: float = 1
         for row in log[-len(step.results):]:
             row["Status"] = status
     return dict(status=status, iterations=it, log=log, step=step, masses=masses, tolerance=tol)
+
+
+# --------------------------------------------------------------------------
+# BLOCO SZ6 -- energia de um veículo sem dimensionar (B4)
+#   Para a fase de uso dos casos que não passam pela equalização: comparação equalizada com o
+#   dimensionamento gravado e comparação livre (decisão do autor, B4 D6). Mesmas contas do
+#   size_once (linhas 52 a 87), com a massa, a estrada e a cilindrada do próprio veículo.
+# --------------------------------------------------------------------------
+def energy_for_vehicle(pt: str, rule: dict, p: Params, road: Road, mass_kg: float,
+                       displacement_l: float, *, cycles: dict, norms: dict,
+                       norm: str | None = None) -> dict:
+    norm = norm or p.text("X31", "NBR")
+    veh = Vehicle(reference_power_kw=0.0, displacement_l=displacement_l, road={pt: road})
+    eid = en.norm_summary(cycles, norms[norm], road_inputs(pt, "EID", rule, p, veh, mass_kg, 1.0))
+    pd = en.norm_summary(cycles, norms[norm], road_inputs(pt, "PD", rule, p, veh, mass_kg, 1.0))
+    eta = path_efficiency(pt, rule, p, displacement_l)
+    aux = auxiliaries(p, p(rule["UFIDCP"]) if rule["UFIDCP"] else p("X30", 0.0))
+    idle = idle_energy(pt, rule, p, displacement_l, eid["IdleTimeS"], eid["DistanceKm"])
+    energy = required_energy(pt, rule, p, eid["EIWheel"], eta, idle, aux)
+    return dict(OperatingMassKg=mass_kg, Displacement=displacement_l, IdleEnergy=idle,
+                Auxiliaries=aux[pt], EID=eid, PD=pd, RequiredPowerKW=pd["MaxPowerKW"],
+                **eta, **energy)

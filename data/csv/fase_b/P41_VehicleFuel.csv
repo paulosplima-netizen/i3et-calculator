@@ -1,0 +1,12 @@
+﻿IDVF;DsVF;SeqVF;Kind;Role;UnitVF;MJIDCP;GHGIDCP;GHGRatioIDCP;GHGBaseIDVF;FossilIDVF;BioIDVF;ShareIDCP;EngineFamily;ScenarioLabel;SourceCells;NotesVF
+ELEC;Grid electricity;1;Electricity;Single;kWh;F97;X79;;;;;;;;"M4 P4, P6, P7; Control Panel P96, P97, Z79";
+E100;Hydrated ethanol E100;2;Liquid;Single;L;F99;X80;;;;;;GE;Ethanol E100;"M4 P8:P10; Control Panel P98, P99, Z80";
+ETHA;Anhydrous ethanol;3;Liquid;Component;L;F101;;F100R;E100;;;;;;"M4 P11:P13; Control Panel P100, P101";Fator = fator do E100 x F100R (Control Panel P100 = P98 x 0,985)
+GASA;Gasoline A;5;Liquid;Single;L;F110;F109;;;;;;GE;Gasoline A;"M4 P17:P19; Control Panel P109, P110";"Cenario da planilha (M4 linhas 115 a 124); nao e opcao de X19"
+GASC;Gasoline C (anhydrous ethanol blend);4;Liquid;Blend;L;;;;;GASA;ETHA;X20;GE;Gasoline E30;M4 P14:P16, H14;Teor de anidro em volume (X20)
+B100;Biodiesel B100;6;Liquid;Component;L;F115;F114;;;;;;;;"M4 P20:P22; Control Panel P114, P115";
+DSLA;Diesel A;7;Liquid;Component;L;F113;F112;;;;;;;;"M4 P26:P28; Control Panel P112, P113";
+DSLB;Diesel B (biodiesel blend);8;Liquid;Blend;L;;;;;DSLA;B100;X21;Diesel;Diesel B15;M4 P23:P25, H23;Teor de biodiesel em volume (X21)
+CBM;Compressed biomethane (CBM);9;Gas;Component;Nm3;F105;X81;;;;;;;;"M4 P29:P31; Control Panel P104, P105, Z81";
+CNG;Compressed natural gas (CNG);10;Gas;Component;Nm3;F103;F102;;;;;;;;"M4 P35:P37; Control Panel P102, P103";
+VMB;Vehicular methane blend (VMB);11;Gas;Blend;Nm3;;;;;CNG;CBM;X22;GE;Gas VMB B0;M4 P32:P34, H32;Teor de biometano em volume (X22)

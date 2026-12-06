@@ -26,6 +26,7 @@ import sqlite3
 from . import (
     b1_choices,
     b3_run,
+    use_run,
     calc,
     control_params,
     ef_edit,
@@ -114,7 +115,22 @@ def _snapshot(conn, ida: int, *, calculator_version: str, base_hash: str,
         snap["b1"] = escolhas
     if b3_run.needs_b3(d06, cases):  # B3: entradas do M3 da equalizacao (core/b3_run.py)
         snap["b3"] = b3_run.snapshot_inputs(conn, d06, cases)
+    if use_run.available(conn):     # B4: entradas da fase de uso (core/use_run.py)
+        snap["b4"] = use_run.snapshot_inputs(conn, d06, cases)
     return snap
+
+
+def m3_snapshot(db_path: str, snap: dict) -> dict:
+    """O instantaneo que o M3 usa: com UF_METHOD = Calculated, o fator de utilizacao da rodada
+    (B4, I73) entra no lugar de X30. Sem B4, o proprio instantaneo."""
+    if not snap.get("b4"):
+        return snap
+    conn = sqlite3.connect(db_path)
+    try:
+        u = use_run.utility_factor(conn, use_run.params(snap))
+    finally:
+        conn.close()
+    return use_run.with_uf(snap, u["UF"]) if u["Method"] == "Calculated" else snap
 
 
 def canonical(obj) -> str:
@@ -201,7 +217,8 @@ def _compute_cases(db_path: str, snap: dict):
             base, alt["IDVMR"])
         results[c["case"]["CaseKey"]] = (c, res)
     if snap.get("b3"):              # B3: equalizacao dos casos Calculated (RN3b)
-        results = b3_run.equalize_cases(db_path, base, ef_table, cp_values, results, snap)
+        results = b3_run.equalize_cases(db_path, base, ef_table, cp_values, results,
+                                        m3_snapshot(db_path, snap))
     return base, ef_table, cp_values, results
 
 
@@ -231,7 +248,9 @@ def execute(conn: sqlite3.Connection, db_path: str, run_id: str) -> dict:
     write_results(conn, run_id, results, snap)
     write_b1(conn, run_id, base, ef_table, results, cp_values, snap.get("b1"))
     if snap.get("b3"):
-        b3_run.write(conn, run_id, results, snap)
+        b3_run.write(conn, run_id, results, m3_snapshot(db_path, snap))
+    if snap.get("b4"):              # B4: fase de uso e berco ao tumulo (C23 a C27)
+        use_run.write(conn, run_id, results, snap)
     return results
 
 

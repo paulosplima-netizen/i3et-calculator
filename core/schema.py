@@ -498,6 +498,7 @@ def create_schema(conn: sqlite3.Connection, *, with_calc: bool = True) -> None:
         apply_011(conn)
         apply_012(conn)
         apply_013(conn)
+        apply_014(conn)
     conn.commit()
 
 
@@ -518,7 +519,7 @@ def create_schema(conn: sqlite3.Connection, *, with_calc: bool = True) -> None:
 # mesmos blocos a um banco vazio e a um projeto da 0.9.0 ja preenchido.
 
 #: Versao do esquema do arquivo de projeto, gravada em M03_Project.
-SCHEMA_VERSION = "0.13"
+SCHEMA_VERSION = "0.14"
 
 # --------------------------------------------------------------------------
 # BLOCO S5 -- Parametros da Fase A (P26 a P30, P35, P36, P49 a P55)
@@ -998,6 +999,7 @@ def migrate(conn: sqlite3.Connection, *, project_name: str | None = None,
     feito.extend(apply_011(conn))
     feito.extend(apply_012(conn))
     feito.extend(apply_013(conn))
+    feito.extend(apply_014(conn))
 
     if project_name is not None:
         if conn.execute("SELECT COUNT(*) FROM M03_Project").fetchone()[0] == 0:
@@ -1941,6 +1943,180 @@ def apply_013(conn: sqlite3.Connection) -> list[str]:
     return [f"criada {n}" for n in TABLES_013 if n not in antes]
 
 
+# ==========================================================================
+# SCHEMA 0.14 -- B4: fase de uso e ciclo de vida (M4)
+#   S20 parametros: energeticos veiculares e misturas (P41), curvas de distancia
+#       diaria (P42), valores de comparacao dos fatores (P75)
+#   S21 resultados por rodada: C23 (fator de utilizacao) a C27 (emissoes acumuladas)
+#   S22 apply_014. Os parametros novos do M4 sao linhas de P30
+#       (data/csv/fase_a/P30_ControlParam.uso.csv), nao colunas novas.
+#   P24 e P25 nao mudam: continuam sendo os energeticos e fatores da montagem,
+#   ligados as listas de fatores (P10). Os energeticos do veiculo ficam em P41.
+# ==========================================================================
+
+# --------------------------------------------------------------------------
+# BLOCO S20 -- Parametros do B4
+# --------------------------------------------------------------------------
+DDL_PARAMS_014 = """
+CREATE TABLE IF NOT EXISTS P41_VehicleFuel (
+  IDVF          TEXT PRIMARY KEY,
+  DsVF          TEXT NOT NULL,
+  SeqVF         INTEGER NOT NULL,
+  Kind          TEXT NOT NULL CHECK (Kind IN ('Electricity','Liquid','Gas')),
+  Role          TEXT NOT NULL CHECK (Role IN ('Single','Component','Blend')),
+  UnitVF        TEXT NOT NULL CHECK (UnitVF IN ('kWh','L','Nm3')),
+  MJIDCP        TEXT REFERENCES P30_ControlParam(IDCP),
+  GHGIDCP       TEXT REFERENCES P30_ControlParam(IDCP),
+  GHGRatioIDCP  TEXT REFERENCES P30_ControlParam(IDCP),
+  GHGBaseIDVF   TEXT REFERENCES P41_VehicleFuel(IDVF),
+  FossilIDVF    TEXT REFERENCES P41_VehicleFuel(IDVF),
+  BioIDVF       TEXT REFERENCES P41_VehicleFuel(IDVF),
+  ShareIDCP     TEXT REFERENCES P30_ControlParam(IDCP),
+  EngineFamily  TEXT CHECK (EngineFamily IS NULL OR EngineFamily IN ('GE','Diesel')),
+  ScenarioLabel TEXT,
+  SourceCells   TEXT,
+  NotesVF       TEXT,
+  CHECK (Role <> 'Blend' OR (FossilIDVF IS NOT NULL AND BioIDVF IS NOT NULL
+                             AND ShareIDCP IS NOT NULL)),
+  CHECK (Role = 'Blend' OR MJIDCP IS NOT NULL),
+  CHECK (Role = 'Blend' OR GHGIDCP IS NOT NULL OR (GHGRatioIDCP IS NOT NULL
+                                                   AND GHGBaseIDVF IS NOT NULL))
+);
+
+CREATE TABLE IF NOT EXISTS P42_DailyDistanceCurve (
+  IDProfile  TEXT    NOT NULL,
+  Segment    INTEGER NOT NULL CHECK (Segment BETWEEN 1 AND 3),
+  UpperKm    REAL,
+  CoefA      REAL    NOT NULL,
+  CoefB      REAL    NOT NULL,
+  CoefC      REAL    NOT NULL,
+  CoefK      REAL    NOT NULL,
+  DsProfile  TEXT    NOT NULL,
+  Reference  TEXT,
+  PRIMARY KEY (IDProfile, Segment),
+  CHECK (Segment = 3 OR UpperKm IS NOT NULL)
+);
+
+CREATE TABLE IF NOT EXISTS P75_FuelFactorReference (
+  IDVF       TEXT NOT NULL REFERENCES P41_VehicleFuel(IDVF),
+  RefSet     TEXT NOT NULL,
+  MJPerUnit  REAL,
+  GHGPerMJ   REAL,
+  SourceRef  TEXT,
+  PRIMARY KEY (IDVF, RefSet)
+);
+"""
+
+# --------------------------------------------------------------------------
+# BLOCO S21 -- Resultados do B4 (por rodada congelada)
+#   IDVF: cenario de combustivel (P41); IsAnalysisFuel = 1 no combustivel da analise.
+# --------------------------------------------------------------------------
+DDL_CALC_014 = """
+CREATE TABLE IF NOT EXISTS C23_UtilityFactor (
+  RunID          TEXT NOT NULL PRIMARY KEY REFERENCES D09_Run(RunID),
+  IDA            INTEGER NOT NULL,
+  Method         TEXT NOT NULL CHECK (Method IN ('Calculated','Entered')),
+  IDProfile      TEXT,
+  ElectricRangeKm REAL,
+  AnnualKm       REAL NOT NULL,
+  DaysBelow      REAL,
+  AvgBelowKm     REAL,
+  AvgAboveKm     REAL,
+  BRF            REAL,
+  ElectricKmYear REAL,
+  FuelKmYear     REAL,
+  UFFullCharge   REAL,
+  UF             REAL NOT NULL CHECK (UF BETWEEN 0 AND 1)
+);
+
+CREATE TABLE IF NOT EXISTS C24_UsePhaseEnergy (
+  RunID            TEXT    NOT NULL REFERENCES D09_Run(RunID),
+  IDA              INTEGER NOT NULL,
+  IDCase           INTEGER NOT NULL,
+  IDVF             TEXT    NOT NULL,
+  IsAnalysisFuel   INTEGER NOT NULL CHECK (IsAnalysisFuel IN (0,1)),
+  EngineEfficiency REAL,
+  EnergyTankMJkm   REAL,
+  EnergyPlugMJkm   REAL,
+  UF               REAL,
+  ElectricKmYear   REAL,
+  FuelKmYear       REAL,
+  KmPerUnit        REAL,
+  KmPerKWh         REAL,
+  FuelUnitsYear    REAL,
+  KWhYear          REAL,
+  FuelAutonomyKm   REAL,
+  TankForTargetL   REAL,
+  PRIMARY KEY (RunID, IDCase, IDVF)
+);
+
+CREATE TABLE IF NOT EXISTS C25_UsePhaseGHG (
+  RunID           TEXT    NOT NULL REFERENCES D09_Run(RunID),
+  IDA             INTEGER NOT NULL,
+  IDCase          INTEGER NOT NULL,
+  IDVF            TEXT    NOT NULL,
+  FuelGPerUnit    REAL,
+  ElecGPerMJ      REAL,
+  FuelKgYear      REAL,
+  ElecKgYear      REAL,
+  UseKgYear       REAL,
+  FuelGkm         REAL,
+  ElecGkm         REAL,
+  UseGkm          REAL,
+  PRIMARY KEY (RunID, IDCase, IDVF)
+);
+
+CREATE TABLE IF NOT EXISTS C26_CradleToGrave (
+  RunID           TEXT    NOT NULL REFERENCES D09_Run(RunID),
+  IDA             INTEGER NOT NULL,
+  IDCase          INTEGER NOT NULL,
+  IDVF            TEXT    NOT NULL,
+  LifespanKm      REAL    NOT NULL,
+  LifespanYears   REAL    NOT NULL,
+  ProductionKg    REAL,
+  ReplacementsKg  REAL,
+  EndOfLifeKg     REAL,
+  VehicleKg       REAL,
+  UseKg           REAL,
+  TotalKg         REAL,
+  VehicleGkm      REAL,
+  UseGkm          REAL,
+  TotalGkm        REAL,
+  PRIMARY KEY (RunID, IDCase, IDVF)
+);
+
+CREATE TABLE IF NOT EXISTS C27_CumulativeGHG (
+  RunID      TEXT    NOT NULL REFERENCES D09_Run(RunID),
+  IDA        INTEGER NOT NULL,
+  IDCase     INTEGER NOT NULL,
+  IDVF       TEXT    NOT NULL,
+  Year       INTEGER NOT NULL CHECK (Year >= 0),
+  Km         REAL    NOT NULL,
+  CumulativeKg REAL  NOT NULL,
+  PRIMARY KEY (RunID, IDCase, IDVF, Year)
+);
+"""
+
+#: Tabelas de parametros do B4, pais primeiro (entram no ParamBaseHash).
+PARAM_TABLES_014 = ["P41_VehicleFuel", "P42_DailyDistanceCurve", "P75_FuelFactorReference"]
+#: Tabelas de resultado do B4.
+CALC_TABLES_014 = ["C23_UtilityFactor", "C24_UsePhaseEnergy", "C25_UsePhaseGHG",
+                   "C26_CradleToGrave", "C27_CumulativeGHG"]
+#: Tudo o que a 0.14 cria.
+TABLES_014 = PARAM_TABLES_014 + CALC_TABLES_014
+
+
+# --------------------------------------------------------------------------
+# BLOCO S22 -- apply_014
+# --------------------------------------------------------------------------
+def apply_014(conn: sqlite3.Connection) -> list[str]:
+    """Cria as tabelas do B4 (S20, S21). Nao altera dados; pode ser repetido."""
+    antes = table_names(conn)
+    conn.executescript(DDL_PARAMS_014)
+    conn.executescript(DDL_CALC_014)
+    return [f"criada {n}" for n in TABLES_014 if n not in antes]
+
+
 # --------------------------------------------------------------------------
 # BLOCO S9 -- Impressao digital da base (ParamBaseHash)
 #   O que faz : calcula o SHA-256 do conteudo das tabelas de parametros. E a
@@ -1957,7 +2133,7 @@ def param_base_hash(conn: sqlite3.Connection) -> str:
     presentes = table_names(conn)
     h = hashlib.sha256()
     for tabela in (PARAM_TABLES + PARAM_TABLES_010 + PARAM_TABLES_011 + PARAM_TABLES_012
-                   + PARAM_TABLES_013):
+                   + PARAM_TABLES_013 + PARAM_TABLES_014):
         if tabela not in presentes or tabela in EDITORIAL_TABLES:
             continue
         h.update(tabela.encode("utf-8"))
