@@ -24,13 +24,17 @@ def cumulative_chart(cc: pd.DataFrame) -> alt.Chart:
         x=alt.X("Year:Q", title="Year", axis=alt.Axis(tickMinStep=1, format="d")),
         y=alt.Y("CumulativeKg:Q", title="Cumulative GHG (kg CO₂e/vehicle)",
                 axis=alt.Axis(format=",.0f")),
-        color=alt.Color("Vehicle:N", title=None, legend=alt.Legend(orient="bottom")),
+        color=alt.Color("Vehicle:N", title=None,
+                        legend=alt.Legend(orient="bottom", columns=2, labelLimit=0)),
         tooltip=[alt.Tooltip("Vehicle:N"), alt.Tooltip("Year:Q"),
                  alt.Tooltip("Km:Q", title="Cumulative km", format=",.0f"),
                  alt.Tooltip("CumulativeKg:Q", title="kg CO₂e", format=",.1f")])
     return (base.mark_line(strokeDash=[5, 4], strokeWidth=1.5)
             + base.mark_point(filled=True, size=55)).properties(
-        height=1000, title="GHG cumulative emissions per year")
+        height=1000, title="GHG cumulative emissions per year",
+        # sem a margem, o tema do Streamlit desenha o eixo Y para fora da coluna e corta os
+        # valores, o título do eixo e o começo do título do gráfico
+        padding={"left": 80, "top": 10, "right": 10, "bottom": 10})
 
 
 ctx = flow.begin("Use phase and life cycle")
