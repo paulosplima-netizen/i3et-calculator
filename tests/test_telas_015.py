@@ -38,9 +38,9 @@ def test_t32_abre_e_liga_a_reducao(projeto):  # noqa: F811
 def test_t04_consulta_os_valores_congelados_de_uma_rodada(projeto):  # noqa: F811
     at = _abrir("T04_Selected_parameters", projeto)
     assert not at.exception, at.exception
-    sel = next(s for s in at.selectbox if s.label == "Values")
-    assert sel.options[0].startswith("Current values")
-    rid = sel.options[1].split()[1]          # "Run <RunID> (frozen, read only)"
+    sel = next(s for s in at.selectbox if s.label == "Run")
+    assert sel.options[0].startswith("None · current values")
+    rid = sel.options[1].split()[0]          # "<RunID> · frozen values (read only)"
     at = sel.set_value(rid).run()
     assert not at.exception, at.exception
     assert any("read only" in c.value for c in at.caption)

@@ -35,6 +35,6 @@
 | 20 | T05 | Gráficos do painel | Barras rotuladas A01-ICEV, A01-HEV… Clicar numa barra continua abrindo a T18 com o caso |
 | 21 | T22 a T25, T31, T32 | Gráficos | Veículos rotulados CaseKey-Powertrain (ex.: A01-BEV) |
 | 22 | T32 | Aba "Before and after" na S1L, com uma rodada sem e outra com redução | Cada rodada mostra "· lightweighting on/off"; "Run before" vem com a última rodada sem redução e "Run after" com a última com redução. Escolher duas rodadas no mesmo estado: aviso "Both runs were calculated with lightweighting…" |
-| 23 | T04 | Abaixo de "Analysis", a lista "Values": escolher uma rodada | Primeira opção "Current values of the analysis (editable)". Numa rodada: tabela só de consulta com "Frozen in RUN-…", "Current (analysis)" e a marca ≠ nas diferenças; "Different from current only" deixa só as diferenças |
+| 23 | T04 | Abaixo de "Analysis", a lista "Run" (como na T31): escolher uma rodada | Primeira opção "None · current values of the analysis (editable)". Numa rodada: tabela só de consulta com "Frozen in RUN-…", "Current (analysis)" e a marca ≠ nas diferenças; "Different from current only" deixa só as diferenças |
 
 Se algo falhar, anote o número do passo e a mensagem na tela.

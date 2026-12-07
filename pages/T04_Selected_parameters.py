@@ -30,6 +30,16 @@ with flow.connect(ctx.path) as conn:
     if flow.selected_count() > 1:
         st.warning("Blocked: more than one project is selected.")
         st.stop()
+    # Logo abaixo da análise, como na T31: valores atuais (editáveis) ou os congelados
+    # numa rodada (só consulta)
+    rodadas = [r["RunID"] for r in flow.runs(conn, ida)]
+    fonte = st.selectbox(
+        "Run", ["__current__"] + rodadas[::-1],
+        format_func=lambda x: "None · current values of the analysis (editable)"
+        if x == "__current__" else f"{x} · frozen values (read only)",
+        help="The analysis keeps the current values, which the next run freezes. Each run "
+             "keeps its own frozen copy: choose a run to see the values it was calculated "
+             "with.")
     profile = st.radio("Depth", list(LEVELS), horizontal=True,
                        index=list(LEVELS).index(
                            conn.execute("SELECT ParamProfile FROM D06_Analysis WHERE IDA=?",
@@ -41,15 +51,6 @@ with flow.connect(ctx.path) as conn:
         "MaxValue, Reference, UsedByModule, Cell FROM P30_ControlParam "
         "ORDER BY Section, Cell").fetchall()
 
-    # Valores atuais (editáveis) ou os congelados numa rodada (só consulta)
-    rodadas = [r["RunID"] for r in flow.runs(conn, ida)]
-    fonte = st.selectbox(
-        "Values", ["__current__"] + rodadas[::-1],
-        format_func=lambda x: "Current values of the analysis (editable)" if x == "__current__"
-        else f"Run {x} (frozen, read only)",
-        help="The analysis keeps the current values, which the next run freezes. Each run "
-             "keeps its own frozen copy: choose a run to see the values it was calculated "
-             "with.")
     if fonte != "__current__":
         snap = json.loads(conn.execute("SELECT InputSnapshot FROM D09_Run WHERE RunID = ?",
                                        (fonte,)).fetchone()[0])["control_params"]
