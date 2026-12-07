@@ -17,6 +17,7 @@ import sqlite3
 from core import b3_run
 from core import cycles as cy
 from core import fuels as fu
+from core import lcc
 from core import sizing as sz
 from core import use_phase as up
 from core import utility_factor as uf
@@ -129,9 +130,30 @@ def case_energy(conn, snap: dict, p: sz.Params, rules: dict, results: dict) -> d
 # --------------------------------------------------------------------------
 # BLOCO UR4 -- fase de uso e berço ao túmulo
 # --------------------------------------------------------------------------
+#: Linha da manutenção corretiva em C35 (etapa LIFETIME_REPLACEMENTS), gravada pelo B6.
+CORRECTIVE_SUBSTAGE = "CORRECTIVE"
+
+
+def corrective(conn, p, pt: str, production: float, res: dict) -> list[float]:
+    """Emissões da manutenção corretiva por ano (B6, CM_EMISSIONS; zeros se desligada ou se a
+    base não tem as regras de custo)."""
+    if p.text("CM_EMISSIONS", "No") != "Yes" or conn.execute(
+            "SELECT name FROM sqlite_master WHERE name = 'P46_CostRule'").fetchone() is None:
+        return []
+    cur = conn.execute("SELECT * FROM P46_CostRule WHERE IDVPT = ?", (pt,))
+    row = cur.fetchone()
+    if row is None:
+        return []
+    regra = lcc.rule(dict(zip([d[0] for d in cur.description], row)), p)
+    ghg = res["C10"].set_index("IDGG")["GHGIDGG"] if "C10" in res else {}
+    return lcc.corrective_series(regra, lcc.cost_params(p), production,
+                                 float(ghg.get("Iprinc", 0.0)))
+
+
 def _stages(conn, run_id: str, idcase: int) -> tuple[dict, list]:
     st = dict(conn.execute("SELECT Stage, SUM(GHGkg) FROM C35_VehicleLifeStage WHERE RunID = ? "
-                           "AND IDCase = ? GROUP BY Stage", (run_id, idcase)))
+                           "AND IDCase = ? AND SubStage <> ? GROUP BY Stage",
+                           (run_id, idcase, CORRECTIVE_SUBSTAGE)))
     ev = conn.execute("SELECT EventKm, GHGkg FROM C15_Replacement WHERE RunID = ? AND IDCase = ?",
                       (run_id, idcase)).fetchall()
     return st, ev
@@ -154,16 +176,18 @@ def compute(conn, run_id: str, snap: dict, results: dict) -> dict:
         rule = rules[pt]
         tank = p(rule["TankVolumeIDCP"]) if rule.get("TankVolumeIDCP") else 0.0
         st, ev = _stages(conn, run_id, c["case"]["IDCase"])
+        cm = corrective(conn, p, pt, st.get("INITIAL_PRODUCTION", 0.0), results[key][1])
         for s in fu.scenarios(frules):
             u = up.case_scenario(pt, rule, p, m3, props[s], props["ELEC"], uf=ufr["UF"],
                                  annual_km=ad, tank_units=tank, target_km=p("X23"))
             lc = up.cradle_to_grave(st.get("INITIAL_PRODUCTION", 0.0),
                                     st.get("LIFETIME_REPLACEMENTS", 0.0),
                                     st.get("END_OF_LIFE", 0.0), u["UseKgYear"],
-                                    annual_km=ad, years=years)
+                                    annual_km=ad, years=years, corrective=sum(cm))
             curve = up.cumulative(lc["ProductionKg"], ev, lc["EndOfLifeKg"], u["UseKgYear"],
-                                  annual_km=ad, years=years)
-            linhas.append(dict(key=key, case=c["case"], pt=pt, IDVF=s,
+                                  annual_km=ad, years=years, corrective=cm)
+            linhas.append(dict(key=key, case=c["case"], pt=pt, IDVF=s, cm=sum(cm),
+                               idv=c["case"]["IDV"],
                                IsAnalysisFuel=int(s == analysis_fuel), use=u, lc=lc,
                                curve=curve))
     return dict(uf=ufr, rows=linhas, analysis_fuel=analysis_fuel)
@@ -178,7 +202,7 @@ C24_COLS = ["EngineEfficiency", "EnergyTankMJkm", "EnergyPlugMJkm", "UF", "Elect
 C25_COLS = ["FuelGPerUnit", "ElecGPerMJ", "FuelKgYear", "ElecKgYear", "UseKgYear", "FuelGkm",
             "ElecGkm", "UseGkm"]
 C26_COLS = ["LifespanKm", "LifespanYears", "ProductionKg", "ReplacementsKg", "EndOfLifeKg",
-            "VehicleKg", "UseKg", "TotalKg", "VehicleGkm", "UseGkm", "TotalGkm"]
+            "VehicleKg", "UseKg", "TotalKg", "VehicleGkm", "UseGkm", "TotalGkm", "CorrectiveKg"]
 C23_COLS = ["Method", "IDProfile", "ElectricRangeKm", "AnnualKm", "DaysBelow", "AvgBelowKm",
             "AvgAboveKm", "BRF", "ElectricKmYear", "FuelKmYear", "UFFullCharge", "UF"]
 
@@ -187,8 +211,22 @@ def write(conn: sqlite3.Connection, run_id: str, results: dict, snap: dict) -> i
     for t in ("C23_UtilityFactor", "C24_UsePhaseEnergy", "C25_UsePhaseGHG", "C26_CradleToGrave",
               "C27_CumulativeGHG"):
         conn.execute(f"DELETE FROM {t} WHERE RunID = ?", (run_id,))
+    conn.execute("DELETE FROM C35_VehicleLifeStage WHERE RunID = ? AND SubStage = ?",
+                 (run_id, CORRECTIVE_SUBSTAGE))
     r = compute(conn, run_id, snap, results)
     ida = snap["analysis"]["IDA"]
+    feitos = set()
+    for x in r["rows"]:                 # B6: corretiva como sub-etapa da vida (T18)
+        if x["cm"] > 0 and x["case"]["IDCase"] not in feitos:
+            feitos.add(x["case"]["IDCase"])
+            conn.execute(
+                "INSERT INTO C35_VehicleLifeStage (RunID, IDA, IDCase, IDV, Stage, SubStage, "
+                "GHGkg, SourceCell, Method, Note) "
+                "VALUES (?,?,?,?,'LIFETIME_REPLACEMENTS',?,?,?,?,?)",
+                (run_id, ida, x["case"]["IDCase"], x["idv"], CORRECTIVE_SUBSTAGE, x["cm"],
+                 "M6 H270:M289", "CM_EMISSIONS",
+                 "Corrective maintenance: M6 maintenance rate x production without the traction "
+                 "battery x CM_SERVICE_FACTOR (app extension, B6-DIV-02)"))
     conn.execute(f"INSERT INTO C23_UtilityFactor (RunID, IDA, {', '.join(C23_COLS)}) VALUES "
                  f"(?,?,{', '.join('?' * len(C23_COLS))})",
                  (run_id, ida, *[r["uf"].get(k) for k in C23_COLS]))

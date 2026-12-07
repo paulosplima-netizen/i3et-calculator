@@ -91,21 +91,26 @@ def fuel_family(fuel) -> str | None:
 #   g/km: veículo x 1000 ÷ vida em km (M4 U82) + uso x 1000 ÷ distância anual (U102).
 # --------------------------------------------------------------------------
 def cradle_to_grave(production: float, replacements: float, end_of_life: float,
-                    use_kg_year: float, *, annual_km: float, years: float) -> dict:
+                    use_kg_year: float, *, annual_km: float, years: float,
+                    corrective: float = 0.0) -> dict:
+    """`corrective`: emissões da manutenção corretiva na vida (B6, CM_EMISSIONS; 0 = como o
+    i3ET). Somam-se à vida do veículo e ficam também em CorrectiveKg."""
     lifespan = annual_km * years
-    vehicle = production + replacements + end_of_life
+    vehicle = production + replacements + end_of_life + corrective
     use = use_kg_year * years
     return dict(LifespanKm=lifespan, LifespanYears=years, ProductionKg=production,
-                ReplacementsKg=replacements, EndOfLifeKg=end_of_life, VehicleKg=vehicle,
+                ReplacementsKg=replacements, EndOfLifeKg=end_of_life, CorrectiveKg=corrective,
+                VehicleKg=vehicle,
                 UseKg=use, TotalKg=vehicle + use, VehicleGkm=vehicle * 1000 / lifespan,
                 UseGkm=use_kg_year * 1000 / annual_km,
                 TotalGkm=vehicle * 1000 / lifespan + use_kg_year * 1000 / annual_km)
 
 
 def cumulative(production: float, events: list[tuple[float, float]], end_of_life: float,
-               use_kg_year: float, *, annual_km: float, years: float) -> list[dict]:
+               use_kg_year: float, *, annual_km: float, years: float,
+               corrective: list[float] | None = None) -> list[dict]:
     """Ano 0 = produção. Cada ano soma o uso do ano e as reposições cujo km cai nele; o fim de
-    vida entra no último ano."""
+    vida entra no último ano. `corrective`: emissões da corretiva de cada ano (B6)."""
     n = math.ceil(years - 1e-9)
     lifespan = annual_km * years
     rows, cum = [dict(Year=0, Km=0.0, CumulativeKg=production)], production
@@ -113,6 +118,8 @@ def cumulative(production: float, events: list[tuple[float, float]], end_of_life
         km0, km1 = annual_km * (y - 1), min(annual_km * y, lifespan)
         frac = (km1 - km0) / annual_km
         cum += use_kg_year * frac + sum(g for km, g in events if km0 < km <= km1)
+        if corrective and y < len(corrective):
+            cum += corrective[y]
         if y == n:
             cum += end_of_life
         rows.append(dict(Year=y, Km=km1, CumulativeKg=cum))

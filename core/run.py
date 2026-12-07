@@ -30,6 +30,7 @@ from . import (
     calc,
     control_params,
     ef_edit,
+    lcc_run,
     lightweighting,
     loader,
     power_rule,
@@ -254,6 +255,8 @@ def execute(conn: sqlite3.Connection, db_path: str, run_id: str) -> dict:
     if snap.get("b4"):              # B4: fase de uso e berco ao tumulo (C23 a C27)
         use_run.write(conn, run_id, results, snap)
     write_lightweighting(conn, run_id, results, snap)
+    if snap.get("b4"):              # B6: custo de ciclo de vida (C29 a C31), depois de C24 a C28
+        lcc_run.write(conn, run_id, results, snap)
     return results
 
 

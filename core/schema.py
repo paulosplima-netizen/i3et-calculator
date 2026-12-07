@@ -2364,7 +2364,13 @@ def apply_016(conn: sqlite3.Connection) -> list[str]:
     antes = table_names(conn)
     conn.executescript(DDL_PARAMS_016)
     conn.executescript(DDL_CALC_016)
-    return [f"criada {n}" for n in TABLES_016 if n not in antes]
+    feito = [f"criada {n}" for n in TABLES_016 if n not in antes]
+    # C26 ganha a manutencao corretiva (B6, CM_EMISSIONS)
+    if "C26_CradleToGrave" in table_names(conn) and "CorrectiveKg" not in {
+            r[1] for r in conn.execute("PRAGMA table_info(C26_CradleToGrave)")}:
+        conn.execute("ALTER TABLE C26_CradleToGrave ADD COLUMN CorrectiveKg REAL")
+        feito.append("C26_CradleToGrave: coluna CorrectiveKg")
+    return feito
 
 
 # --------------------------------------------------------------------------

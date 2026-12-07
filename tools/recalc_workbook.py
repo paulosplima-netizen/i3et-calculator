@@ -1,4 +1,4 @@
-"""Recalcula uma cópia da planilha no LibreOffice com a redução de massa ligada ou desligada.
+"""Recalcula uma cópia da planilha no LibreOffice com células do Control Panel alteradas.
 
 Serve ao gabarito do B5 (tools/extract_b5_reference.py): a planilha gravada tem a redução
 desligada, e os valores com ela ligada só existem recalculando. Abre o arquivo pelo UNO, liga
@@ -6,8 +6,14 @@ o cálculo iterativo (a equalização da planilha é circular), escreve Control 
 recalcula N vezes (20 bastam para o ponto fixo; 2 não bastam: as baterias ficam atrasadas).
 A planilha original não é alterada: o resultado vai para outro arquivo.
 
+B6: serve também aos gabaritos do custo por combustível (tools/extract_b6_reference.py), com
+o combustível da análise (Control Panel Z19) trocado. O terceiro argumento é o valor de Z9
+(forma do B5) ou uma lista de atribuições "CÉLULA=valor" separadas por "|"; números são
+gravados como número.
+
 Uso (Python do sistema, com o módulo uno do LibreOffice):
     python3 tools/recalc_workbook.py ORIGEM.xlsx DESTINO.xlsx Yes 20
+    python3 tools/recalc_workbook.py ORIGEM.xlsx DESTINO.xlsx "Z19=Gasoline E30" 20
 """
 import subprocess
 import sys
@@ -27,6 +33,7 @@ def prop(nome, valor):
 
 def main(argv: list[str]) -> int:
     src, dst, z9 = argv[1], argv[2], argv[3]
+    atribuicoes = ([a.split("=", 1) for a in z9.split("|")] if "=" in z9 else [("Z9", z9)])
     vezes = int(argv[4]) if len(argv) > 4 else 20
     proc = subprocess.Popen(["soffice", "--headless", "--invisible", "--norestore",
                              "--accept=socket,host=localhost,port=2002;urp;"])
@@ -46,7 +53,12 @@ def main(argv: list[str]) -> int:
     doc.IsIterationEnabled = True
     doc.IterationCount = 1000
     doc.IterationEpsilon = 1e-9
-    doc.Sheets.getByName("i3ET Control Panel").getCellRangeByName("Z9").setString(z9)
+    painel = doc.Sheets.getByName("i3ET Control Panel")
+    for celula, valor in atribuicoes:
+        try:
+            painel.getCellRangeByName(celula).setValue(float(valor))
+        except ValueError:
+            painel.getCellRangeByName(celula).setString(valor)
     t = time.time()
     for _ in range(vezes):
         doc.calculateAll()

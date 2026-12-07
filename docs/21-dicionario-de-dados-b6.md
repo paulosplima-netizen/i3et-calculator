@@ -224,6 +224,12 @@ Uma linha por rodada, caso e combustível. Valores presentes à taxa de desconto
 | `AbatementCarbonUSDt` | REAL | — | N | Custo de abatimento com a parcela de carbono (definição da planilha) | US$/t CO₂e |
 | `AbatementFlag` | TEXT | — | N | Base, EmitsMore, DoubleGain, Unstable ou Ok (seção 2, item 4) | |
 
+## 10a. Coluna nova em `C26_CradleToGrave` (B4)
+
+| Coluna | Tipo | Chave | Obr. | Descrição | Un. |
+|---|---|---|---|---|---|
+| `CorrectiveKg` | REAL | — | N | Emissões da manutenção corretiva na vida (`CM_EMISSIONS` ligada; 0 = como o i3ET); já somadas em `VehicleKg` e `TotalKg`. Também gravadas em `C35` (etapa LIFETIME_REPLACEMENTS, sub-etapa CORRECTIVE) e distribuídas ano a ano em `C27` | kg CO₂e |
+
 ## 11. Regras de integridade
 
 | Regra | Onde | O que verifica |

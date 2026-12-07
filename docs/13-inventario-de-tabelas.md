@@ -1,6 +1,6 @@
 # Inventário de tabelas do aplicativo i3ET Calculator
 
-**Gerado por** `tools/doc_inventory.py` · **SCHEMA_VERSION no código** 0.16 · **código** ab0171b 2026-12-07 · **data** 2026-12-07
+**Gerado por** `tools/doc_inventory.py` · **SCHEMA_VERSION no código** 0.16 · **código** 889f0c2 2026-12-07 · **data** 2026-12-07
 
 Este documento unifica os dicionários de dados por fase (`docs/02`, `docs/07`, `docs/09`, `docs/11` e `docs/15`). Não é escrito à mão: é gerado do esquema que o próprio aplicativo cria, por isso mostra a composição atual de cada tabela, com as colunas acrescentadas nas versões 0.10, 0.11 e 0.12. As regras e equações detalhadas continuam nos dicionários por fase e na especificação funcional. Refazer a cada versão publicada (§8.1 de `docs/04`).
 
@@ -20,7 +20,7 @@ Este documento unifica os dicionários de dados por fase (`docs/02`, `docs/07`, 
 
 Prefixos: **P** parâmetros da base de referência (imutável) · **D** dados do usuário no arquivo de projeto · **C** cálculo, derivado · **R** resultado · **M** metadados. Versões do esquema: 0.9 (setembro), 0.10 (Fase A), 0.11 (B1 e Painel de parâmetros), 0.12 (B2).
 
-## Índice — 133 tabelas, 1175 colunas
+## Índice — 133 tabelas, 1176 colunas
 
 | Tabela | Conteúdo | Desde | Colunas | Chave primária |
 |---|---|---|---|---|
@@ -143,7 +143,7 @@ Prefixos: **P** parâmetros da base de referência (imutável) · **D** dados do
 | [C23_UtilityFactor](#c23_utilityfactor) |  | 0.14 | 14 | RunID |
 | [C24_UsePhaseEnergy](#c24_usephaseenergy) |  | 0.14 | 17 | RunID + IDCase + IDVF |
 | [C25_UsePhaseGHG](#c25_usephaseghg) |  | 0.14 | 12 | RunID + IDCase + IDVF |
-| [C26_CradleToGrave](#c26_cradletograve) |  | 0.14 | 15 | RunID + IDCase + IDVF |
+| [C26_CradleToGrave](#c26_cradletograve) |  | 0.14 | 16 | RunID + IDCase + IDVF |
 | [C27_CumulativeGHG](#c27_cumulativeghg) |  | 0.14 | 7 | RunID + IDCase + IDVF + Year |
 | [C28_LightweightingEffect](#c28_lightweightingeffect) |  | 0.15 | 12 | RunID + IDCase + IDM |
 | [C29_VehiclePrice](#c29_vehicleprice) |  | 0.16 | 8 | RunID + IDCase + IDCG |
@@ -2148,6 +2148,7 @@ Fim de vida (T17) · desde 0.11 · chave primária: **RunID + IDCase**
 | 13 | `VehicleGkm` | REAL | — | N | Veículo por km | g CO₂e/km |  |  |
 | 14 | `UseGkm` | REAL | — | N | Uso por km | g CO₂e/km |  |  |
 | 15 | `TotalGkm` | REAL | — | N | Berço ao túmulo por km | g CO₂e/km |  |  |
+| 16 | `CorrectiveKg` | REAL | — | N | Emissões da manutenção corretiva na vida (`CM_EMISSIONS` ligada; 0 = como o i3ET); já somadas em `VehicleKg` e `TotalKg`. Também gravadas em `C35` (etapa LIFETIME_REPLACEMENTS, sub-etapa CORRECTIVE) e distribuídas ano a ano em `C27` | kg CO₂e |  | +0.16 |
 
 ### C27_CumulativeGHG
 
