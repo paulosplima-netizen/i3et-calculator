@@ -33,3 +33,23 @@ def test_t32_abre_e_liga_a_reducao(projeto):  # noqa: F811
     assert c.execute("SELECT MAX(LightweightingOn) FROM D06_Analysis").fetchone()[0] == 1
     c.close()
     assert any("Steel replaced" in m.label and m.value == "50.0%" for m in at.metric)
+
+
+def test_t04_consulta_os_valores_congelados_de_uma_rodada(projeto):  # noqa: F811
+    at = _abrir("T04_Selected_parameters", projeto)
+    assert not at.exception, at.exception
+    sel = next(s for s in at.selectbox if s.label == "Values")
+    assert sel.options[0].startswith("Current values")
+    rid = sel.options[1].split()[1]          # "Run <RunID> (frozen, read only)"
+    at = sel.set_value(rid).run()
+    assert not at.exception, at.exception
+    assert any("read only" in c.value for c in at.caption)
+    assert len(at.dataframe) == 1
+
+
+def test_t03_sem_perfil_e_em_dois_blocos(projeto):  # noqa: F811
+    at = _abrir("T03_Project_configuration", projeto)
+    assert not at.exception, at.exception
+    assert not any(s.label == "Parameter profile" for s in at.selectbox)
+    textos = " ".join(m.value for m in at.markdown)
+    assert "Fixed for this analysis" in textos and "Starting values" in textos

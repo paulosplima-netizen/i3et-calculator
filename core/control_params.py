@@ -175,6 +175,27 @@ def derive(out: dict[str, Effective]) -> dict[str, Effective]:
 #   set_value grava ou substitui a linha de D08; restore a apaga.
 #   Parametro calculado e recusado (I20); a origem do valor e obrigatoria (I27).
 # --------------------------------------------------------------------------
+#: Teores do aço comum substituído na redução de massa (B5): a soma não passa de 1 (I79).
+STEEL_SHARES = ("X132", "X133", "X134", "X135", "X136", "X137")
+
+
+def check_steel_shares(conn: sqlite3.Connection, ida: int, idcp: str,
+                       value: float | None) -> None:
+    """I79 na gravação: recusa o teor que levaria a soma dos teores de aço substituído acima
+    de 100%. `value` None = voltar ao padrão (Restore)."""
+    if idcp not in STEEL_SHARES:
+        return
+    ef = effective_values(conn, ida, "Expert")
+    if value is None:
+        value = conn.execute("SELECT DefaultValue FROM P30_ControlParam WHERE IDCP = ?",
+                             (idcp,)).fetchone()[0]
+    soma = sum(float(value or 0.0) if k == idcp else float(ef[k].value or 0.0)
+               for k in STEEL_SHARES if k in ef)
+    if soma > 1 + 1e-12:
+        raise ValueError(f"The steel shares replaced would add up to {soma:.1%} (above 100%, "
+                         "rule I79): reduce another share first.")
+
+
 def set_value(conn: sqlite3.Connection, ida: int, idcp: str, profile: str, *,
               value: float | None = None, text: str | None = None, source: str) -> bool:
     """Grava a alteracao nos tres perfis (interligados). Devolve True quando o valor
@@ -190,6 +211,7 @@ def set_value(conn: sqlite3.Connection, ida: int, idcp: str, profile: str, *,
         raise KeyError(f"unknown parameter: {idcp}")
     if row[0]:
         raise ValueError(f"{idcp} is calculated and takes no user value")
+    check_steel_shares(conn, ida, idcp, value)
     agora = datetime.now(timezone.utc).isoformat(timespec="seconds")
     for perfil in PROFILES:
         conn.execute(
@@ -203,6 +225,7 @@ def set_value(conn: sqlite3.Connection, ida: int, idcp: str, profile: str, *,
 def restore(conn: sqlite3.Connection, ida: int, idcp: str, profile: str) -> bool:
     """Apaga a alteracao (Restore default) nos tres perfis. Devolve True se havia linha."""
     _check_profile(profile)
+    check_steel_shares(conn, ida, idcp, None)
     cur = conn.execute("DELETE FROM D08_ControlParamValue WHERE IDA = ? AND IDCP = ?",
                        (ida, idcp))
     return cur.rowcount > 0

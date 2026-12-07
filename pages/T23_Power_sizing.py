@@ -39,7 +39,8 @@ NOMES = {"RequiredPowerKW": "Required (kW)", "ICEPowerKW": "Combustion engine (k
          "EEPowerKW": "Electric motor (kW)", "GeneratorKW": "Generator (kW)",
          "CombinedPowerKW": "Combined (kW)"}
 energy.show(t, {c: "power" for c in t.columns if c.endswith("KW")}, fmt, NOMES)
-st.bar_chart(t.set_index("Powertrain")[["ICEPowerKW", "EEPowerKW", "GeneratorKW"]]
+st.bar_chart(t.assign(Vehicle=t["CaseKey"] + "-" + t["Powertrain"])
+             .set_index("Vehicle")[["ICEPowerKW", "EEPowerKW", "GeneratorKW"]]
              .rename(columns=NOMES), height=260, stack=False)
 
 if len(excel):

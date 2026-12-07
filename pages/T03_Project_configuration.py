@@ -46,6 +46,8 @@ with flow.connect(ctx.path) as conn:
         for i in ("X19", "X27"))
 
 st.subheader("New analysis")
+st.markdown("**1 · Fixed for this analysis** · chosen once; to change them, create another "
+            "analysis")
 # O modo fica fora do formulario: trocar de modo reexecuta a pagina e mostra so os
 # campos que valem para ele (categoria no EC; veiculos no FC).
 mode = st.radio("Mode", ["EC", "FC"], horizontal=True, key="new_mode",
@@ -72,6 +74,27 @@ with st.form("new_analysis"):
                                 default=st.session_state.get("picked_idmv", []),
                                 help="Alphabetical. Type part of the name to filter "
                                      "(e.g. dolphin).")
+    sizing = st.radio(
+        "Sizing of the equalized powertrains (EC)", ["Calculated", "ExcelReference"],
+        horizontal=True,
+        format_func={"Calculated": "Calculated by the energy module (M3)",
+                     "ExcelReference": "Recorded in the Excel model"}.get,
+        help="Calculated: power and battery of HEV, SHEV, PHEV, SPHEV and BEV come from the "
+             "M3 equalization, for any reference ICEV. Recorded: the values stored in the "
+             "Excel model (only for the SELEÇÃO of the category; with another reference "
+             "ICEV the five cases stay pending).")
+    d1, d2, d3 = st.columns(3)
+    idmpv = d1.selectbox("Mass parameters", mpvs)
+    idapv = d2.selectbox("Assembly", apvs,
+                         help="Version of the assembly GHG: A-EF reads it from the emission "
+                              "factor list; A-G22/A-G23 by process (GREET); i3ET-BR23 legacy "
+                              "fixed value; your versions from T46.")
+    rule = d3.selectbox("Combined power rule", ["Default", "ExcelParity"],
+                        format_func={"Default": "Default factors",
+                                     "ExcelParity": "Excel parity"}.get)
+    eco = st.checkbox("SPHEV Eco")
+    st.markdown("**2 · Starting values** · can be changed later on T04 (lightweighting also on "
+                "T32); each run freezes the values of that moment")
     c1, c2, c3 = st.columns(3)
     fuel = c1.selectbox("Fuel scenario", fuels,
                         index=fuels.index(fuel_ref) if fuel_ref in fuels else 0,
@@ -82,34 +105,17 @@ with st.form("new_analysis"):
                          index=curves.index(curve_ref) if curve_ref in curves else 0,
                          help="Daily distance profile of the utility factor (parameter X27, "
                               "T28).")
-    d1, d2, d3 = st.columns(3)
-    idefv = d1.selectbox("Emission factors", efvs,
+    e1, e2, _e3 = st.columns(3)
+    idefv = e1.selectbox("Emission factors", efvs,
                          index=efvs.index("BR23") if "BR23" in efvs else 0)
-    idmpv = d2.selectbox("Mass parameters", mpvs)
-    idapv = d3.selectbox("Assembly", apvs)
-    e1, e2, e3 = st.columns(3)
-    eco = e1.checkbox("SPHEV Eco")
-    leve = e1.checkbox("Lightweighting", help="Replace part of the body and chassis mild steel "
+    e2.write("")
+    leve = e2.checkbox("Lightweighting", help="Replace part of the body and chassis mild steel "
                                               "by lighter materials (scenario on T32).")
-    profile = e2.selectbox("Parameter profile", ["Basic", "Expert", "Expanded"], index=1)
-    rule = e3.selectbox("Combined power rule", ["Default", "ExcelParity"],
-                        format_func={"Default": "Default factors",
-                                     "ExcelParity": "Excel parity"}.get)
-    sizing = st.radio(
-        "Sizing of the equalized powertrains (EC)", ["Calculated", "ExcelReference"],
-        horizontal=True,
-        format_func={"Calculated": "Calculated by the energy module (M3)",
-                     "ExcelReference": "Recorded in the Excel model"}.get,
-        help="Calculated: power and battery of HEV, SHEV, PHEV, SPHEV and BEV come from the "
-             "M3 equalization, for any reference ICEV. Recorded: the values stored in the "
-             "Excel model (only for the SELEÇÃO of the category; with another reference "
-             "ICEV the five cases stay pending).")
     go = st.form_submit_button("Create analysis", type="primary", disabled=not ctx.can_edit)
 
 if go:
     cfg = dict(fuel=fuel, norm=norm, curve=curve, idefv=idefv, idmpv=idmpv, idapv=idapv,
-               sphev_eco=int(eco), lightweighting=int(leve), profile=profile, power_rule=rule,
-               sizing=sizing)
+               sphev_eco=int(eco), lightweighting=int(leve), power_rule=rule, sizing=sizing)
     try:
         with flow.connect(ctx.path) as conn:
             if mode == "EC":

@@ -38,6 +38,17 @@ with flow.connect(ctx.path) as conn:
     fmt = flow.display_format(conn)
     runs = [r["RunID"] for r in flow.runs(conn, ida) if r["Status"] == "Calculated"]
     casos = use.cases(conn, ida)
+    # situação da redução em cada rodada (a que ficou congelada no instantâneo)
+    leve = {}
+    for rid_ in runs:
+        cpv = json.loads(conn.execute("SELECT InputSnapshot FROM D09_Run WHERE RunID = ?",
+                                      (rid_,)).fetchone()[0])["control_params"].get("X130")
+        leve[rid_] = bool(cpv) and str(cpv[1]).lower() == "yes"
+
+
+def rotulo(rid_: str) -> str:
+    return f"{rid_} · lightweighting {'on' if leve.get(rid_) else 'off'}"
+
 
 ligado = eff["X130"].text == "Yes"
 tab_s, tab_r, tab_c, tab_w = st.tabs(["Scenario", "Material balance", "Before and after",
@@ -75,12 +86,14 @@ with tab_s:
     mudou = not edit[["Share", "MSR", "Cost"]].equals(tab[["Share", "MSR", "Cost"]])
     if ctx.can_edit and mudou and total <= 1 + 1e-12 and st.button("Save scenario",
                                                                     type="primary"):
+        mudancas = [(idcp, float(v)) for (_k, _n, s, m, c), row in zip(SUBS, edit.itertuples())
+                    for idcp, v in ((s, row.Share), (m, row.MSR), (c, row.Cost))
+                    if abs(float(v) - float(eff[idcp].value or 0.0)) > 1e-15]
+        # os teores que diminuem primeiro: a soma nunca passa de 100% no meio da gravação
+        mudancas.sort(key=lambda x: x[1] - float(eff[x[0]].value or 0.0))
         with flow.connect(ctx.path) as conn:
-            for (k, _n, s, m, c), row in zip(SUBS, edit.itertuples()):
-                for idcp, v in ((s, row.Share), (m, row.MSR), (c, row.Cost)):
-                    if abs(float(v) - float(eff[idcp].value or 0.0)) > 1e-15:
-                        cp.set_value(conn, ida, idcp, prof, value=float(v),
-                                     source="User, T32")
+            for idcp, v in mudancas:
+                cp.set_value(conn, ida, idcp, prof, value=v, source="User, T32")
             conn.commit()
         st.rerun()
     st.caption(f"Workbook default: aluminium sheet 1/3 and extrusion 1/6 of the steel (50% in "
@@ -93,7 +106,7 @@ with tab_s:
 c28 = pd.DataFrame()
 if runs:
     with tab_r:
-        rid = st.selectbox("Run", runs, index=len(runs) - 1, key="t32_run")
+        rid = st.selectbox("Run", runs, index=len(runs) - 1, key="t32_run", format_func=rotulo)
         with flow.connect(ctx.path) as conn:
             c28 = pd.read_sql_query("SELECT * FROM C28_LightweightingEffect WHERE RunID = ?",
                                     conn, params=(rid,))
@@ -117,8 +130,8 @@ if runs:
                       "ReducedKg": "Body + chassis after (kg)", "DeltaKg": "Δ mass (kg)",
                       "DeltaGHG": "Δ material GHG (kg CO₂e)",
                       "DeltaCost": "Δ raw-material cost (US$)"})
-            caso = st.selectbox("Vehicle", resumo["CaseKey"] + " " + resumo["Powertrain"])
-            d = c28[(c28["CaseKey"] + " " + c28["Powertrain"]) == caso]
+            caso = st.selectbox("Vehicle", resumo["CaseKey"] + "-" + resumo["Powertrain"])
+            d = c28[(c28["CaseKey"] + "-" + c28["Powertrain"]) == caso]
             d = d[(d["OriginalKg"] > 0) | (d["ReducedKg"] > 0)]
             use.show(d[["IDM", "OriginalKg", "ReducedKg", "EF", "OriginalGHGKg",
                         "ReducedGHGKg", "CostUSDkg", "OriginalCostUSD", "ReducedCostUSD"]],
@@ -140,8 +153,19 @@ if runs:
         st.caption("Compare two runs of this analysis, typically one with lightweighting off "
                    "and one with it on.")
         a, b = st.columns(2)
-        r0 = a.selectbox("Run before", runs, index=0, key="t32_r0")
-        r1 = b.selectbox("Run after", runs, index=len(runs) - 1, key="t32_r1")
+        sem = [r for r in runs if not leve[r]]
+        com = [r for r in runs if leve[r]]
+        i0 = runs.index(sem[-1]) if sem else 0
+        i1 = runs.index(com[-1]) if com else len(runs) - 1
+        r0 = a.selectbox("Run before", runs, index=i0, key=f"t32_r0_{ida}", format_func=rotulo)
+        r1 = b.selectbox("Run after", runs, index=i1, key=f"t32_r1_{ida}", format_func=rotulo)
+        if r0 == r1:
+            st.warning("The same run is chosen twice.")
+        elif leve[r0] == leve[r1]:
+            st.warning(f"Both runs were calculated with lightweighting "
+                       f"{'on' if leve[r0] else 'off'}: to see its effect, compare a run with "
+                       "it off and a run with it on (turn the switch on the Scenario tab, then "
+                       "freeze and run).")
         with flow.connect(ctx.path) as conn:
             def tabela(rid):
                 bat = pd.read_sql_query(
@@ -208,7 +232,7 @@ if runs:
                 lw_sweep.sweep(ctx.path, snap, pontos, progress=barra.progress))
         df = st.session_state.get(chave)
         if df is not None and len(df):
-            df["Vehicle"] = df["CaseKey"] + " " + df["Powertrain"]
+            df["Vehicle"] = df["CaseKey"] + "-" + df["Powertrain"]
             use.show(df[["SteelReplaced", "CaseKey", "Powertrain", "DeltaMassKg",
                          "OperatingMassKg", "BatteryKWh", "EnergyMJkm", "CradleToGateKg",
                          "UseGkm", "DeltaCostUSD"]],

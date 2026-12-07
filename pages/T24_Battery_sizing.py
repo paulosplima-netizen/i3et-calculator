@@ -32,7 +32,8 @@ energy.show(t, {"TargetRangeKm": "distance", "ResultRangeKm": "distance",
             fmt, {"TargetRangeKm": "Target range (km)", "EnergyPlugMJkm": "Plug energy (MJ/km)",
                   "UsableFactor": "Usable factor (%)", "BatteryKWh": "Battery (kWh)",
                   "ResultRangeKm": "Resulting range (km)", "IDB": "Battery model"})
-st.bar_chart(t.set_index("Powertrain")[["BatteryKWh"]], height=240)
+st.bar_chart(t.assign(Vehicle=t["CaseKey"] + "-" + t["Powertrain"])
+             .set_index("Vehicle")[["BatteryKWh"]], height=240)
 st.caption("A larger battery adds mass, which raises consumption and required power; the "
            "final values come from the equalization (T25). Motor power is not battery "
            "discharge power: peak discharge, charge acceptance and thermal limits are not "

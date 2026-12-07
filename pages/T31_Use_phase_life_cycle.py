@@ -25,16 +25,19 @@ def cumulative_chart(cc: pd.DataFrame) -> alt.Chart:
         y=alt.Y("CumulativeKg:Q", title="Cumulative GHG (kg CO₂e/vehicle)",
                 axis=alt.Axis(format=",.0f")),
         color=alt.Color("Vehicle:N", title=None,
-                        legend=alt.Legend(orient="bottom", columns=2, labelLimit=0)),
+                        legend=alt.Legend(orient="bottom", columns=6, labelLimit=0)),
         tooltip=[alt.Tooltip("Vehicle:N"), alt.Tooltip("Year:Q"),
                  alt.Tooltip("Km:Q", title="Cumulative km", format=",.0f"),
                  alt.Tooltip("CumulativeKg:Q", title="kg CO₂e", format=",.1f")])
     return (base.mark_line(strokeDash=[5, 4], strokeWidth=1.5)
             + base.mark_point(filled=True, size=55)).properties(
-        height=700, title="GHG cumulative emissions per year",
+        # área do gráfico em 16:9 (preferência do autor, 07/12/2026), com tamanho fixo para
+        # não depender da largura da tela; a legenda fica numa linha embaixo
+        width=720, height=405, title="GHG cumulative emissions per year",
         # sem a margem, o tema do Streamlit desenha o eixo Y para fora da coluna e corta os
         # valores, o título do eixo e o começo do título do gráfico
-        padding={"left": 80, "top": 10, "right": 10, "bottom": 10})
+        padding={"left": 80, "top": 10, "right": 10, "bottom": 10},
+        autosize=alt.AutoSizeParams(type="pad"))
 
 
 ctx = flow.begin("Use phase and life cycle")
@@ -45,7 +48,7 @@ with flow.connect(ctx.path) as conn:
     ida, rid = sel
     fmt = flow.display_format(conn)
     casos = use.cases(conn, ida)
-    casos["Vehicle"] = casos["CaseKey"] + " " + casos["Powertrain"]
+    casos["Vehicle"] = casos["CaseKey"] + "-" + casos["Powertrain"]
     nomes = use.fuel_names(conn, rid)
     c23 = pd.read_sql_query("SELECT * FROM C23_UtilityFactor WHERE RunID = ?", conn,
                             params=(rid,))
@@ -93,7 +96,7 @@ with tab_s:
         classe = "ghg"
     cols = ["Production", "Replacements", "EndOfLife", "Use", "Total"]
     use.show(t, {c: classe for c in cols}, fmt, {"EndOfLife": "End of life", "Use": "Use · WTW"})
-    st.bar_chart(t.assign(Vehicle=t["CaseKey"] + " " + t["Powertrain"])
+    st.bar_chart(t.assign(Vehicle=t["CaseKey"] + "-" + t["Powertrain"])
                  .set_index("Vehicle")[cols[:-1]], height=280)
     st.caption("Production is the cradle-to-gate result (T05, T18); replacements and end of "
                "life follow the choices of T16 and T17. Nothing is counted twice.")
@@ -133,9 +136,7 @@ with tab_f:
 
 with tab_c:
     cc = cum[cum["IDVF"] == fuel]
-    grafico, _vazio = st.columns(2)       # metade da largura; 700 px de altura no total (título,
-    #                                        eixos e legenda): área do gráfico ~1,6:1 (autor, 07/12)
-    grafico.altair_chart(cumulative_chart(cc), use_container_width=True)
+    st.altair_chart(cumulative_chart(cc), use_container_width=False)
     curvas = {pt: g.sort_values("Year")[["Year", "Km", "CumulativeKg"]].to_dict("records")
               for pt, g in cc.groupby("Vehicle")}
     x = pd.DataFrame(up.crossings(curvas))

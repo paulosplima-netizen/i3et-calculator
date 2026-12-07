@@ -54,7 +54,8 @@ with tab_l:
     st.download_button("Download iteration log (CSV)", log.to_csv(index=False),
                        file_name=f"{rid}_equalization.csv", mime="text/csv")
 with tab_g:
-    piv = log.pivot_table(index="Iteration", columns="Powertrain", values="OperatingMassKg")
+    piv = log.assign(Vehicle=log["CaseKey"] + "-" + log["Powertrain"]).pivot_table(
+        index="Iteration", columns="Vehicle", values="OperatingMassKg")
     st.line_chart(piv, height=260)
     ch = log.groupby("Iteration")["MaxRelChange"].max()
     st.line_chart(ch[ch > 0], height=200)

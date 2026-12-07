@@ -60,7 +60,8 @@ with tab_e:
                "divide it by the efficiency of each path and add idle and auxiliaries; the "
                "weighted value uses the utility factor of the plug-in hybrids.")
     if run_sel == "EID":
-        st.bar_chart(t.set_index("Powertrain")[["EnergyWeightedMJkm"]], height=240)
+        st.bar_chart(t.assign(Vehicle=t["CaseKey"] + "-" + t["Powertrain"])
+                     .set_index("Vehicle")[["EnergyWeightedMJkm"]], height=240)
 
 with tab_f:
     run_f = st.radio("Conditions", ["EID", "PD"], horizontal=True, key="t22_runf")

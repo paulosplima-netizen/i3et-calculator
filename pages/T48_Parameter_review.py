@@ -295,14 +295,20 @@ def _edit_panel(r: pr.PanelRow, ctx, reason: str | None) -> None:
                    "saved and flagged.")
     c1, c2 = st.columns(2)
     if c1.button("Apply change", key="t48_apply", disabled=not (pv.changed and fonte.strip())):
-        with flow.connect(path) as w:
-            cp.set_value(w, ida, r.idcp, prof, source=fonte, **kw)
-        st.rerun()
+        try:
+            with flow.connect(path) as w:
+                cp.set_value(w, ida, r.idcp, prof, source=fonte, **kw)
+            st.rerun()
+        except ValueError as erro:
+            st.error(str(erro))
     if c2.button("Restore catalogue value", key="t48_restore",
                  disabled=cur.source != "User"):
-        with flow.connect(path) as w:
-            cp.restore(w, ida, r.idcp, prof)
-        st.rerun()
+        try:
+            with flow.connect(path) as w:
+                cp.restore(w, ida, r.idcp, prof)
+            st.rerun()
+        except ValueError as erro:
+            st.error(str(erro))
 
 
 # Consulta independente de projeto: tudo vem da base de referencia (P30, P64–P68).

@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import json
+
 import streamlit as st
 
 from core import control_params as cp
+from core import formatting as fm
 from ui import flow
 
 ctx = flow.begin("Selected Parameters", edit=True)
@@ -32,10 +35,57 @@ with flow.connect(ctx.path) as conn:
                            conn.execute("SELECT ParamProfile FROM D06_Analysis WHERE IDA=?",
                                         (ida,)).fetchone()[0]))
     eff = cp.effective_values(conn, ida, profile)
+    fmt = flow.display_format(conn)
     rows = conn.execute(
         "SELECT IDCP, Section, Level, DsCP, utCP, IsCalculated, MinValue, MostFrequent, "
         "MaxValue, Reference, UsedByModule, Cell FROM P30_ControlParam "
         "ORDER BY Section, Cell").fetchall()
+
+    # Valores atuais (editáveis) ou os congelados numa rodada (só consulta)
+    rodadas = [r["RunID"] for r in flow.runs(conn, ida)]
+    fonte = st.selectbox(
+        "Values", ["__current__"] + rodadas[::-1],
+        format_func=lambda x: "Current values of the analysis (editable)" if x == "__current__"
+        else f"Run {x} (frozen, read only)",
+        help="The analysis keeps the current values, which the next run freezes. Each run "
+             "keeps its own frozen copy: choose a run to see the values it was calculated "
+             "with.")
+    if fonte != "__current__":
+        snap = json.loads(conn.execute("SELECT InputSnapshot FROM D09_Run WHERE RunID = ?",
+                                       (fonte,)).fetchone()[0])["control_params"]
+        f1, f2 = st.columns([3, 1.5])
+        termo = f1.text_input("Search parameter", placeholder="id, name or unit",
+                              key="t04_term_run").strip().lower()
+        so_dif = f2.checkbox("Different from current only", key="t04_dif")
+
+        def _txt(v, t):
+            return t if v is None else f"{v:.6g}"
+
+        linhas = []
+        for idcp, sec, lvl, ds, ut, *_ in rows:
+            if idcp not in snap or lvl not in LEVELS[profile]:
+                continue
+            if termo not in " ".join([idcp, ds or "", ut or ""]).lower():
+                continue
+            v, t, src = snap[idcp]
+            atual = eff.get(idcp)
+            agora = _txt(atual.value, atual.text) if atual else "—"
+            congelado = _txt(v, t)
+            difere = atual is not None and (
+                (v is not None and atual.value is not None and abs(v - atual.value) >
+                 1e-12 * max(1.0, abs(v))) or (v is None and t != atual.text))
+            if so_dif and not difere:
+                continue
+            linhas.append(dict(Section=sec, IDCP=idcp, Parameter=ds, Unit=ut,
+                               Frozen=congelado, Current=agora,
+                               Changed="≠" if difere else "", Source=src))
+        st.caption(f"{len(linhas)} shown · {sum(1 for x in linhas if x['Changed'])} differ "
+                   "from the current values · read only")
+        st.dataframe(linhas, hide_index=True, use_container_width=True,
+                     column_config={"Frozen": f"Frozen in {fonte}",
+                                    "Current": "Current (analysis)",
+                                    "Changed": st.column_config.TextColumn("≠", width="small")})
+        st.stop()
 
     t1, t2, t3 = st.columns([3, 1.5, 2])
     if "t04_prefill" in st.session_state:       # vindo da T48 (Parameter review)
@@ -70,7 +120,12 @@ with flow.connect(ctx.path) as conn:
                 a, b, c, d = st.columns([3, 1.4, 2.4, 1])
                 a.write(f"**{ds}**  \n`{idcp}` · {ut or '—'} · module {mod or '—'}")
                 if calc:
-                    b.write(e.value if e.value is not None else e.text)
+                    if e.value is not None:
+                        q = "share" if idcp == "X131" else "generic"
+                        b.write(f"{fm.fmt(e.value, q, fmt)} %" if q == "share"
+                                else f"{e.value:.6g}")
+                    else:
+                        b.write(e.text)
                     c.caption("Calculated")
                     continue
                 if idcp in cp.CONFIG_PARAMS:
@@ -114,10 +169,13 @@ with flow.connect(ctx.path) as conn:
                 if ctx.can_edit:
                     changed = (val is not None and e.value is not None and val != e.value) or \
                               (txt is not None and txt != e.text)
-                    if changed and d.button("Save", key=f"s{idcp}"):
-                        cp.set_value(conn, ida, idcp, profile, value=val, text=txt,
-                                     source=ref or "User, T04")
-                        st.rerun()
-                    if e.source == "User" and d.button("Restore", key=f"r{idcp}"):
-                        cp.restore(conn, ida, idcp, profile)
-                        st.rerun()
+                    try:
+                        if changed and d.button("Save", key=f"s{idcp}"):
+                            cp.set_value(conn, ida, idcp, profile, value=val, text=txt,
+                                         source=ref or "User, T04")
+                            st.rerun()
+                        if e.source == "User" and d.button("Restore", key=f"r{idcp}"):
+                            cp.restore(conn, ida, idcp, profile)
+                            st.rerun()
+                    except ValueError as erro:
+                        c.error(str(erro))

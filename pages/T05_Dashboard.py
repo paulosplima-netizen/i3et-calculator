@@ -58,11 +58,12 @@ for n, (ind, title) in enumerate(CHARTS):
         if len(sub):
             # Clicar numa barra abre a T18 com o caso (B0, item 7).
             pick = alt.selection_point(name="pick", fields=["CaseKey"], on="click")
-            chart = (alt.Chart(sub[["CaseKey", "Value"]]).mark_bar()
-                     .encode(x=alt.X("CaseKey:N", sort=None, title=None),
+            sub = sub.assign(Vehicle=sub["CaseKey"] + "-" + sub["IDVPT"])
+            chart = (alt.Chart(sub[["CaseKey", "Vehicle", "Value"]]).mark_bar()
+                     .encode(x=alt.X("Vehicle:N", sort=None, title=None),
                              y=alt.Y("Value:Q", title=None),
                              opacity=alt.condition(pick, alt.value(1.0), alt.value(0.75)),
-                             tooltip=["CaseKey", "Value"])
+                             tooltip=["Vehicle", "Value"])
                      .add_params(pick))
             event = st.altair_chart(chart, use_container_width=True, on_select="rerun",
                                     key=f"chart_{ind}")

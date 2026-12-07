@@ -169,3 +169,14 @@ def test_x130_espelha_a_analise(rodada):
     assert c.execute("SELECT LightweightingOn FROM D06_Analysis WHERE IDA = ?",
                      (ida,)).fetchone()[0] == 0
     control_params.set_config(c, ida, "X130", "Yes")
+
+
+def test_soma_dos_teores_acima_de_100_e_recusada_na_gravacao(rodada):
+    """Ajuste do teste do autor (07/12/2026): a T04 deixava gravar 0,6 no HSLA (soma 110%)."""
+    c, _rid, ida, _res = rodada
+    with pytest.raises(ValueError, match="above 100%"):
+        control_params.set_value(c, ida, "X132", "Expert", value=0.6, source="teste")
+    control_params.set_value(c, ida, "X132", "Expert", value=0.5, source="teste")  # soma 1
+    with pytest.raises(ValueError, match="above 100%"):
+        control_params.set_value(c, ida, "X135", "Expert", value=0.01, source="teste")
+    control_params.restore(c, ida, "X132", "Expert")

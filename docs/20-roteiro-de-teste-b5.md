@@ -25,4 +25,16 @@
 | 15 | T04 | Na S1L, buscar "LW_HSLA_EFR" e "X131" | LW_HSLA_EFR 1,2, editável; X131 calculado, 0,5. X133, X134, X124 e X125 editáveis |
 | 16 | Base | No PowerShell, numa cópia: `Copy-Item data\base_referencia.sqlite $env:TEMP\base_teste_b5.sqlite` e `.\.venv\Scripts\python.exe tools\load_b5.py $env:TEMP\base_teste_b5.sqlite` | P30 (M5) 1, P44 45, P76 15; `foreign_key_check: 0 violacoes`, `integrity: ok`, ParamBaseHash `8afc1d63f6f1d0ca` |
 
+## Reteste dos ajustes (07/12/2026)
+
+| Passo | Tela | Ação | Esperado |
+|---|---|---|---|
+| 17 | T31 | Aba do gráfico acumulado | Área do gráfico em 16:9 (720 × 405), eixo Y inteiro e legenda embaixo, numa única linha |
+| 18 | T03 | "New analysis" | Sem "Parameter profile". Dois blocos: "1 · Fixed for this analysis" (modo, veículos, dimensionamento, parâmetros de massa, montagem, regra da potência combinada, SPHEV Eco) e "2 · Starting values" (combustível, norma, curva, fatores de emissão, lightweighting) |
+| 19 | T04 | Na S1L, buscar "X13"; gravar **0,6** em X132 (HSLA) | Mensagem "would add up to 110.0% (above 100%…)" e o valor não muda. X131 aparece como **50,00 %** (antes 1.0999999999999999). O mesmo alerta na T48 |
+| 20 | T05 | Gráficos do painel | Barras rotuladas A01-ICEV, A01-HEV… Clicar numa barra continua abrindo a T18 com o caso |
+| 21 | T22 a T25, T31, T32 | Gráficos | Veículos rotulados CaseKey-Powertrain (ex.: A01-BEV) |
+| 22 | T32 | Aba "Before and after" na S1L, com uma rodada sem e outra com redução | Cada rodada mostra "· lightweighting on/off"; "Run before" vem com a última rodada sem redução e "Run after" com a última com redução. Escolher duas rodadas no mesmo estado: aviso "Both runs were calculated with lightweighting…" |
+| 23 | T04 | Abaixo de "Analysis", a lista "Values": escolher uma rodada | Primeira opção "Current values of the analysis (editable)". Numa rodada: tabela só de consulta com "Frozen in RUN-…", "Current (analysis)" e a marca ≠ nas diferenças; "Different from current only" deixa só as diferenças |
+
 Se algo falhar, anote o número do passo e a mensagem na tela.
