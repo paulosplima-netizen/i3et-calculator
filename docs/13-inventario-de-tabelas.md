@@ -1,6 +1,6 @@
 # Inventário de tabelas do aplicativo i3ET Calculator
 
-**Gerado por** `tools/doc_inventory.py` · **SCHEMA_VERSION no código** 0.14 · **código** a4034b5 2026-12-06 · **data** 2026-12-07
+**Gerado por** `tools/doc_inventory.py` · **SCHEMA_VERSION no código** 0.15 · **código** a4034b5 2026-12-06 · **data** 2026-12-07
 
 Este documento unifica os dicionários de dados por fase (`docs/02`, `docs/07`, `docs/09`, `docs/11` e `docs/15`). Não é escrito à mão: é gerado do esquema que o próprio aplicativo cria, por isso mostra a composição atual de cada tabela, com as colunas acrescentadas nas versões 0.10, 0.11 e 0.12. As regras e equações detalhadas continuam nos dicionários por fase e na especificação funcional. Refazer a cada versão publicada (§8.1 de `docs/04`).
 
@@ -20,7 +20,7 @@ Este documento unifica os dicionários de dados por fase (`docs/02`, `docs/07`, 
 
 Prefixos: **P** parâmetros da base de referência (imutável) · **D** dados do usuário no arquivo de projeto · **C** cálculo, derivado · **R** resultado · **M** metadados. Versões do esquema: 0.9 (setembro), 0.10 (Fase A), 0.11 (B1 e Painel de parâmetros), 0.12 (B2).
 
-## Índice — 125 tabelas, 1046 colunas
+## Índice — 128 tabelas, 1103 colunas
 
 | Tabela | Conteúdo | Desde | Colunas | Chave primária |
 |---|---|---|---|---|
@@ -65,6 +65,7 @@ Prefixos: **P** parâmetros da base de referência (imutável) · **D** dados do
 | [P40_PowertrainSystem](#p40_powertrainsystem) |  | 0.13 | 28 | IDVPT |
 | [P41_VehicleFuel](#p41_vehiclefuel) |  | 0.14 | 17 | IDVF |
 | [P42_DailyDistanceCurve](#p42_dailydistancecurve) |  | 0.14 | 9 | IDProfile + Segment |
+| [P44_LightweightMaterial](#p44_lightweightmaterial) |  | 0.15 | 34 | IDLM |
 | [P47_MarketSales](#p47_marketsales) | Licenciamentos por modelo e motorização (FENABRAVE) | 0.12 | 17 | IDMS |
 | [P48_MarketSalesEdition](#p48_marketsalesedition) | Edições (boletins) da FENABRAVE importadas | 0.12 | 14 | IDMSE |
 | [P49_DefaultRuleVersion](#p49_defaultruleversion) | Versões das regras de valor padrão | 0.10 | 4 | IDDRV |
@@ -94,6 +95,7 @@ Prefixos: **P** parâmetros da base de referência (imutável) · **D** dados do
 | [P73_PBEVAssociation](#p73_pbevassociation) | Associação de cada veículo de mercado a um registro de cada edição do PBEV: sugerida pela importação, ajustada pelo master na T39 | 0.12 | 8 | IDMV + IDPBE |
 | [P74_AdoptedEdition](#p74_adoptededition) | Tabela adotada no aplicativo de cada biblioteca (FENABRAVE e PBEV INMETRO), escolhida pelo master na T40 e na T39 (decisão de 06/12/2026) | 0.12 | 4 | Source |
 | [P75_FuelFactorReference](#p75_fuelfactorreference) |  | 0.14 | 5 | IDVF + RefSet |
+| [P76_LightweightMaterialMap](#p76_lightweightmaterialmap) |  | 0.15 | 11 | IDM |
 | [D01_Vehicle](#d01_vehicle) | Veículos do projeto | 0.9 | 8 | IDV |
 | [D02_EvaluationAlternative](#d02_evaluationalternative) | Alternativas de avaliação do veículo (versões de massa, receita, fatores, montagem) | 0.9 | 8 | IDV + IDEA |
 | [D03_VehicleParamValue](#d03_vehicleparamvalue) | Valores dos parâmetros de cada veículo do projeto | 0.9 | 5 | IDV + IDVP |
@@ -141,6 +143,7 @@ Prefixos: **P** parâmetros da base de referência (imutável) · **D** dados do
 | [C25_UsePhaseGHG](#c25_usephaseghg) |  | 0.14 | 12 | RunID + IDCase + IDVF |
 | [C26_CradleToGrave](#c26_cradletograve) |  | 0.14 | 15 | RunID + IDCase + IDVF |
 | [C27_CumulativeGHG](#c27_cumulativeghg) |  | 0.14 | 7 | RunID + IDCase + IDVF + Year |
+| [C28_LightweightingEffect](#c28_lightweightingeffect) |  | 0.15 | 12 | RunID + IDCase + IDM |
 | [C34_MassValidation](#c34_massvalidation) | Validação de massa contra o fabricante (T38) | 0.11 | 18 | RunID + IDCase |
 | [C35_VehicleLifeStage](#c35_vehiclelifestage) | Vida do veículo por estágio (T18) | 0.11 | 10 | RunID + IDCase + Stage + SubStage |
 | [R45_PowertrainSummary](#r45_powertrainsummary) | Resultado da rodada por caso e indicador | 0.10 | 7 | RunID + CaseKey + IDInd |
@@ -270,7 +273,7 @@ Correlação subgrupo × grupo genérico × grupo GREET · desde 0.9 · chave pr
 
 Lista de materiais · desde 0.9 · chave primária: **IDM**
 
-Sua chave é usada em: C03_MassByMaterialGroup, C04_GHGByMaterialGroup, C06_BatteryMassByMaterial, C07_BatteryGHGByMaterial, C11_MassGHGByMaterial, D05_UserEmissionFactor, D14_UserMaterialShare, D16_UserBatteryShare, D19_EFChangeLog, P11_EmissionFactor, P16_MaterialShare, P20_BatteryMaterialShare, P31_MaintenanceItem, P31b_MaintenancePartShare, P57_MaterialEquivalence, P61_BRRouteFactor, P62_BRRouteShare.
+Sua chave é usada em: C03_MassByMaterialGroup, C04_GHGByMaterialGroup, C06_BatteryMassByMaterial, C07_BatteryGHGByMaterial, C11_MassGHGByMaterial, C28_LightweightingEffect, D05_UserEmissionFactor, D14_UserMaterialShare, D16_UserBatteryShare, D19_EFChangeLog, P11_EmissionFactor, P16_MaterialShare, P20_BatteryMaterialShare, P31_MaintenanceItem, P31b_MaintenancePartShare, P57_MaterialEquivalence, P61_BRRouteFactor, P62_BRRouteShare, P76_LightweightMaterialMap.
 
 | # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
 |---|---|---|---|---|---|---|---|---|
@@ -586,7 +589,7 @@ Sua chave é usada em: D06_Analysis, P70_ReferenceSegment.
 
 Catálogo de parâmetros do i3ET Control Panel (Basic, Expert, Expanded) · desde 0.10 · chave primária: **IDCP**
 
-Sua chave é usada em: D08_ControlParamValue, P39_TestNorm, P40_PowertrainSystem, P41_VehicleFuel, P58_GenericBatteryModel, P61_BRRouteFactor, P62_BRRouteShare, P64_ParamRevision, P67_ParamAlertParam, P69_ParamRangeAccept.
+Sua chave é usada em: D08_ControlParamValue, P39_TestNorm, P40_PowertrainSystem, P41_VehicleFuel, P58_GenericBatteryModel, P61_BRRouteFactor, P62_BRRouteShare, P64_ParamRevision, P67_ParamAlertParam, P69_ParamRangeAccept, P76_LightweightMaterialMap.
 
 | # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
 |---|---|---|---|---|---|---|---|---|
@@ -813,6 +816,49 @@ Sua chave é usada em: C23_UtilityFactor.
 | 7 | `CoefK` | REAL | — | S | Constante |  |  |  |
 | 8 | `DsProfile` | TEXT | — | S | Nome do perfil |  |  |  |
 | 9 | `Reference` | TEXT | — | N | Células e norma de origem |  |  |  |
+
+### P44_LightweightMaterial
+
+ · desde 0.15 · chave primária: **IDLM**
+
+Sua chave é usada em: P76_LightweightMaterialMap.
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDLM** | TEXT | PK | S | Código LM01 a LM45, na ordem da planilha |  |  |  |
+| 2 | `SeqLM` | INTEGER | — | S | Ordem |  |  |  |
+| 3 | `MaterialType` | TEXT | — | S | Família (Steel, Aluminium, Magnesium, Composite, Polymer, Battery…) |  |  |  |
+| 4 | `DsLM` | TEXT | — | S | Material / designação (único) |  |  |  |
+| 5 | `MaterialClass` | TEXT | — | N | Classe do material |  |  |  |
+| 6 | `Applications` | TEXT | — | N | Aplicações automotivas típicas |  |  |  |
+| 7 | `YoungModulusGPa` | REAL | — | N | Módulo de elasticidade | GPa |  |  |
+| 8 | `YieldStrengthMPa` | REAL | — | N | Limite de escoamento | MPa |  |  |
+| 9 | `UTSMPa` | REAL | — | N | Limite de resistência | MPa |  |  |
+| 10 | `DensityGcm3` | REAL | — | N | Densidade | g/cm³ |  |  |
+| 11 | `MSRDesign` | REAL | — | N | MSR de projeto equivalente ao aço comum | kg/kg |  |  |
+| 12 | `ReplacementPotential` | REAL | — | N | Potencial de substituição num veículo médio | fração |  |  |
+| 13 | `AreaRatio` | REAL | — | N | Razão de área (base resistência) |  |  |  |
+| 14 | `WeightRatio` | REAL | — | N | Razão de peso (base resistência) |  |  |  |
+| 15 | `MSRStrength` | REAL | — | N | MSR pela resistência | kg/kg |  |  |
+| 16 | `MSRChosen` | REAL | — | N | MSR escolhido na biblioteca | kg/kg |  |  |
+| 17 | `RecycledContent` | TEXT | — | N | Conteúdo reciclado |  |  |  |
+| 18 | `CO2ePrimary` | REAL | — | N | Pegada do material primário | kg CO₂e/kg |  |  |
+| 19 | `CO2eRecycled` | REAL | — | N | Pegada do material reciclado | kg CO₂e/kg |  |  |
+| 20 | `EnergyPrimaryMJkg` | REAL | — | N | Energia incorporada, primário | MJ/kg |  |  |
+| 21 | `EnergyRecycledMJkg` | REAL | — | N | Energia incorporada, reciclado | MJ/kg |  |  |
+| 22 | `CostUSDkg` | REAL | — | N | Custo indicativo | US$/kg |  |  |
+| 23 | `PriceRange` | TEXT | — | N | Faixa de preço | US$/kg |  |  |
+| 24 | `Composition` | TEXT | — | N | Composição química e, nas baterias, densidade de energia, ciclos, vantagens e limitações |  |  |  |
+| 25 | `RefIDs` | TEXT | — | N | Identificadores das referências |  |  |  |
+| 26 | `Authors` | TEXT | — | N | Autores |  |  |  |
+| 27 | `Title` | TEXT | — | N | Título |  |  |  |
+| 28 | `Source` (P74_AdoptedEdition) | TEXT | ref | N | Periódico ou fonte |  |  |  |
+| 29 | `SourceYear` | TEXT | — | N | Ano |  |  |  |
+| 30 | `DOI` | TEXT | — | N | DOI ou URL |  |  |  |
+| 31 | `ReviewStatus` | TEXT | — | N | Situação da revisão (GREEN, YELLOW, RED) |  |  |  |
+| 32 | `ValidationNotes` | TEXT | — | N | Notas da validação |  |  |  |
+| 33 | `RecommendedUse` | TEXT | — | N | Uso recomendado |  |  |  |
+| 34 | `SourceCells` | TEXT | — | N | Células da planilha |  |  |  |
 
 ### P47_MarketSales
 
@@ -1243,6 +1289,8 @@ Associação de cada veículo de mercado a um registro de cada edição do PBEV:
 
 Tabela adotada no aplicativo de cada biblioteca (FENABRAVE e PBEV INMETRO), escolhida pelo master na T40 e na T39 (decisão de 06/12/2026) · desde 0.12 · chave primária: **Source**
 
+Sua chave é usada em: P44_LightweightMaterial.
+
 | # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
 |---|---|---|---|---|---|---|---|---|
 | 1 | **Source** | TEXT | PK | S | Biblioteca: FENABRAVE ou PBEV (PBEV INMETRO) |  | 'FENABRAVE', 'PBEV' |  |
@@ -1263,6 +1311,24 @@ Sua chave é usada em: P52_ExcelReferenceValue, P56_CombinedPowerFit.
 | 3 | `MJPerUnit` | REAL | — | N | Conteúdo energético da série | MJ/u |  |  |
 | 4 | `GHGPerMJ` | REAL | — | N | Fator do poço à roda da série | g CO₂e/MJ |  |  |
 | 5 | `SourceRef` | TEXT | — | N | Células de origem |  |  |  |
+
+### P76_LightweightMaterialMap
+
+ · desde 0.15 · chave primária: **IDM**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDM** (P09_Material) | TEXT | PK · ref | S | Material da lista de fatores (P09); `HSLA` não está na lista |  |  |  |
+| 2 | `SeqLMM` | INTEGER | — | S | Ordem (a da aba M5) |  |  |  |
+| 3 | `IDLM` (P44_LightweightMaterial) | TEXT | FK | S | Material da biblioteca associado |  |  |  |
+| 4 | `Role` | TEXT | — | S | Replaced (o aço comum), Substitute (um dos seis) ou Unchanged |  | 'Replaced', 'Substitute', 'Unchanged' |  |
+| 5 | `ShareIDCP` (P30_ControlParam) | TEXT | FK | N | Parâmetro do teor de aço substituído (só Substitute) |  |  |  |
+| 6 | `MSRIDCP` (P30_ControlParam) | TEXT | FK | N | Parâmetro da razão de substituição (só Substitute) |  |  |  |
+| 7 | `CostIDCP` (P30_ControlParam) | TEXT | FK | N | Parâmetro do custo; vazio = custo da biblioteca (`P44.CostUSDkg`) |  |  |  |
+| 8 | `EFBaseIDM` | TEXT | — | N | Material cujo fator é a base (1 no HSLA) |  |  |  |
+| 9 | `EFRatioIDCP` (P30_ControlParam) | TEXT | FK | N | Parâmetro da razão sobre o fator da base (`LW_HSLA_EFR`) |  |  |  |
+| 10 | `SourceCells` | TEXT | — | N | Células da planilha |  |  |  |
+| 11 | `NotesLMM` | TEXT | — | N | Observações |  |  |  |
 
 ## Tabelas do usuário (D) — arquivo de projeto
 
@@ -1356,7 +1422,7 @@ Fatores de emissão do usuário · desde 0.9 · chave primária: **IDM + IDEFV**
 
 Configuração da análise (modo EC ou FC, categoria, combustível, versões) · desde 0.10 · chave primária: **IDA**
 
-Sua chave é usada em: C23_UtilityFactor, C24_UsePhaseEnergy, C25_UsePhaseGHG, C26_CradleToGrave, C27_CumulativeGHG, D07_AnalysisVehicle, D08_ControlParamValue, D09_Run, D10_MaintenanceScenario.
+Sua chave é usada em: C23_UtilityFactor, C24_UsePhaseEnergy, C25_UsePhaseGHG, C26_CradleToGrave, C27_CumulativeGHG, C28_LightweightingEffect, D07_AnalysisVehicle, D08_ControlParamValue, D09_Run, D10_MaintenanceScenario.
 
 | # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
 |---|---|---|---|---|---|---|---|---|
@@ -1384,7 +1450,7 @@ Sua chave é usada em: C23_UtilityFactor, C24_UsePhaseEnergy, C25_UsePhaseGHG, C
 
 Casos da análise (um por motorização ou veículo escolhido) · desde 0.10 · chave primária: **IDA + IDCase**
 
-Sua chave é usada em: C15_Replacement, C16_EndOfLife, C17_CycleStatistics, C18_TractiveEnergy, C19_EnergyIntensity, C20_PowerSizing, C21_BatterySizing, C22_EqualizationLog, C24_UsePhaseEnergy, C25_UsePhaseGHG, C26_CradleToGrave, C27_CumulativeGHG, C34_MassValidation, C35_VehicleLifeStage, D12_CombinedPowerOverride.
+Sua chave é usada em: C15_Replacement, C16_EndOfLife, C17_CycleStatistics, C18_TractiveEnergy, C19_EnergyIntensity, C20_PowerSizing, C21_BatterySizing, C22_EqualizationLog, C24_UsePhaseEnergy, C25_UsePhaseGHG, C26_CradleToGrave, C27_CumulativeGHG, C28_LightweightingEffect, C34_MassValidation, C35_VehicleLifeStage, D12_CombinedPowerOverride.
 
 | # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
 |---|---|---|---|---|---|---|---|---|
@@ -1423,7 +1489,7 @@ Parâmetros do Control Panel alterados pelo usuário · desde 0.10 · chave prim
 
 Rodada congelada (entradas, hash e estado) · desde 0.10 · chave primária: **RunID**
 
-Sua chave é usada em: C15_Replacement, C16_EndOfLife, C17_CycleStatistics, C18_TractiveEnergy, C19_EnergyIntensity, C20_PowerSizing, C21_BatterySizing, C22_EqualizationLog, C23_UtilityFactor, C24_UsePhaseEnergy, C25_UsePhaseGHG, C26_CradleToGrave, C27_CumulativeGHG, C34_MassValidation, C35_VehicleLifeStage, R45_PowertrainSummary.
+Sua chave é usada em: C15_Replacement, C16_EndOfLife, C17_CycleStatistics, C18_TractiveEnergy, C19_EnergyIntensity, C20_PowerSizing, C21_BatterySizing, C22_EqualizationLog, C23_UtilityFactor, C24_UsePhaseEnergy, C25_UsePhaseGHG, C26_CradleToGrave, C27_CumulativeGHG, C28_LightweightingEffect, C34_MassValidation, C35_VehicleLifeStage, R45_PowertrainSummary.
 
 | # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
 |---|---|---|---|---|---|---|---|---|
@@ -2052,6 +2118,25 @@ Fim de vida (T17) · desde 0.11 · chave primária: **RunID + IDCase**
 | 5 | **Year** | INTEGER | PK | S | Ano da vida (0 = produção) |  | >= 0 |  |
 | 6 | `Km` | REAL | — | S | Quilometragem acumulada no fim do ano | km |  |  |
 | 7 | `CumulativeKg` | REAL | — | S | GEE acumulado até o fim do ano | kg CO₂e |  |  |
+
+### C28_LightweightingEffect
+
+ · desde 0.15 · chave primária: **RunID + IDCase + IDM**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **RunID** (D09_Run) | TEXT | PK · FK | S | Rodada |  |  |  |
+| 2 | `IDA` (D06_Analysis) | INTEGER | ref | S | Análise |  |  |  |
+| 3 | **IDCase** (D07_AnalysisVehicle) | INTEGER | PK · ref | S | Caso |  |  |  |
+| 4 | **IDM** (P09_Material) | TEXT | PK · ref | S | Material |  |  |  |
+| 5 | `OriginalKg` | REAL | — | S | Massa em carroceria e chassi sem a redução (M5 P:U) | kg |  |  |
+| 6 | `ReducedKg` | REAL | — | S | Massa com a redução (M5 X:AC) | kg |  |  |
+| 7 | `EF` | REAL | — | N | Fator de emissão da lista da análise | kg CO₂e/kg |  |  |
+| 8 | `OriginalGHGKg` | REAL | — | N | GEE do material sem a redução | kg CO₂e |  |  |
+| 9 | `ReducedGHGKg` | REAL | — | N | GEE com a redução | kg CO₂e |  |  |
+| 10 | `CostUSDkg` | REAL | — | N | Custo de matéria-prima | US$/kg |  |  |
+| 11 | `OriginalCostUSD` | REAL | — | N | Custo sem a redução (M5 linha 5) | US$ |  |  |
+| 12 | `ReducedCostUSD` | REAL | — | N | Custo com a redução | US$ |  |  |
 
 ### C34_MassValidation
 

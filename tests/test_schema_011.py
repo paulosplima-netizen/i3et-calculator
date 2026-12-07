@@ -53,7 +53,7 @@ def novo():
 # Um esquema so, por dois caminhos
 # --------------------------------------------------------------------------
 def test_versao_do_esquema_e_011():
-    assert schema.SCHEMA_VERSION == "0.14"   # 0.14.0: B4 (apply_014)
+    assert schema.SCHEMA_VERSION == "0.15"   # 0.15.0: B5 (apply_015)
 
 
 def test_banco_vazio_tem_todas_as_tabelas_da_011(novo):

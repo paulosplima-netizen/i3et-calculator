@@ -1,0 +1,2 @@
+﻿IDCP;Cell;Section;Level;DsCP;utCP;IsCalculated;DefaultValue;DefaultText;BasicValue;BasicCell;MinValue;MostFrequent;MaxValue;Distribution;StdDev;Reference;UsedByModule
+LW_HSLA_EFR;M5 D32;LWP;E;HSLA steel emission factor relative to mild steel;-;0;1.2;;;;;;;;;i3ET LCA_LV_i3ET_20261119.xlsx, M5 Lightweighting D32 = D18 x 1,2 (constante na formula);M5

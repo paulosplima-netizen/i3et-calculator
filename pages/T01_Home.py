@@ -30,7 +30,7 @@ ANALYSES = {   # tipo de analise -> (tela de destino, situacao)
     "GHG LCA and LCC": ("T03", ""),
     "Sensitivity Analysis": ("T36", "planned: screen T36, a later phase"),
     "Monte Carlo": ("T37", "planned: screen T37, a later phase"),
-    "Lightweighting": ("T32", "planned: screen T32, module M5"),
+    "Lightweighting": ("T32", ""),
 }
 EXAMPLE = os.path.join(state.REPO, "data", "exemplo.sqlite")
 EXAMPLE_NAME = "Excel Model LCA_LV_i3ET_20261119"      # master: nao se edita, so se copia

@@ -71,7 +71,7 @@ def _params(snap: dict) -> sz.Params:
 
 
 def equalize_cases(db_path: str, base, ef_table, cp_values: dict, results: dict,
-                   snap: dict) -> dict:
+                   snap: dict, lightweighting=None) -> dict:
     """Equaliza e devolve `results` com os casos Calculated refeitos com o dimensionamento
     final. Cada resultado calculado ganha res['b3'] (do caso) e todos ganham res['b3_run']
     (a equalização inteira, para gravar C22)."""
@@ -91,7 +91,8 @@ def equalize_cases(db_path: str, base, ef_table, cp_values: dict, results: dict,
                  + sz.additional_mass(pt, rules[pt], p) for pt, (key, _c) in by_pt.items()}
         eq = equalization.run(conn, base, ef_table, cp_values,
                               {pt: c for pt, (_k, c) in by_pt.items()}, p, veh, start,
-                              tol=b3["tolerance"], max_iter=b3["max_iter"])
+                              tol=b3["tolerance"], max_iter=b3["max_iter"],
+                              lightweighting=lightweighting)
     finally:
         conn.close()
     novos = dict(results)
@@ -103,7 +104,8 @@ def equalize_cases(db_path: str, base, ef_table, cp_values: dict, results: dict,
                 for k, idvp in equalization.SIZED_IDVP.items():
                     if q["IDVP"] == idvp:
                         q["GC"] = float(r.get(k) or 0.0)
-            res = equalization.case_result(base, ef_table, cp_values, c2)
+            res = equalization.case_result(base, ef_table, cp_values, c2,
+                                           lightweighting=lightweighting)
             novos[key] = (c2, res)
         novos[key][1]["b3"] = r
         novos[key][1]["b3_run"] = eq

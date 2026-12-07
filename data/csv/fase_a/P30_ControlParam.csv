@@ -99,16 +99,16 @@ X120;Z120;AUC;E;Energy Price;US$/MJ;0;0.035;;;;0;0.035;0.2;;;;M6
 X121;Z121;AUC;E;Global Market Carbon Value;US$/t CO2e;1;100;;;;10;100;200;;;https://www.statista.com/statistics/1474898/global-average-carbon-prices/;M6
 X122;Z122;AUC;E;Steel;US$/kg;0;0.65;;;;0.21666666666666667;0.65;1.3;;;;M6
 X123;Z123;AUC;E;High Strenght Low Alloy Steel;US$/kg;0;0.95;;;;0.31666666666666665;0.95;1.9;;;;M6
-X124;Z124;AUC;E;Aluminum Sheet (Automotive);US$/kg;1;3.201836065573769;;;;1.0666666666666667;3.2;6.4;;;;M6
-X125;Z125;AUC;E;Aluminum Extrusion (Automotive);US$/kg;1;5.803327868852461;;;;1.9333333333333333;5.8;11.6;;;;M6
+X124;Z124;AUC;E;Aluminum Sheet (Automotive);US$/kg;0;3.201836065573769;;;;1.0666666666666667;3.2;6.4;;;;M6
+X125;Z125;AUC;E;Aluminum Extrusion (Automotive);US$/kg;0;5.803327868852461;;;;1.9333333333333333;5.8;11.6;;;;M6
 X126;Z126;AUC;E;Carbon Fiber-Reinforced Plastic for General Use;US$/kg;0;60;;;;20;60;120;;;;M6
 X127;Z127;AUC;E;Glass Fiber-Reinforced Plastic;US$/kg;0;25;;;;8.333333333333334;25;50;;;;M6
 X128;Z128;AUC;E;Magnesium;US$/kg;0;4.5;;;;1.5;4.5;9;;;;M6
-X130;Z130;LWP;E;Is Lightweighting on?;yes or no;1;;No;;;;;;;;;M5
+X130;Z130;LWP;E;Is Lightweighting on?;yes or no;0;;No;;;;;;;;;M5
 X131;Z131;LWP;E;Regular Steel replacement (body+chassi);;1;0.5;;;;;;;;;;M5
 X132;Z132;LWP;E;High Strenght Low Alloy Steel BS replacement;%;0;0;;;;0;0;0.9;;;;M5
-X133;Z133;LWP;E;Aluminum Sheet (Automotive) BS replacement;%;1;0.3333333333333333;;;;0;0;0.6;;;;M5
-X134;Z134;LWP;E;Aluminum Extrusion (Automotive) BS replacement;%;1;0.16666666666666666;;;;0;0;0.4;;;;M5
+X133;Z133;LWP;E;Aluminum Sheet (Automotive) BS replacement;%;0;0.3333333333333333;;;;0;0;0.6;;;;M5
+X134;Z134;LWP;E;Aluminum Extrusion (Automotive) BS replacement;%;0;0.16666666666666666;;;;0;0;0.4;;;;M5
 X135;Z135;LWP;E;Carbon Fiber-Reinforced Plastic for General Use BS replacement;%;0;0;;;;0;0;0.2;;;;M5
 X136;Z136;LWP;E;Glass Fiber-Reinforced Plastic BS replacement;%;0;0;;;;0;0;0.6;;;;M5
 X137;Z137;LWP;E;Magnesium BS replacement;%;0;0;;;;0;0;0.3;;;;M5

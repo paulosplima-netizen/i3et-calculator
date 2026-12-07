@@ -1,6 +1,6 @@
 # Catálogo de telas do aplicativo i3ET Calculator
 
-**Gerado por** `tools/doc_screens/` · **código** dcf97d4 2026-12-06 · **data** 2026-12-07 · **telas em uso:** 40 · **referência de interface:** Interfaces Revisadas para o i3ET_T01-T46_20261116
+**Gerado por** `tools/doc_screens/` · **código** 52dd6c9 2026-12-07 · **data** 2026-12-07 · **telas em uso:** 42 · **referência de interface:** Interfaces Revisadas para o i3ET_T01-T46_20261116
 
 Este catálogo documenta as telas **como estão no aplicativo**, uma ficha por tela, e compara cada uma com a tela revisada que é a especificação-alvo desde 16/11/2026. Ele substitui, para as telas em uso, a descrição das sete telas da 0.9.0 no §4 de `docs/04` e completa as descrições por fase (`docs/06` §8 e as especificações do B1 e do B2), que registram como cada tela foi especificada, e não como ficou.
 
@@ -26,7 +26,8 @@ Este catálogo documenta as telas **como estão no aplicativo**, uma ficha por t
 | Analysis Parameters Setup | [T16 · Maintenance](#t16) | `pages/T16_Maintenance.py` | T16 — Maintenance | Simplificada em relação ao protótipo |
 | Analysis Parameters Setup | [T17 · End of life](#t17) | `pages/T17_End_of_life.py` | T17 — End of life | Simplificada em relação ao protótipo |
 | Analysis Parameters Setup | [T38 · Mass validation](#t38) | `pages/T38_Mass_validation.py` | T38 · Mass validation | Segue o protótipo com acréscimos |
-| Analysis Parameters Setup | [T28 · Daily distance & utility factor](#t28) | `pages/T28_Daily_distance_utility_factor.py` | — | Segue o protótipo com acréscimos |
+| Analysis Parameters Setup | [T28 · Daily distance & utility factor](#t28) | `pages/T28_Daily_distance_utility_factor.py` | T28 — Daily distance and utility factor | Segue o protótipo com acréscimos |
+| Analysis Parameters Setup | [T32 · Lightweighting](#t32) | `pages/T32_Lightweighting.py` | T32 — Lightweighting | Segue o protótipo com acréscimos |
 | Analysis Parameters Setup | [T41 · Validate and Freeze Inputs](#t41) | `pages/T41_Validate_and_freeze.py` | T41 · Validate and freeze inputs | Segue o protótipo com acréscimos |
 | Results | [T05 · Dashboard](#t05) | `pages/T05_Dashboard.py` | Results dashboard | Simplificada em relação ao protótipo |
 | Results | [T06 · Multiple Projects](#t06) | `pages/T06_Multiple_projects.py` | Runs comparison | Simplificada em relação ao protótipo |
@@ -36,7 +37,7 @@ Este catálogo documenta as telas **como estão no aplicativo**, uma ficha por t
 | Results | [T24 · Battery sizing](#t24) | `pages/T24_Battery_sizing.py` | T24 — Battery sizing | Simplificada em relação ao protótipo |
 | Results | [T25 · Equalization](#t25) | `pages/T25_Equalization.py` | T25 — Equalization | Segue o protótipo com acréscimos |
 | Results | [T44 · Autonomy sweep](#t44) | `pages/T44_Autonomy_sweep.py` | T44 · Autonomy sweep | Simplificada em relação ao protótipo |
-| Results | [T31 · Use phase & life cycle](#t31) | `pages/T31_Use_phase_life_cycle.py` | — | Segue o protótipo com acréscimos |
+| Results | [T31 · Use phase & life cycle](#t31) | `pages/T31_Use_phase_life_cycle.py` | T31 — Use phase and life cycle | Segue o protótipo com acréscimos |
 | Auxiliary Data | [T09 · Market Vehicles](#t09) | `pages/2_Vehicles.py` | Vehicle register | Tela da 0.9.0 mantida |
 | Auxiliary Data | [T12 · Subsystems](#t12) | `pages/T12_Subsystems.py` | Systems and subsystems | Simplificada em relação ao protótipo |
 | Auxiliary Data | [T13 · Mass parameters](#t13) | `pages/T13_Mass_parameters.py` | Mass estimation | Segue o protótipo com acréscimos |
@@ -50,15 +51,16 @@ Este catálogo documenta as telas **como estão no aplicativo**, uma ficha por t
 | Auxiliary Data | [T19 · Test cycles](#t19) | `pages/T19_Test_cycles.py` | T19 — Test cycles | Simplificada em relação ao protótipo |
 | Auxiliary Data | [T20 · Performance parameters](#t20) | `pages/T20_Performance_parameters.py` | T20 — Performance parameters | Segue o protótipo com acréscimos |
 | Auxiliary Data | [T21 · Powertrain architecture](#t21) | `pages/T21_Powertrain_architecture.py` | T21 — Powertrain architecture | Segue o protótipo com acréscimos |
-| Auxiliary Data | [T26 · Fuels and blends](#t26) | `pages/T26_Fuels_blends.py` | — | Segue o protótipo com acréscimos |
-| Auxiliary Data | [T27 · Fuel emission factors](#t27) | `pages/T27_Fuel_emission_factors.py` | — | Simplificada em relação ao protótipo |
-| Auxiliary Data | [T29 · Load point shifting](#t29) | `pages/T29_Load_point_shifting.py` | — | Segue o protótipo com acréscimos |
-| Auxiliary Data | [T30 · Battery degradation](#t30) | `pages/T30_Battery_degradation.py` | — | Segue o protótipo com acréscimos |
+| Auxiliary Data | [T26 · Fuels and blends](#t26) | `pages/T26_Fuels_blends.py` | T26 — Fuels and blends | Segue o protótipo com acréscimos |
+| Auxiliary Data | [T27 · Fuel emission factors](#t27) | `pages/T27_Fuel_emission_factors.py` | T27 — Fuel emission factors | Simplificada em relação ao protótipo |
+| Auxiliary Data | [T29 · Load point shifting](#t29) | `pages/T29_Load_point_shifting.py` | T29 — LPS and BSFC | Segue o protótipo com acréscimos |
+| Auxiliary Data | [T30 · Battery degradation](#t30) | `pages/T30_Battery_degradation.py` | T30 — Battery degradation | Segue o protótipo com acréscimos |
+| Auxiliary Data | [T33 · Lightweight materials](#t33) | `pages/T33_Lightweight_materials.py` | T33 — Lightweight materials | Segue o protótipo com acréscimos |
 | Help and export | [T07 · Equations & glossary](#t07) | `pages/T07_Equations_and_glossary.py` | Equations and glossary | Simplificada em relação ao protótipo |
 | Help and export | [T08 · Export](#t08) | `pages/T08_Export.py` | Export | Segue o protótipo com acréscimos |
 | Help and export | [T47 · Display format](#t47) | `pages/T47_Display_format.py` | — | Nova, sem protótipo |
 
-Resumo: 24 seguem o protótipo com acréscimos; 12 estão simplificadas em relação ao protótipo; 2 são telas da 0.9.0 mantidas; 2 são novas, sem protótipo. T09 e T10 ainda executam as páginas da 0.9.0 (`pages/2_Vehicles.py` e `pages/3_Vehicle_parameters.py`). T39, T40 e T42 só mostram conteúdo para quem entrou com conta Master.
+Resumo: 26 seguem o protótipo com acréscimos; 12 estão simplificadas em relação ao protótipo; 2 são telas da 0.9.0 mantidas; 2 são novas, sem protótipo. T09 e T10 ainda executam as páginas da 0.9.0 (`pages/2_Vehicles.py` e `pages/3_Vehicle_parameters.py`). T39, T40 e T42 só mostram conteúdo para quem entrou com conta Master.
 
 ## Telas do plano que ainda não existem
 
@@ -66,7 +68,6 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 
 | Telas | Bloco | Conteúdo |
 |---|---|---|
-| T32, T33 | B5 · M5 leveza | Redução de massa e materiais leves |
 | T34, T35, T45 | B6 · M6 custo | Parâmetros e resultado do custo de ciclo de vida; custo de abatimento |
 | T36, T37 | Etapas finais | Sensibilidade e Monte Carlo |
 | T43 | Transversal | Biblioteca de relatórios |
@@ -160,7 +161,7 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 
 #### T03
 
-**T03 · Project Configuration** · menu Home · arquivo `pages/T03_Project_configuration.py` (182 linhas)
+**T03 · Project Configuration** · menu Home · arquivo `pages/T03_Project_configuration.py` (185 linhas)
 
 **Finalidade.** Configuração da análise: modo (EC ou FC), categoria e referência, combustível, norma, curva de distância, versões (fatores, massa, montagem), perfil de parâmetros, regra de potência combinada, receita por caso e fatores de uso combinado de HEV e PHEV.
 
@@ -183,6 +184,7 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
   - Lista: “Mass parameters”
   - Lista: “Assembly”
   - Caixa: “SPHEV Eco”
+  - Caixa: “Lightweighting”
   - Lista: “Parameter profile”
   - Lista: “Combined power rule”
   - Opção: “Sizing of the equalized powertrains (EC)”
@@ -198,7 +200,7 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
   - Atalho → T04 · Selected Parameters
   - Atalho → T41 · Validate and Freeze Inputs
 
-**Tabelas lidas:** D01_Vehicle, D02_EvaluationAlternative, D04_UserEFVersion, D06_Analysis, D07_AnalysisVehicle, D12_CombinedPowerOverride, D13_UserRecipe, D17_UserAssemblyVersion, D20_UserMassParamVersion, P06_MassEstimationParam, P10_EFVersion, P15_VehicleMaterialRecipe, P23_AssemblyParamVersion, P26_MarketVehicle, P29_VehicleCategory, P53_CombinedPowerRule
+**Tabelas lidas:** D01_Vehicle, D02_EvaluationAlternative, D04_UserEFVersion, D05_UserEmissionFactor, D06_Analysis, D07_AnalysisVehicle, D08_ControlParamValue, D12_CombinedPowerOverride, D13_UserRecipe, D17_UserAssemblyVersion, D20_UserMassParamVersion, P05_MassParamVersion, P06_MassEstimationParam, P10_EFVersion, P15_VehicleMaterialRecipe, P23_AssemblyParamVersion, P26_MarketVehicle, P29_VehicleCategory, P30_ControlParam, P42_DailyDistanceCurve, P53_CombinedPowerRule
 
 **Tabelas gravadas:** D01_Vehicle, D02_EvaluationAlternative, D03_VehicleParamValue, D06_Analysis, D07_AnalysisVehicle, D08_ControlParamValue, D12_CombinedPowerOverride
 
@@ -237,7 +239,7 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
   - Número: “Value”
   - Botão: “Restore”
 
-**Tabelas lidas:** D06_Analysis, D08_ControlParamValue, P30_ControlParam
+**Tabelas lidas:** D04_UserEFVersion, D06_Analysis, D08_ControlParamValue, P10_EFVersion, P30_ControlParam, P42_DailyDistanceCurve
 
 **Tabelas gravadas:** D02_EvaluationAlternative, D06_Analysis, D08_ControlParamValue
 
@@ -423,7 +425,9 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 
 **Finalidade.** Perfil de distância diária (P42) normalizado para a distância anual do projeto e fator de utilização dos plug-in, com autonomia elétrica e falha de recarga; prévia com os controles e o valor que a rodada usa (UF_METHOD).
 
-![T28 no aplicativo](interface/catalogo/aplicativo/T28.jpg)
+| Aplicativo (02/12/2026) | Protótipo revisado (16/11/2026) |
+|---|---|
+| ![T28 no aplicativo](interface/catalogo/aplicativo/T28.jpg) | ![T28 no protótipo](interface/catalogo/prototipo/T28.jpg) |
 
 **Blocos e controles** (na ordem do código)
 
@@ -453,6 +457,48 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 
 **Referências:** docs/17 (P42, C23); docs/05f (B4-DIV-03, 04, 09).
 
+#### T32
+
+**T32 · Lightweighting** · menu Analysis Parameters Setup · arquivo `pages/T32_Lightweighting.py` (239 linhas)
+
+**Finalidade.** Redução de massa da análise: chave (X130) e cenário de substituição do aço comum de carroceria e chassi (teor, MSR e custo de seis substitutos), balanço por material da rodada (C28), antes e depois entre duas rodadas e varredura do teor de aço substituído.
+
+| Aplicativo (02/12/2026) | Protótipo revisado (16/11/2026) |
+|---|---|
+| ![T32 no aplicativo](interface/catalogo/aplicativo/T32.jpg) | ![T32 no protótipo](interface/catalogo/prototipo/T32.jpg) |
+
+**Blocos e controles** (na ordem do código)
+
+- Abas: *Scenario · Material balance · Before and after · Steel replacement sweep*
+  - Chave: “Lightweighting on”
+  - Indicador: “Steel replaced (X131)”
+  - Botão: “Save scenario”
+  - Lista: “Run”
+  - Lista: “Vehicle”
+  - Download: “Download C28 (CSV)”
+  - Lista: “Run before”
+  - Lista: “Run after”
+  - Lista: “Indicators”
+  - Campo: “Steel shares replaced (%)”
+  - Botão: “Run sweep”
+  - Download: “Download sweep (CSV)”
+  - Atalho → T33 · Lightweight materials
+  - Atalho → T41 · Validate and Freeze Inputs
+
+**Tabelas lidas:** C19_EnergyIntensity, C21_BatterySizing, C24_UsePhaseEnergy, C26_CradleToGrave, C28_LightweightingEffect, D06_Analysis, D07_AnalysisVehicle, D08_ControlParamValue, D09_Run, P30_ControlParam
+
+**Tabelas gravadas:** D02_EvaluationAlternative, D06_Analysis, D08_ControlParamValue
+
+**Comparação com o protótipo — segue o protótipo com acréscimos**
+
+| | |
+|---|---|
+| No protótipo | Teores de HSLA e alumínio, economia de massa, variação de GEE e de custo de matéria-prima, balanço por material, efeitos acoplados e procedência. |
+| Acrescentado no aplicativo | Seis substitutos (com CFRP, GFRP e magnésio); efeito calculado na rodada, com a equalização refeita (motor, gerador e bateria), como a planilha; antes e depois de massa, bateria, energia e berço ao túmulo; varredura como o R11. |
+| Do protótipo, ainda não no aplicativo | Escolha por veículo (D11), descartada pelo autor em 07/12/2026. |
+
+**Referências:** docs/19 (C28, I79 a I84); docs/20 (roteiro).
+
 #### T41
 
 **T41 · Validate and Freeze Inputs** · menu Analysis Parameters Setup · arquivo `pages/T41_Validate_and_freeze.py` (22 linhas)
@@ -467,7 +513,7 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 
 - **Previous runs**
 
-**Tabelas lidas:** D02_EvaluationAlternative, D04_UserEFVersion, D05_UserEmissionFactor, D06_Analysis, D07_AnalysisVehicle, D08_ControlParamValue, D09_Run, D12_CombinedPowerOverride, D17_UserAssemblyVersion, D20_UserMassParamVersion, M00_BaseInfo, P05_MassParamVersion, P10_EFVersion, P23_AssemblyParamVersion, P26_MarketVehicle, P29_VehicleCategory, P30_ControlParam
+**Tabelas lidas:** D02_EvaluationAlternative, D04_UserEFVersion, D05_UserEmissionFactor, D06_Analysis, D07_AnalysisVehicle, D08_ControlParamValue, D09_Run, D12_CombinedPowerOverride, D17_UserAssemblyVersion, D20_UserMassParamVersion, P05_MassParamVersion, P10_EFVersion, P23_AssemblyParamVersion, P26_MarketVehicle, P29_VehicleCategory, P30_ControlParam
 
 **Tabelas gravadas:** C15_Replacement, C16_EndOfLife, C34_MassValidation, C35_VehicleLifeStage
 
@@ -502,7 +548,7 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
   - Atalho → T18 · Vehicle life
   - Atalho → T08 · Export
 
-**Tabelas lidas:** D01_Vehicle, D06_Analysis, D07_AnalysisVehicle, D09_Run, P29_VehicleCategory, P51_OutputIndicator, R45_PowertrainSummary
+**Tabelas lidas:** D01_Vehicle, D06_Analysis, D07_AnalysisVehicle, D08_ControlParamValue, D09_Run, P29_VehicleCategory, P30_ControlParam, P51_OutputIndicator, R45_PowertrainSummary
 
 **Tabelas gravadas:** nenhuma (somente consulta)
 
@@ -754,7 +800,9 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 
 **Finalidade.** Fase de uso e berço ao túmulo de uma rodada: contribuição por estágio (produção, reposições, fim de vida, uso), consumo por motorização, cenários de combustível, curva acumulada com cruzamentos e procedência.
 
-![T31 no aplicativo](interface/catalogo/aplicativo/T31.jpg)
+| Aplicativo (02/12/2026) | Protótipo revisado (16/11/2026) |
+|---|---|
+| ![T31 no aplicativo](interface/catalogo/aplicativo/T31.jpg) | ![T31 no protótipo](interface/catalogo/prototipo/T31.jpg) |
 
 **Blocos e controles** (na ordem do código)
 
@@ -766,7 +814,7 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
   - Atalho → T28 · Daily distance & utility factor
   - Atalho → T18 · Vehicle life
 
-**Tabelas lidas:** C23_UtilityFactor, C24_UsePhaseEnergy, C25_UsePhaseGHG, C26_CradleToGrave, C27_CumulativeGHG, D06_Analysis, D07_AnalysisVehicle, D09_Run, P29_VehicleCategory, P41_VehicleFuel
+**Tabelas lidas:** C23_UtilityFactor, C24_UsePhaseEnergy, C25_UsePhaseGHG, C26_CradleToGrave, C27_CumulativeGHG, D06_Analysis, D07_AnalysisVehicle, D08_ControlParamValue, D09_Run, P29_VehicleCategory, P30_ControlParam, P41_VehicleFuel
 
 **Tabelas gravadas:** nenhuma (somente consulta)
 
@@ -1337,7 +1385,9 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 
 **Finalidade.** Energéticos do veículo (P41): conteúdo energético e fator do poço à roda de cada um, com as misturas (gasolina C, diesel B, gás veicular) calculadas a partir dos componentes; construtor de mistura e prévia da contribuição do uso.
 
-![T26 no aplicativo](interface/catalogo/aplicativo/T26.jpg)
+| Aplicativo (02/12/2026) | Protótipo revisado (16/11/2026) |
+|---|---|
+| ![T26 no aplicativo](interface/catalogo/aplicativo/T26.jpg) | ![T26 no protótipo](interface/catalogo/prototipo/T26.jpg) |
 
 **Blocos e controles** (na ordem do código)
 
@@ -1373,7 +1423,9 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 
 **Finalidade.** Fatores do poço à roda dos energéticos: referência e adotado na análise, comparação com a série 'FE Fuels' da planilha (P75, sem uso no cálculo) e avisos de fronteira (WTT/TTW, carbono biogênico, uso da terra, GWP).
 
-![T27 no aplicativo](interface/catalogo/aplicativo/T27.jpg)
+| Aplicativo (02/12/2026) | Protótipo revisado (16/11/2026) |
+|---|---|
+| ![T27 no aplicativo](interface/catalogo/aplicativo/T27.jpg) | ![T27 no protótipo](interface/catalogo/prototipo/T27.jpg) |
 
 **Blocos e controles** (na ordem do código)
 
@@ -1401,7 +1453,9 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 
 **Finalidade.** Eficiência do motor a combustão por família (flex compacto, flex, diesel) no ICEV, HEV e PHEV, com os fatores LPS e a equivalência BSFC escalar.
 
-![T29 no aplicativo](interface/catalogo/aplicativo/T29.jpg)
+| Aplicativo (02/12/2026) | Protótipo revisado (16/11/2026) |
+|---|---|
+| ![T29 no aplicativo](interface/catalogo/aplicativo/T29.jpg) | ![T29 no protótipo](interface/catalogo/prototipo/T29.jpg) |
 
 **Blocos e controles** (na ordem do código)
 
@@ -1430,7 +1484,9 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 
 **Finalidade.** Degradação da bateria como o modelo a representa: fatores médios de capacidade utilizável (BEV, PHEV), vida da bateria × vida do veículo e reposição (T16); cenário de SOH só ilustrativo.
 
-![T30 no aplicativo](interface/catalogo/aplicativo/T30.jpg)
+| Aplicativo (02/12/2026) | Protótipo revisado (16/11/2026) |
+|---|---|
+| ![T30 no aplicativo](interface/catalogo/aplicativo/T30.jpg) | ![T30 no protótipo](interface/catalogo/prototipo/T30.jpg) |
 
 **Blocos e controles** (na ordem do código)
 
@@ -1455,6 +1511,40 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 | Do protótipo, ainda não no aplicativo | Limiar de SOH com contagem de reposições (o protótipo também não aplica ao resultado). |
 
 **Referências:** docs/17; EspecificacaoB4, §1.5.
+
+#### T33
+
+**T33 · Lightweight materials** · menu Auxiliary Data · arquivo `pages/T33_Lightweight_materials.py` (104 linhas)
+
+**Finalidade.** Biblioteca dos 45 materiais da aba 3-LWP (propriedades, MSR, CO₂e, custo, fontes e revisão) e o mapa dos materiais de carroceria e chassi usado na T32.
+
+| Aplicativo (02/12/2026) | Protótipo revisado (16/11/2026) |
+|---|---|
+| ![T33 no aplicativo](interface/catalogo/aplicativo/T33.jpg) | ![T33 no protótipo](interface/catalogo/prototipo/T33.jpg) |
+
+**Blocos e controles** (na ordem do código)
+
+- Abas: *Substitutes used on T32 · Library · Sources and review*
+  - Lista: “Material type”
+  - Campo: “Search”
+  - Download: “Download library (CSV)”
+  - Lista: “Material”
+  - Atalho → T32 · Lightweighting
+  - Atalho → T15 · Emission factors
+
+**Tabelas lidas:** D06_Analysis, D08_ControlParamValue, P09_Material, P30_ControlParam, P44_LightweightMaterial, P76_LightweightMaterialMap
+
+**Tabelas gravadas:** nenhuma (somente consulta)
+
+**Comparação com o protótipo — segue o protótipo com acréscimos**
+
+| | |
+|---|---|
+| No protótipo | Razão de massa adotada, fator de GEE e custo de matéria-prima dos substitutos, com a fonte. |
+| Acrescentado no aplicativo | Biblioteca completa com filtro e busca, gráfico densidade × resistência, fontes e situação da revisão de cada material. |
+| Do protótipo, ainda não no aplicativo | Edição na própria tela (os valores usados se editam na T32 e na T04). |
+
+**Referências:** docs/19 (P44, P76).
 
 ### Menu Help and export
 

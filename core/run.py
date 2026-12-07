@@ -30,6 +30,7 @@ from . import (
     calc,
     control_params,
     ef_edit,
+    lightweighting,
     loader,
     power_rule,
     provenance,
@@ -194,6 +195,7 @@ def _compute_cases(db_path: str, snap: dict):
     log = Log()
     results = {}
     cp_values = {k: v[0] for k, v in snap["control_params"].items()}
+    lw = lightweighting.settings(lightweighting.load_rules(base), b3_run._params(snap))
     for c in snap["cases"]:
         if c["case"]["SizingOrigin"] == "Pending":
             continue
@@ -212,13 +214,13 @@ def _compute_cases(db_path: str, snap: dict):
             body_share=b1_choices.body_share(c["case"].get("MassBodyShare")),
             declared_mass_kg=mb["declared_kg"], auto_calibrate=mb["auto"],
             generic_battery=battery_mod.generic_model(base.get("P58"), battery, cp_values),
-            log=log)
+            lightweighting=lw, log=log)
         res["mass_calibration"]["BodyShareReference"] = b1_choices.reference_body_share(
             base, alt["IDVMR"])
         results[c["case"]["CaseKey"]] = (c, res)
     if snap.get("b3"):              # B3: equalizacao dos casos Calculated (RN3b)
         results = b3_run.equalize_cases(db_path, base, ef_table, cp_values, results,
-                                        m3_snapshot(db_path, snap))
+                                        m3_snapshot(db_path, snap), lightweighting=lw)
     return base, ef_table, cp_values, results
 
 
@@ -251,7 +253,32 @@ def execute(conn: sqlite3.Connection, db_path: str, run_id: str) -> dict:
         b3_run.write(conn, run_id, results, m3_snapshot(db_path, snap))
     if snap.get("b4"):              # B4: fase de uso e berco ao tumulo (C23 a C27)
         use_run.write(conn, run_id, results, snap)
+    write_lightweighting(conn, run_id, results, snap)
     return results
+
+
+# --------------------------------------------------------------------------
+# BLOCO RN3c -- B5 (C28): efeito da reducao de massa por caso e material
+# --------------------------------------------------------------------------
+def write_lightweighting(conn: sqlite3.Connection, run_id: str, results: dict,
+                         snap: dict) -> int:
+    conn.execute("DELETE FROM C28_LightweightingEffect WHERE RunID = ?", (run_id,))
+    ida, n = snap["analysis"]["IDA"], 0
+    for _key, (c, res) in results.items():
+        eff = res.get("lightweighting")
+        if eff is None or not len(eff):
+            continue
+        for r in eff.itertuples():
+            conn.execute(
+                "INSERT INTO C28_LightweightingEffect (RunID, IDA, IDCase, IDM, OriginalKg, "
+                "ReducedKg, EF, OriginalGHGKg, ReducedGHGKg, CostUSDkg, OriginalCostUSD, "
+                "ReducedCostUSD) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                (run_id, ida, c["case"]["IDCase"], r.IDM, r.OriginalKg, r.ReducedKg, r.EF,
+                 r.OriginalGHGKg, r.ReducedGHGKg, r.CostUSDkg, r.OriginalCostUSD,
+                 r.ReducedCostUSD))
+            n += 1
+    conn.commit()
+    return n
 
 
 # --------------------------------------------------------------------------

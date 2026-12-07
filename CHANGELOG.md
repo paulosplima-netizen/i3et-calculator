@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.15.0 - Bloco B5 (lightweighting, module M5) — 07/12/2026
+
+Summary: lightweighting enters the calculator. Part of the mild steel of body and chassis (groups A and B) is replaced by six substitutes (HSLA steel, aluminium sheet and extrusion, CFRP, GFRP, magnesium), each with the share of steel it replaces and its substitution ratio; the HSLA factor is mild steel's × `LW_HSLA_EFR` (1.2, M5 D32). The scenario is set per analysis (`D06.LightweightingOn`, mirrored by `X130`; shares, ratios and costs in P30, all editable: `X124`, `X125`, `X133` and `X134` stop being calculated). The run lightens the vehicle after the mass calibration and before the totals, so cradle to gate, operating mass, energy and cradle to grave are those of the lighter vehicle, and the equalization resizes motor, generator and battery, as the workbook's circular equalization does (rules I79 to I84; the fixed-sizing option was dropped by the author). Effect per case and material in `C28` (mass, GHG and raw-material cost). Library of the 45 materials of the 3-LWP sheet (`P44`) and the M5 material map (`P76`). Screens T32 (scenario, material balance, before and after, sweep of the steel share replaced, as the workbook's R11) and T33 (library). Parity with a copy of the workbook recalculated in LibreOffice with lightweighting on (`tools/recalc_workbook.py`, `tools/extract_b5_reference.py`): M5 formulas 1e-12; fixed point of the equalization 5e-4 (B5-DIV-02). Schema 0.15 (S23 to S25); `ParamBaseHash` `5bc38911…` → `8afc1d63…` (no result changes with lightweighting off). Documentation: `docs/19`, `docs/05g`, `docs/20`.
+
 ## 0.14.0 - Bloco B4 (use phase and life cycle, module M4) — 07/12/2026
 
 DOI: [10.5281/zenodo.24931589](https://doi.org/10.5281/zenodo.24931589)

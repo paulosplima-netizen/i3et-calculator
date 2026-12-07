@@ -55,14 +55,18 @@ SCREENS = {
     "T29": ("pages/T29_Load_point_shifting.py", "Load point shifting", "🔧"),
     "T30": ("pages/T30_Battery_degradation.py", "Battery degradation", "🪫"),
     "T31": ("pages/T31_Use_phase_life_cycle.py", "Use phase & life cycle", "🌍"),
+    # B5 (0.15): redução de massa (M5)
+    "T32": ("pages/T32_Lightweighting.py", "Lightweighting", "🪶"),
+    "T33": ("pages/T33_Lightweight_materials.py", "Lightweight materials", "🧱"),
 }
 
 MENUS = {
     "Home": ["T01", "T02", "T03"],
-    "Analysis Parameters Setup": ["T04", "T10", "T11", "T16", "T17", "T38", "T28", "T41"],
+    "Analysis Parameters Setup": ["T04", "T10", "T11", "T16", "T17", "T38", "T28", "T32",
+                                  "T41"],
     "Results": ["T05", "T06", "T18", "T22", "T23", "T24", "T25", "T44", "T31"],
     "Auxiliary Data": ["T09", "T12", "T13", "T14", "T15", "T46", "T48", "T39", "T40", "T42",
-                       "T19", "T20", "T21", "T26", "T27", "T29", "T30"],
+                       "T19", "T20", "T21", "T26", "T27", "T29", "T30", "T33"],
     "Help and export": ["T07", "T08", "T47"],
 }
 

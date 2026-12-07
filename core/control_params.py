@@ -38,7 +38,7 @@ CONFIG_LINKED = {"Fuel considered in Graphs", "Test Cycle", "Daily Distance CDF"
 #: IDCP -> coluna de D06. X19 e X27 sao valores de parametro (D08), com a coluna de D06 como
 #: espelho para o titulo da analise; X31 e X90 vivem em D06 (e X90 tambem em D02, por caso).
 CONFIG_PARAMS = {"X19": "FuelScenario", "X27": "DistanceCurve", "X31": "TestNorm",
-                 "X90": "IDEFV"}
+                 "X90": "IDEFV", "X130": "LightweightingOn"}
 TEST_NORMS = ["NBR", "EPA", "NEDC", "WLTC"]
 
 
@@ -97,11 +97,12 @@ def effective_values(conn: sqlite3.Connection, ida: int, profile: str) -> dict[s
             out[idcp] = Effective(idcp, v, t, "User", is_out_of_range(v, lo, hi))
         else:
             out[idcp] = Effective(idcp, dv, dt, "Default", is_out_of_range(dv, lo, hi))
-    d06 = conn.execute("SELECT TestNorm, IDEFV FROM D06_Analysis WHERE IDA = ?",
-                       (ida,)).fetchone()
+    d06 = conn.execute("SELECT TestNorm, IDEFV, LightweightingOn FROM D06_Analysis "
+                       "WHERE IDA = ?", (ida,)).fetchone()
     if d06:
-        # norma e lista de fatores vivem na definicao da analise (T03/T04)
-        for idcp, txt in (("X31", d06[0]), ("X90", d06[1])):
+        # norma, lista de fatores e reducao de massa vivem na definicao da analise (T03/T04)
+        for idcp, txt in (("X31", d06[0]), ("X90", d06[1]),
+                          ("X130", "Yes" if d06[2] else "No")):
             if idcp in out and txt:
                 out[idcp] = Effective(idcp, None, txt, "Analysis", False)
     return derive(out)
@@ -118,6 +119,8 @@ def config_options(conn: sqlite3.Connection, idcp: str) -> list[str]:
     if idcp == "X27":
         return [r[0] for r in conn.execute(
             "SELECT DISTINCT IDProfile FROM P42_DailyDistanceCurve ORDER BY IDProfile")]
+    if idcp == "X130":
+        return ["No", "Yes"]
     if idcp == "X19":
         ut = conn.execute("SELECT utCP FROM P30_ControlParam WHERE IDCP = 'X19'").fetchone()
         return [o.strip() for o in (ut[0] if ut else "").split(",") if o.strip()]
@@ -144,7 +147,8 @@ def set_config(conn: sqlite3.Connection, ida: int, idcp: str, text: str, *,
                     "INSERT OR REPLACE INTO D08_ControlParamValue (IDA, IDCP, Profile, Value, "
                     "ValueText, ValueSource, UpdatedAt) VALUES (?, ?, ?, NULL, ?, ?, ?)",
                     (ida, idcp, perfil, text, source, agora))
-    conn.execute(f"UPDATE D06_Analysis SET {col} = ? WHERE IDA = ?", (text, ida))
+    conn.execute(f"UPDATE D06_Analysis SET {col} = ? WHERE IDA = ?",
+                 (int(text == "Yes") if idcp == "X130" else text, ida))
     if idcp == "X90":
         conn.execute("UPDATE D02_EvaluationAlternative SET IDEFV = ? WHERE (IDV, IDEA) IN "
                      "(SELECT IDV, IDEA FROM D07_AnalysisVehicle WHERE IDA = ?)", (text, ida))
@@ -157,6 +161,10 @@ def derive(out: dict[str, Effective]) -> dict[str, Effective]:
     for alvo, a, b in LPS_DERIVED:
         if alvo in out and a in out and b in out and None not in (out[a].value, out[b].value):
             out[alvo] = Effective(alvo, out[a].value * out[b].value, None, "Default", False)
+    # B5: soma dos teores de aco substituido (Control Panel Z131 = SUM(Z132:Z137))
+    teores = [out[f"X{n}"].value for n in range(132, 138) if f"X{n}" in out]
+    if "X131" in out and teores and None not in teores:
+        out["X131"] = Effective("X131", float(sum(teores)), None, "Default", False)
     for idcp in RETIRED:
         out.pop(idcp, None)
     return out

@@ -279,11 +279,24 @@ F = {
     acr="Resultado calculado na rodada (C23 a C27), com as escolhas da T16, T17 e T28; curva acumulada por ano com as reposições no km em que ocorrem e o cruzamento entre motorizações; unidade g/km ou kg/veículo; comparação livre incluída.",
     falta="—",
     docs="docs/17 (C24 a C27); docs/18 (roteiro)."),
+"T32": dict(
+    fin="Redução de massa da análise: chave (X130) e cenário de substituição do aço comum de carroceria e chassi (teor, MSR e custo de seis substitutos), balanço por material da rodada (C28), antes e depois entre duas rodadas e varredura do teor de aço substituído.",
+    sit="Segue o protótipo com acréscimos",
+    tem="Teores de HSLA e alumínio, economia de massa, variação de GEE e de custo de matéria-prima, balanço por material, efeitos acoplados e procedência.",
+    acr="Seis substitutos (com CFRP, GFRP e magnésio); efeito calculado na rodada, com a equalização refeita (motor, gerador e bateria), como a planilha; antes e depois de massa, bateria, energia e berço ao túmulo; varredura como o R11.",
+    falta="Escolha por veículo (D11), descartada pelo autor em 07/12/2026.",
+    docs="docs/19 (C28, I79 a I84); docs/20 (roteiro)."),
+"T33": dict(
+    fin="Biblioteca dos 45 materiais da aba 3-LWP (propriedades, MSR, CO₂e, custo, fontes e revisão) e o mapa dos materiais de carroceria e chassi usado na T32.",
+    sit="Segue o protótipo com acréscimos",
+    tem="Razão de massa adotada, fator de GEE e custo de matéria-prima dos substitutos, com a fonte.",
+    acr="Biblioteca completa com filtro e busca, gráfico densidade × resistência, fontes e situação da revisão de cada material.",
+    falta="Edição na própria tela (os valores usados se editam na T32 e na T04).",
+    docs="docs/19 (P44, P76)."),
 }
 
 # Telas do plano (Monday) que ainda não existem no aplicativo
 PENDENTES = [
-    ("T32, T33", "B5 · M5 leveza", "Redução de massa e materiais leves"),
     ("T34, T35, T45", "B6 · M6 custo", "Parâmetros e resultado do custo de ciclo de vida; custo de abatimento"),
     ("T36, T37", "Etapas finais", "Sensibilidade e Monte Carlo"),
     ("T43", "Transversal", "Biblioteca de relatórios"),

@@ -38,6 +38,12 @@ FUEL_IN_LABEL = [("ethanol E100", "Ethanol E100"), ("gasoline E30", "Gasoline E3
                  ("gasoline A", "Gasoline A"), ("diesel B15", "Diesel B15"),
                  ("gas VMB B0", "Gas VMB B0")]
 
+#: Células com fórmula no Control Panel que o aplicativo trata como entrada (B5, decisão do
+#: autor de 07/12/2026): a chave da redução de massa (Z130 = Z9, que vira D06.LightweightingOn),
+#: os teores de alumínio em chapa e extrudado (Z133 = 2·Z134, Z134 = AF131/3) e os custos do
+#: alumínio (Z124, Z125). O valor da fórmula fica como padrão.
+APP_EDITABLE = {"X124", "X125", "X130", "X133", "X134"}
+
 P30_COLS = ["IDCP", "Cell", "Section", "Level", "DsCP", "utCP", "IsCalculated",
             "DefaultValue", "DefaultText", "BasicValue", "BasicCell", "MinValue",
             "MostFrequent", "MaxValue", "Distribution", "StdDev", "Reference", "UsedByModule"]
@@ -95,7 +101,7 @@ def control_params(g, formulas) -> list[dict]:
             "IDCP": idcp, "Cell": f"Z{r}", "Section": secao,
             "Level": "B" if g.get((r, C("AD"))) == "B" else "E",
             "DsCP": text(x), "utCP": text(g.get((r, C("Y")))),
-            "IsCalculated": int((r, C("Z")) in formulas),
+            "IsCalculated": int((r, C("Z")) in formulas and idcp not in APP_EDITABLE),
             "DefaultValue": num(z), "DefaultText": text(z) if isinstance(z, str) else None,
             "MinValue": num(g.get((r, C("AA")))), "MostFrequent": num(g.get((r, C("AB")))),
             "MaxValue": num(g.get((r, C("AC")))),

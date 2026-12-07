@@ -22,7 +22,7 @@ def calculate_vehicle(base, gc_input: dict[int, float], *, powertrain: str,
                       generic_battery: dict | None = None,
                       mass_adjustment_kg: float = 0.0, body_share: float | None = None,
                       declared_mass_kg: float | None = None, auto_calibrate: bool = False,
-                      log: Log | None = None) -> dict:
+                      lightweighting=None, log: Log | None = None) -> dict:
     """Run one vehicle through the whole chain.
 
     `gc_input` holds the exogenous parameters; the endogenous ones are computed
@@ -30,6 +30,9 @@ def calculate_vehicle(base, gc_input: dict[int, float], *, powertrain: str,
 
     `mass_adjustment_kg` e `body_share` (T38): ver core/mass_calibration.py. Com
     `auto_calibrate` e `declared_mass_kg`, o ajuste e declarada - estimada (veiculo de mercado).
+
+    `lightweighting` (B5): core.lightweighting.Settings; troca parte do aco de carroceria e
+    chassi depois da calibracao de massa e antes dos totais (I79 a I82).
     """
     from .loader import effective_emission_factors
 
@@ -66,6 +69,12 @@ def calculate_vehicle(base, gc_input: dict[int, float], *, powertrain: str,
     c02 = mass_calibration.apply_to_c02(c02, float(mass_adjustment_kg), float(body_share))
     c03 = materials.by_material_group(c02, base["P16"], base["P09"], ef_table, gc,
                                       idvmr=idvmr, idefv=idefv, log=log)
+    lw_effect = None
+    if lightweighting is not None:
+        from . import lightweighting as lw
+        efs = ef_table[ef_table["IDEFV"] == idefv]
+        c02, c03, lw_effect = lw.apply(c02, c03, lightweighting,
+                                       dict(zip(efs["IDM"].astype(str), efs["EF"])))
     c07 = battery.by_material(base["P19"], base["P20"], base["P09"], ef_table, gc,
                               battery_id=battery_id, idefv=idefv, generic=generic_battery,
                               log=log)
@@ -81,7 +90,7 @@ def calculate_vehicle(base, gc_input: dict[int, float], *, powertrain: str,
                                  "AdjustmentKg": float(mass_adjustment_kg)},
             "gc": gc, "C01": c01, "C02": c02, "C03": c03, "C07": c07,
             "C10": c10, "C11": c11, "C13": c13, "totals": c14, "log": log,
-            "ef_alerts": ef_alerts}
+            "ef_alerts": ef_alerts, "lightweighting": lw_effect}
 
 
 def calculate(base, *, log: Log | None = None) -> dict:

@@ -213,10 +213,11 @@ def _insert_d06(conn, *, name, mode, idvc, idmv_ref, cfg) -> int:
     conn.execute(
         "INSERT INTO D06_Analysis (IDA, DsA, Mode, AnalysisType, IDVC, IDMVRef, FuelScenario, "
         "TestNorm, DistanceCurve, IDEFV, IDMPV, IDAPV, Boundary, SPHEVEco, LightweightingOn, "
-        "ParamProfile, CombinedPowerRule) VALUES (?,?,?,'GHG_LCA_LCC',?,?,?,?,?,?,?,?,?,?,0,?,?)",
+        "ParamProfile, CombinedPowerRule) VALUES (?,?,?,'GHG_LCA_LCC',?,?,?,?,?,?,?,?,?,?,?,?,?)",
         (ida, name, mode, idvc, idmv_ref, cfg["fuel"], cfg["norm"], cfg["curve"], cfg["idefv"],
          cfg["idmpv"], cfg["idapv"], cfg.get("boundary", "MAT_ASM"), int(cfg.get("sphev_eco", 0)),
-         cfg.get("profile", "Expert"), cfg.get("power_rule", "Default")))
+         int(cfg.get("lightweighting", 0)), cfg.get("profile", "Expert"),
+         cfg.get("power_rule", "Default")))
     return ida
 
 

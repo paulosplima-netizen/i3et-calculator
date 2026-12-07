@@ -89,6 +89,8 @@ with st.form("new_analysis"):
     idapv = d3.selectbox("Assembly", apvs)
     e1, e2, e3 = st.columns(3)
     eco = e1.checkbox("SPHEV Eco")
+    leve = e1.checkbox("Lightweighting", help="Replace part of the body and chassis mild steel "
+                                              "by lighter materials (scenario on T32).")
     profile = e2.selectbox("Parameter profile", ["Basic", "Expert", "Expanded"], index=1)
     rule = e3.selectbox("Combined power rule", ["Default", "ExcelParity"],
                         format_func={"Default": "Default factors",
@@ -106,7 +108,8 @@ with st.form("new_analysis"):
 
 if go:
     cfg = dict(fuel=fuel, norm=norm, curve=curve, idefv=idefv, idmpv=idmpv, idapv=idapv,
-               sphev_eco=int(eco), profile=profile, power_rule=rule, sizing=sizing)
+               sphev_eco=int(eco), lightweighting=int(leve), profile=profile, power_rule=rule,
+               sizing=sizing)
     try:
         with flow.connect(ctx.path) as conn:
             if mode == "EC":

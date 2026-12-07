@@ -499,6 +499,7 @@ def create_schema(conn: sqlite3.Connection, *, with_calc: bool = True) -> None:
         apply_012(conn)
         apply_013(conn)
         apply_014(conn)
+        apply_015(conn)
     conn.commit()
 
 
@@ -519,7 +520,7 @@ def create_schema(conn: sqlite3.Connection, *, with_calc: bool = True) -> None:
 # mesmos blocos a um banco vazio e a um projeto da 0.9.0 ja preenchido.
 
 #: Versao do esquema do arquivo de projeto, gravada em M03_Project.
-SCHEMA_VERSION = "0.14"
+SCHEMA_VERSION = "0.15"
 
 # --------------------------------------------------------------------------
 # BLOCO S5 -- Parametros da Fase A (P26 a P30, P35, P36, P49 a P55)
@@ -1000,6 +1001,7 @@ def migrate(conn: sqlite3.Connection, *, project_name: str | None = None,
     feito.extend(apply_012(conn))
     feito.extend(apply_013(conn))
     feito.extend(apply_014(conn))
+    feito.extend(apply_015(conn))
 
     if project_name is not None:
         if conn.execute("SELECT COUNT(*) FROM M03_Project").fetchone()[0] == 0:
@@ -2117,6 +2119,116 @@ def apply_014(conn: sqlite3.Connection) -> list[str]:
     return [f"criada {n}" for n in TABLES_014 if n not in antes]
 
 
+# ==========================================================================
+# SCHEMA 0.15 -- B5: reducao de massa (M5)
+#   S23 parametros: biblioteca de materiais leves (P44, aba 3-LWP) e o mapa dos
+#       materiais de carroceria e chassi no M5 (P76, M5 Lightweighting linhas 18 a 32)
+#   S24 resultados por rodada: C28 (efeito por caso e material)
+#   S25 apply_015. Os parametros do M5 sao linhas de P30 (X130 a X144, X122 a X128 e
+#       data/csv/fase_a/P30_ControlParam.leveza.csv), nao colunas novas.
+#   A escolha das substituicoes e por analise (decisao do autor de 07/12/2026): a tabela
+#   D11 do plano nao foi criada. Com a reducao ligada, a equalizacao e refeita com o
+#   veiculo mais leve (motor, gerador e bateria redimensionados), como a planilha.
+# ==========================================================================
+
+# --------------------------------------------------------------------------
+# BLOCO S23 -- Parametros do B5
+# --------------------------------------------------------------------------
+DDL_PARAMS_015 = """
+CREATE TABLE IF NOT EXISTS P44_LightweightMaterial (
+  IDLM              TEXT PRIMARY KEY,
+  SeqLM             INTEGER NOT NULL,
+  MaterialType      TEXT NOT NULL,
+  DsLM              TEXT NOT NULL UNIQUE,
+  MaterialClass     TEXT,
+  Applications      TEXT,
+  YoungModulusGPa   REAL,
+  YieldStrengthMPa  REAL,
+  UTSMPa            REAL,
+  DensityGcm3       REAL,
+  MSRDesign         REAL,
+  ReplacementPotential REAL,
+  AreaRatio         REAL,
+  WeightRatio       REAL,
+  MSRStrength       REAL,
+  MSRChosen         REAL,
+  RecycledContent   TEXT,
+  CO2ePrimary       REAL,
+  CO2eRecycled      REAL,
+  EnergyPrimaryMJkg REAL,
+  EnergyRecycledMJkg REAL,
+  CostUSDkg         REAL,
+  PriceRange        TEXT,
+  Composition       TEXT,
+  RefIDs            TEXT,
+  Authors           TEXT,
+  Title             TEXT,
+  Source            TEXT,
+  SourceYear        TEXT,
+  DOI               TEXT,
+  ReviewStatus      TEXT,
+  ValidationNotes   TEXT,
+  RecommendedUse    TEXT,
+  SourceCells       TEXT
+);
+
+CREATE TABLE IF NOT EXISTS P76_LightweightMaterialMap (
+  IDM          TEXT PRIMARY KEY,
+  SeqLMM       INTEGER NOT NULL,
+  IDLM         TEXT NOT NULL REFERENCES P44_LightweightMaterial(IDLM),
+  Role         TEXT NOT NULL CHECK (Role IN ('Replaced','Substitute','Unchanged')),
+  ShareIDCP    TEXT REFERENCES P30_ControlParam(IDCP),
+  MSRIDCP      TEXT REFERENCES P30_ControlParam(IDCP),
+  CostIDCP     TEXT REFERENCES P30_ControlParam(IDCP),
+  EFBaseIDM    TEXT,
+  EFRatioIDCP  TEXT REFERENCES P30_ControlParam(IDCP),
+  SourceCells  TEXT,
+  NotesLMM     TEXT,
+  CHECK (Role <> 'Substitute' OR (ShareIDCP IS NOT NULL AND MSRIDCP IS NOT NULL)),
+  CHECK ((EFBaseIDM IS NULL) = (EFRatioIDCP IS NULL))
+);
+"""
+
+# --------------------------------------------------------------------------
+# BLOCO S24 -- Resultados do B5 por rodada
+# --------------------------------------------------------------------------
+DDL_CALC_015 = """
+CREATE TABLE IF NOT EXISTS C28_LightweightingEffect (
+  RunID          TEXT    NOT NULL REFERENCES D09_Run(RunID),
+  IDA            INTEGER NOT NULL,
+  IDCase         INTEGER NOT NULL,
+  IDM            TEXT    NOT NULL,
+  OriginalKg     REAL    NOT NULL,
+  ReducedKg      REAL    NOT NULL,
+  EF             REAL,
+  OriginalGHGKg  REAL,
+  ReducedGHGKg   REAL,
+  CostUSDkg      REAL,
+  OriginalCostUSD REAL,
+  ReducedCostUSD REAL,
+  PRIMARY KEY (RunID, IDCase, IDM)
+);
+"""
+
+#: Tabelas de parametros do B5, pais primeiro (entram no ParamBaseHash).
+PARAM_TABLES_015 = ["P44_LightweightMaterial", "P76_LightweightMaterialMap"]
+#: Tabelas de resultado do B5.
+CALC_TABLES_015 = ["C28_LightweightingEffect"]
+#: Tudo o que a 0.15 cria.
+TABLES_015 = PARAM_TABLES_015 + CALC_TABLES_015
+
+
+# --------------------------------------------------------------------------
+# BLOCO S25 -- apply_015
+# --------------------------------------------------------------------------
+def apply_015(conn: sqlite3.Connection) -> list[str]:
+    """Cria as tabelas do B5 (S23, S24). Nao altera dados; pode ser repetido."""
+    antes = table_names(conn)
+    conn.executescript(DDL_PARAMS_015)
+    conn.executescript(DDL_CALC_015)
+    return [f"criada {n}" for n in TABLES_015 if n not in antes]
+
+
 # --------------------------------------------------------------------------
 # BLOCO S9 -- Impressao digital da base (ParamBaseHash)
 #   O que faz : calcula o SHA-256 do conteudo das tabelas de parametros. E a
@@ -2133,7 +2245,7 @@ def param_base_hash(conn: sqlite3.Connection) -> str:
     presentes = table_names(conn)
     h = hashlib.sha256()
     for tabela in (PARAM_TABLES + PARAM_TABLES_010 + PARAM_TABLES_011 + PARAM_TABLES_012
-                   + PARAM_TABLES_013 + PARAM_TABLES_014):
+                   + PARAM_TABLES_013 + PARAM_TABLES_014 + PARAM_TABLES_015):
         if tabela not in presentes or tabela in EDITORIAL_TABLES:
             continue
         h.update(tabela.encode("utf-8"))

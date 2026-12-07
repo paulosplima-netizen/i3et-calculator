@@ -1,0 +1,16 @@
+﻿IDM;SeqLMM;IDLM;Role;ShareIDCP;MSRIDCP;CostIDCP;EFBaseIDM;EFRatioIDCP;SourceCells;NotesLMM
+1;1;LM01;Replaced;;;X122;;;M5 Lightweighting B18:O18;Aco comum: a parte substituida e a soma dos teores (M5 M18)
+3;2;LM01;Unchanged;;;;;;M5 Lightweighting B19:O19;Custo do aco comum (associacao da planilha)
+4a;3;LM07;Substitute;X133;X140;X124;;;M5 Lightweighting B20:O20;
+4b;4;LM08;Substitute;X134;X141;X125;;;M5 Lightweighting B21:O21;
+5;5;LM09;Unchanged;;;;;;M5 Lightweighting B22:O22;
+6;6;LM31;Unchanged;;;;;;M5 Lightweighting B23:O23;
+7;7;LM32;Unchanged;;;;;;M5 Lightweighting B24:O24;
+8;8;LM13;Substitute;X137;X144;X128;;;M5 Lightweighting B25:O25;
+9;9;LM33;Unchanged;;;;;;M5 Lightweighting B26:O26;
+10;10;LM20;Unchanged;;;;;;M5 Lightweighting B27:O27;
+11;11;LM30;Unchanged;;;;;;M5 Lightweighting B28:O28;
+12;12;LM15;Substitute;X135;X142;X126;;;M5 Lightweighting B29:O29;
+14;13;LM16;Substitute;X136;X143;X127;;;M5 Lightweighting B30:O30;A planilha associa o GFRP da lista de fatores ao CFRP SMC da biblioteca (M5 F30)
+40;14;LM01;Unchanged;;;;;;M5 Lightweighting B31:O31;Outros: custo do aco comum (associacao da planilha)
+HSLA;15;LM02;Substitute;X132;X139;X123;1;LW_HSLA_EFR;M5 Lightweighting B32:O32;Fora da lista de fatores: fator = aco comum x LW_HSLA_EFR (M5 D32)

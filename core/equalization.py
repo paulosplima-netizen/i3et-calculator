@@ -24,7 +24,7 @@ SIZED_IDVP = {"ICEPowerKW": 2, "EEPowerKW": 3, "GeneratorKW": 31, "Bat_BatteryKW
 # BLOCO EQ1 -- massa de um caso
 # --------------------------------------------------------------------------
 def case_result(base, ef_table, cp_values: dict, case: dict,
-                sized: dict | None = None) -> dict:
+                sized: dict | None = None, lightweighting=None) -> dict:
     """Resultado completo de um caso (calc.calculate_vehicle), com os parâmetros do caso e,
     se vier, o dimensionamento `sized` por cima (IDVP 2, 3, 31 e 5)."""
     alt, pf = case["alternative"], case["power_factors"]
@@ -39,12 +39,16 @@ def case_result(base, ef_table, cp_values: dict, case: dict,
         base, gc, powertrain=case["vehicle"]["IDVPT"], battery_id=bat, idmpv=alt["IDMPV"],
         idvmr=alt["IDVMR"], idefv=alt["IDEFV"], idapv=alt["IDAPV"], boundary=alt["Boundary"],
         ef_table=ef_table, supplied=supplied, power_factors=(pf["ice"], pf["ee"]),
-        generic_battery=battery_mod.generic_model(base.get("P58"), bat, cp_values))
+        generic_battery=battery_mod.generic_model(base.get("P58"), bat, cp_values),
+        lightweighting=lightweighting)
 
 
-def case_mass(base, ef_table, cp_values: dict, case: dict, sized: dict) -> float:
-    """Massa do veículo (sem motorista e combustível) com o dimensionamento `sized`."""
-    return float(case_result(base, ef_table, cp_values, case, sized)["totals"]["MassIDV"])
+def case_mass(base, ef_table, cp_values: dict, case: dict, sized: dict,
+              lightweighting=None) -> float:
+    """Massa do veículo (sem motorista e combustível) com o dimensionamento `sized`; com a
+    redução de massa (B5), a do veículo mais leve."""
+    return float(case_result(base, ef_table, cp_values, case, sized,
+                             lightweighting)["totals"]["MassIDV"])
 
 
 # --------------------------------------------------------------------------
@@ -52,7 +56,7 @@ def case_mass(base, ef_table, cp_values: dict, case: dict, sized: dict) -> float
 # --------------------------------------------------------------------------
 def run(conn, base, ef_table, cp_values: dict, cases_by_pt: dict[str, dict], p: sz.Params,
         veh: sz.Vehicle, start_masses: dict[str, float], *, tol: float = 1e-6,
-        max_iter: int = 100) -> dict:
+        max_iter: int = 100, lightweighting=None) -> dict:
     """Equaliza as seis motorizações. `cases_by_pt` = {IDVPT: caso do instantâneo};
     `start_masses` = massa em operação inicial de cada uma (ex.: a do dimensionamento
     gravado). Devolve o resultado de core.sizing.equalize."""
@@ -65,7 +69,8 @@ def run(conn, base, ef_table, cp_values: dict, cases_by_pt: dict[str, dict], p: 
         return sz.size_once(conn, p, veh, masses, rules=rules, cycles=cycles, norms=norms)
 
     def mass_fn(pt, result):
-        return case_mass(base, ef_table, cp_values, cases_by_pt[pt], result) + \
+        return case_mass(base, ef_table, cp_values, cases_by_pt[pt], result,
+                         lightweighting) + \
             sz.additional_mass(pt, rules[pt], p)
 
     return sz.equalize(size_fn, mass_fn, start_masses, tol=tol, max_iter=max_iter)
