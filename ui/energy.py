@@ -66,22 +66,30 @@ def cases(conn: sqlite3.Connection, ida: int) -> pd.DataFrame:
 #   classes: {coluna: classe de grandeza de core.formatting}; duas classes só desta
 #   camada: "integer" (sem casas) e "sci" (notação científica, variações relativas).
 # --------------------------------------------------------------------------
+def _text(q: str, f: fm.Format):
+    """Função que escreve um valor já escalado com as casas e os separadores da T47."""
+    def escreve(v):
+        if v is None or (isinstance(v, float) and v != v):
+            return "—"
+        if q == "integer":
+            return fm._swap(f"{float(v):,.0f}", f)
+        if q == "sci":
+            return fm._swap(f"{float(v):.2e}", f)
+        return fm.fmt(v, q, f, convert=False)
+    return escreve
+
+
 def show(df: pd.DataFrame, classes: dict[str, str], f: fm.Format,
-         names: dict[str, str] | None = None, *, index: bool = False) -> None:
-    """st.dataframe com unidades e casas decimais do formato do projeto."""
+         names: dict[str, str] | None = None, *, index: bool = False,
+         all_rows: bool = False) -> None:
+    """st.dataframe com unidades, casas decimais e separador de milhares do formato do
+    projeto. Os valores continuam numéricos (a ordenação por coluna segue o número); só o
+    texto exibido é formatado. `all_rows` mostra todas as linhas sem barra de rolagem."""
     names = names or {}
     proprias = {c: q for c, q in classes.items() if q in fm.CLASSES}
-    out = fm.frame(df, proprias, f)
-    cfg = {}
-    for col, q in classes.items():
-        if col not in out.columns:
-            continue
-        if q == "integer":
-            opc = {"format": "%.0f"}
-        elif q == "sci":
-            opc = {"format": "%.2e"}
-        else:
-            opc = fm.column_format(q, f)
-        cfg[names.get(col, col)] = st.column_config.NumberColumn(**opc)
-    st.dataframe(out.rename(columns=names), hide_index=not index, use_container_width=True,
-                 column_config=cfg or None)
+    out = fm.frame(df, proprias, f).rename(columns=names)
+    fmts = {names.get(c, c): _text(q, f) for c, q in classes.items()
+            if c in df.columns and pd.api.types.is_numeric_dtype(out[names.get(c, c)])}
+    altura = (len(out) + 1) * 35 + 3 if all_rows else None
+    st.dataframe(out.style.format(fmts), hide_index=not index, use_container_width=True,
+                 height=altura)

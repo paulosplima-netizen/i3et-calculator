@@ -67,5 +67,6 @@ def test_serie_de_comparacao_e_parametros_novos(conn):
     novos = dict(conn.execute(
         "SELECT IDCP, COALESCE(DefaultText, DefaultValue) FROM P30_ControlParam WHERE IDCP IN "
         "('F100R', 'UF_METHOD', 'UF_ENTERED', 'LPS_METHOD', 'DDP_MAXKM')"))
-    assert novos == {"F100R": 0.985, "UF_METHOD": "Calculated", "LPS_METHOD": "FromLPS",
+    # LPS_METHOD saiu em 07/12/2026: HEV e PHEV sempre ICEV x fatores LPS
+    assert novos == {"F100R": 0.985, "UF_METHOD": "Calculated",
                      "DDP_MAXKM": 700.0, "UF_ENTERED": 0.7418159050858829}

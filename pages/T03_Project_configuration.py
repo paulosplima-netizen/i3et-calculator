@@ -5,6 +5,7 @@ from __future__ import annotations
 import streamlit as st
 
 from core import analysis, power_rule
+from core import control_params as cp
 from core import market_data as md
 from ui import flow, navigation
 
@@ -35,9 +36,14 @@ with flow.connect(ctx.path) as conn:
     mpvs = [r[0] for r in conn.execute(
         "SELECT DISTINCT IDMPV FROM P06_MassEstimationParam ORDER BY IDMPV")] + [
         r[0] for r in conn.execute("SELECT IDMPVU FROM D20_UserMassParamVersion ORDER BY 1")]
-    market = {r[0]: r[1] for r in conn.execute(
-        "SELECT IDMV, DsMV FROM P26_MarketVehicle "
-        f"WHERE {md.ready_vehicles_sql(conn)} ORDER BY IDMV")}
+    market = {r[0]: f"{r[1]} · {r[2]}" for r in conn.execute(
+        "SELECT IDMV, DsMV, IDVPT FROM P26_MarketVehicle "
+        f"WHERE {md.ready_vehicles_sql(conn)} ORDER BY DsMV COLLATE NOCASE")}
+    fuels = cp.config_options(conn, "X19")
+    curves = cp.config_options(conn, "X27")
+    fuel_ref, curve_ref = (conn.execute(
+        "SELECT DefaultText FROM P30_ControlParam WHERE IDCP = ?", (i,)).fetchone()[0]
+        for i in ("X19", "X27"))
 
 st.subheader("New analysis")
 # O modo fica fora do formulario: trocar de modo reexecuta a pagina e mostra so os
@@ -63,11 +69,19 @@ with st.form("new_analysis"):
     else:
         cat = None
         picked = st.multiselect("Vehicles (FC)", list(market), format_func=market.get,
-                                default=st.session_state.get("picked_idmv", []))
+                                default=st.session_state.get("picked_idmv", []),
+                                help="Alphabetical. Type part of the name to filter "
+                                     "(e.g. dolphin).")
     c1, c2, c3 = st.columns(3)
-    fuel = c1.text_input("Fuel scenario", value="E27")
-    norm = c2.selectbox("Test norm", ["NBR", "EPA", "NEDC", "WLTC"])
-    curve = c3.text_input("Distance curve", value="Default")
+    fuel = c1.selectbox("Fuel scenario", fuels,
+                        index=fuels.index(fuel_ref) if fuel_ref in fuels else 0,
+                        help="Fuel of the use phase and of the graphs (parameter X19). The "
+                             "other fuels are also calculated, for comparison (T31).")
+    norm = c2.selectbox("Test norm", cp.TEST_NORMS)
+    curve = c3.selectbox("Distance curve", curves,
+                         index=curves.index(curve_ref) if curve_ref in curves else 0,
+                         help="Daily distance profile of the utility factor (parameter X27, "
+                              "T28).")
     d1, d2, d3 = st.columns(3)
     idefv = d1.selectbox("Emission factors", efvs,
                          index=efvs.index("BR23") if "BR23" in efvs else 0)
@@ -100,6 +114,9 @@ if go:
             else:
                 ida = analysis.create_fc(conn, name, cfg, [{"idmv": i} for i in picked],
                                          max_cases=MAX_CASES)
+            # combustivel e curva sao os parametros X19 e X27 (os mesmos da T04)
+            cp.set_config(conn, ida, "X19", fuel, source="User, T03")
+            cp.set_config(conn, ida, "X27", curve, source="User, T03")
         st.session_state[flow.IDA_KEY] = ida
         st.rerun()
     except (ValueError, KeyError) as e:
@@ -116,6 +133,7 @@ with flow.connect(ctx.path) as conn:
         st.subheader("Cases")
         st.dataframe([dict(zip(["Case", "Key", "Role", "Powertrain", "Sizing origin"], r))
                       for r in cases], hide_index=True, use_container_width=True)
+        flow.freeze_and_run(conn, ctx, ida, key="t03_run")
 
         st.subheader("Material recipe per case")
         st.caption("The recipe sets the material shares of each vehicle. SHEV uses the HEV "

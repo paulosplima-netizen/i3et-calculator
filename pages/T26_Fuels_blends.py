@@ -23,6 +23,7 @@ try:
     p, origem = use.params(conn, ida)
     regras = fu.load_rules(conn)
     props = fu.properties(regras, p)
+    rotulos = fu.labels(regras, p)
     fmt = flow.display_format(conn)
 finally:
     conn.close()
@@ -35,7 +36,7 @@ with tab_c:
         f = props[k]
         linhas.append(dict(Fuel=r["DsVF"], Code=k, Role=r["Role"], Unit=r["UnitVF"],
                            MJPerUnit=f.mj_per_unit, GPerMJ=f.g_per_mj, GPerUnit=f.g_per_unit,
-                           Share=f.share, Scenario=r["ScenarioLabel"] or "",
+                           Share=f.share, Scenario=rotulos[k] if r["ScenarioLabel"] else "",
                            Parameters=", ".join(x for x in (r["MJIDCP"], r["GHGIDCP"],
                                                             r["ShareIDCP"], r["GHGRatioIDCP"])
                                                 if x)))
@@ -43,7 +44,7 @@ with tab_c:
     use.show(df, {"MJPerUnit": "ratio", "GPerMJ": "ratio", "GPerUnit": "ratio",
                   "Share": "share"}, fmt,
              {"MJPerUnit": "Energy content (MJ/unit)", "GPerMJ": "WTW (g CO₂e/MJ)",
-              "GPerUnit": "WTW (g CO₂e/unit)", "Share": "Bio share (%)"})
+              "GPerUnit": "WTW (g CO₂e/unit)", "Share": "Bio share (%)"}, all_rows=True)
     st.caption("Hydrated ethanol E100 and anhydrous ethanol are separate records; the gasoline "
                "blend uses the anhydrous component, whose factor is E100's × F100R. Blends "
                "have no value of their own: they are always computed from the components.")
@@ -76,7 +77,7 @@ with tab_b:
 
 with tab_u:
     cen = fu.scenarios(regras)
-    s = st.selectbox("Fuel", cen, format_func=lambda x: regras[x]["ScenarioLabel"])
+    s = st.selectbox("Fuel", cen, format_func=rotulos.get)
     e = st.number_input("Energy at the tank (MJ/km)", min_value=0.0, value=1.5, step=0.05)
     st.metric("Use-phase contribution (g CO₂e/km)", f"{e * props[s].g_per_mj:.1f}")
     st.caption("Energy × WTW factor of the fuel. Manufacturing, maintenance and end of life are "

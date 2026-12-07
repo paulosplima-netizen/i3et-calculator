@@ -214,6 +214,7 @@ def panel_rows(conn: sqlite3.Connection, ida: int | None = None, profile: str | 
         for idcp, (v, t) in (overrides or {}).items():
             if idcp in eff:
                 eff[idcp] = cp.Effective(idcp, v, t, "User", False)
+        eff = cp.derive(eff)
     latest = latest_by_param(review or conn)
     acc = accepted_ranges(review or conn)
     meta = {r[0]: r for r in conn.execute(

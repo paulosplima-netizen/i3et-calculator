@@ -265,7 +265,8 @@ def _edit_panel(r: pr.PanelRow, ctx, reason: str | None) -> None:
         st.info("This parameter is calculated and takes no user value.")
         return
     if r.name in cp.CONFIG_LINKED:
-        st.info("This parameter is set in the analysis configuration (T03), not here.")
+        st.info("This parameter belongs to the analysis configuration: change it on T04 "
+                "or T03.")
         return
     is_text = cur.value is None and cur.text is not None
     if is_text:

@@ -29,10 +29,28 @@ from datetime import datetime, timezone
 
 PROFILES = ("Basic", "Expert", "Expanded")
 
-#: Parametros que a T03 define (modo, combustivel, norma, curva, lista de fatores): nao se
-#: editam como valor de usuario na T04 nem na T48.
+#: Parametros que a T03 define (combustivel, norma, curva, lista de fatores). Desde a
+#: 0.14.0 tambem se editam na T04, pela funcao set_config, que grava no mesmo lugar que a
+#: T03 (decisao do autor de 07/12/2026). Na T48 continuam fora da revisao de faixas.
 CONFIG_LINKED = {"Fuel considered in Graphs", "Test Cycle", "Daily Distance CDF",
                  "Emission Factors List"}
+
+#: IDCP -> coluna de D06. X19 e X27 sao valores de parametro (D08), com a coluna de D06 como
+#: espelho para o titulo da analise; X31 e X90 vivem em D06 (e X90 tambem em D02, por caso).
+CONFIG_PARAMS = {"X19": "FuelScenario", "X27": "DistanceCurve", "X31": "TestNorm",
+                 "X90": "IDEFV"}
+TEST_NORMS = ["NBR", "EPA", "NEDC", "WLTC"]
+
+
+#: Eficiências do motor do HEV e do PHEV (I77): produto da eficiência anterior pelo fator
+#: LPS da família, como no Control Panel (Z37 = Z35 x Z36, Z39 = Z37 x Z38). Calculadas,
+#: na ordem desta lista, a partir dos valores efetivos.
+LPS_DERIVED = (("X37", "X35", "X36"), ("X39", "X37", "X38"),
+               ("X42", "X40", "X41"), ("X44", "X42", "X43"),
+               ("X47", "X45", "X46"), ("X49", "X47", "X48"))
+
+#: Parâmetros que saíram do catálogo e são ignorados se ainda estiverem num projeto antigo.
+RETIRED = {"LPS_METHOD"}
 
 
 @dataclass(frozen=True)
@@ -79,6 +97,68 @@ def effective_values(conn: sqlite3.Connection, ida: int, profile: str) -> dict[s
             out[idcp] = Effective(idcp, v, t, "User", is_out_of_range(v, lo, hi))
         else:
             out[idcp] = Effective(idcp, dv, dt, "Default", is_out_of_range(dv, lo, hi))
+    d06 = conn.execute("SELECT TestNorm, IDEFV FROM D06_Analysis WHERE IDA = ?",
+                       (ida,)).fetchone()
+    if d06:
+        # norma e lista de fatores vivem na definicao da analise (T03/T04)
+        for idcp, txt in (("X31", d06[0]), ("X90", d06[1])):
+            if idcp in out and txt:
+                out[idcp] = Effective(idcp, None, txt, "Analysis", False)
+    return derive(out)
+
+
+def config_options(conn: sqlite3.Connection, idcp: str) -> list[str]:
+    """Opcoes validas de um parametro da configuracao da analise (CONFIG_PARAMS)."""
+    if idcp == "X31":
+        return list(TEST_NORMS)
+    if idcp == "X90":
+        return [r[0] for r in conn.execute(
+            "SELECT IDEFV FROM P10_EFVersion UNION SELECT IDEFV FROM D04_UserEFVersion "
+            "ORDER BY IDEFV")]
+    if idcp == "X27":
+        return [r[0] for r in conn.execute(
+            "SELECT DISTINCT IDProfile FROM P42_DailyDistanceCurve ORDER BY IDProfile")]
+    if idcp == "X19":
+        ut = conn.execute("SELECT utCP FROM P30_ControlParam WHERE IDCP = 'X19'").fetchone()
+        return [o.strip() for o in (ut[0] if ut else "").split(",") if o.strip()]
+    raise KeyError(f"{idcp} is not an analysis configuration parameter")
+
+
+def set_config(conn: sqlite3.Connection, ida: int, idcp: str, text: str, *,
+               source: str = "User, T04") -> None:
+    """Muda um parametro da configuracao da analise (T03 ou T04). A rodada ja congelada nao
+    muda; a proxima congela o novo valor."""
+    if text not in config_options(conn, idcp):
+        raise ValueError(f"{text!r} is not an option of {idcp}")
+    col = CONFIG_PARAMS[idcp]
+    if idcp in ("X19", "X27"):
+        padrao = conn.execute("SELECT DefaultText FROM P30_ControlParam WHERE IDCP = ?",
+                              (idcp,)).fetchone()[0]
+        if text == padrao:
+            conn.execute("DELETE FROM D08_ControlParamValue WHERE IDA = ? AND IDCP = ?",
+                         (ida, idcp))
+        else:
+            agora = datetime.now(timezone.utc).isoformat(timespec="seconds")
+            for perfil in PROFILES:
+                conn.execute(
+                    "INSERT OR REPLACE INTO D08_ControlParamValue (IDA, IDCP, Profile, Value, "
+                    "ValueText, ValueSource, UpdatedAt) VALUES (?, ?, ?, NULL, ?, ?, ?)",
+                    (ida, idcp, perfil, text, source, agora))
+    conn.execute(f"UPDATE D06_Analysis SET {col} = ? WHERE IDA = ?", (text, ida))
+    if idcp == "X90":
+        conn.execute("UPDATE D02_EvaluationAlternative SET IDEFV = ? WHERE (IDV, IDEA) IN "
+                     "(SELECT IDV, IDEA FROM D07_AnalysisVehicle WHERE IDA = ?)", (text, ida))
+    conn.commit()
+
+
+def derive(out: dict[str, Effective]) -> dict[str, Effective]:
+    """Recalcula as eficiências do HEV e do PHEV a partir do ICEV e dos fatores LPS e tira
+    os parâmetros aposentados."""
+    for alvo, a, b in LPS_DERIVED:
+        if alvo in out and a in out and b in out and None not in (out[a].value, out[b].value):
+            out[alvo] = Effective(alvo, out[a].value * out[b].value, None, "Default", False)
+    for idcp in RETIRED:
+        out.pop(idcp, None)
     return out
 
 

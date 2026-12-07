@@ -5,7 +5,7 @@ from __future__ import annotations
 import streamlit as st
 
 from core import control_params as cp
-from ui import flow, navigation
+from ui import flow
 
 ctx = flow.begin("Selected Parameters", edit=True)
 LEVELS = {"Basic": ("B",), "Expert": ("B", "E"), "Expanded": ("B", "E", "X")}
@@ -52,7 +52,7 @@ with flow.connect(ctx.path) as conn:
 
     def _shown(r):
         idcp, _, lvl, ds, ut = r[0], r[1], r[2], r[3], r[4]
-        if lvl not in LEVELS[profile]:
+        if idcp not in eff or lvl not in LEVELS[profile]:
             return False
         if only_changed and eff[idcp].source != "User":
             return False
@@ -60,7 +60,8 @@ with flow.connect(ctx.path) as conn:
 
     visible = [r for r in rows if _shown(r)]
     st.caption(f"{len(visible)} shown · {n_over} overrides · "
-               "parameters set in Project Configuration are read-only here")
+               "fuel, test cycle, distance curve and emission factor list also change the "
+               "analysis configuration (T03)")
     for section in sorted({r[1] for r in visible}):
         subset = [r for r in visible if r[1] == section]
         with st.expander(f"{section} · {len(subset)}", expanded=True):
@@ -68,13 +69,22 @@ with flow.connect(ctx.path) as conn:
                 e = eff[idcp]
                 a, b, c, d = st.columns([3, 1.4, 2.4, 1])
                 a.write(f"**{ds}**  \n`{idcp}` · {ut or '—'} · module {mod or '—'}")
-                if calc or ds.strip() in CONFIG_LINKED:
+                if calc:
                     b.write(e.value if e.value is not None else e.text)
-                    if calc:
-                        c.caption("Calculated")
-                    else:
-                        with c:
-                            navigation.link("T03", "Set in Project Configuration")
+                    c.caption("Calculated")
+                    continue
+                if idcp in cp.CONFIG_PARAMS:
+                    # configuracao da analise: grava no mesmo lugar que a T03
+                    opcoes = cp.config_options(conn, idcp)
+                    atual = e.text if e.text in opcoes else (opcoes[0] if opcoes else None)
+                    new = b.selectbox("Value", opcoes, index=opcoes.index(atual) if atual
+                                      in opcoes else 0, key=f"v{idcp}",
+                                      label_visibility="collapsed", disabled=not ctx.can_edit)
+                    c.caption("analysis configuration · also shown on T03 · the next run "
+                              "freezes the new value")
+                    if ctx.can_edit and new != atual and d.button("Save", key=f"s{idcp}"):
+                        cp.set_config(conn, ida, idcp, new)
+                        st.rerun()
                     continue
                 opcoes = [o.strip() for o in (ut or "").split("," if "," in (ut or "") else None)
                           if o.strip()]

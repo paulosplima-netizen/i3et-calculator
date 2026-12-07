@@ -29,8 +29,9 @@ Arquivo `data/csv/fase_a/P30_ControlParam.uso.csv`.
 | `F100R` | Control Panel P100 | Razão entre os fatores do etanol anidro e do hidratado (constante 0,985 da fórmula) | – | 0,985 |
 | `UF_METHOD` | Aplicativo (B4) | Como obter o fator de utilização: `Calculated` (pela curva de distância diária) ou `Entered` (usa `UF_ENTERED`) | – | Calculated |
 | `UF_ENTERED` | Aplicativo (B4) | Fator de utilização informado pelo usuário (`X30` é calculado e não aceita valor do usuário) | % | 0,7418 |
-| `LPS_METHOD` | Aplicativo (B4) | Eficiência do motor do HEV e do PHEV: `FromLPS` (ICEV × fatores LPS, como a planilha) ou `Separate` (valores informados) | – | FromLPS |
 | `DDP_MAXKM` | 14 UPP I6:I705 | Maior distância diária considerada na curva | km | 700 |
+
+O `LPS_METHOD` (eficiências do HEV e do PHEV pelos fatores LPS ou por valores gravados) foi retirado em 07/12/2026, antes da publicação: vale sempre a regra I77.
 
 Os demais já existiam em `P30`: combustível da análise `X19`; teores das misturas `X20`, `X21`, `X22`; autonomias `X23`, `X24`; perfil `X27`; falha de recarga `X29`; fator de utilização gravado na planilha `X30`; vida do veículo `X74` (mil km) e `F91` (anos); fatores `X79`, `X80`, `X81`, `F102`…`F115`; conteúdo energético `F97`…`F115`; eficiências e LPS `X35`…`X49`. Os valores que a planilha calcula (`F20`…`F31`, `X25`, `X26`, `X28`, `X30` com a forma `Calculated`) passam a ser resultados (`C23`) e ficam em `P30` só como referência.
 
@@ -56,7 +57,7 @@ Um registro por energético. Os componentes têm parâmetros próprios; as mistu
 | `BioIDVF` | TEXT | FK→P41 | N | Componente renovável da mistura | |
 | `ShareIDCP` | TEXT | FK→P30 | N | Parâmetro do teor do componente renovável, em volume | |
 | `EngineFamily` | TEXT | — | N | Família do motor a combustão nos cenários de uso: GE (flex) ou Diesel | |
-| `ScenarioLabel` | TEXT | — | N | Rótulo do cenário de combustível (o mesmo de `X19`, quando existe); vazio = não é cenário | |
+| `ScenarioLabel` | TEXT | — | N | Rótulo do cenário de combustível (o mesmo de `X19`, quando existe); vazio = não é cenário. Nas telas, o teor final do rótulo de uma mistura acompanha o parâmetro (`Gasoline E30` com `X20` = 0,27 aparece como `Gasoline E27`); a correspondência com `X19` ignora o teor | |
 | `SourceCells` | TEXT | — | N | Células da planilha que o registro reproduz | |
 | `NotesVF` | TEXT | — | N | Observações | |
 
@@ -192,7 +193,16 @@ Por rodada congelada (`RunID`, `D09`). `IDVF` = cenário de combustível.
 - **I74** A distância anual é a vida do veículo em km dividida pela vida em anos (`X74` × 1000 ÷ `F91`).
 - **I75** Cada cenário de combustível usa a eficiência do motor da sua família (`EngineFamily`); o combustível da análise reproduz a planilha.
 - **I76** O berço ao túmulo soma a vida do veículo do B1 (`C35`: produção, reposições e fim de vida) e o uso; o berço ao portão continua separado.
-- **I77** Com `LPS_METHOD = FromLPS`, as eficiências do HEV e do PHEV são a do ICEV multiplicada pelos fatores LPS da família.
+- **I77** As eficiências do HEV e do PHEV são a do ICEV multiplicada pelos fatores LPS da família (X37 = X35 × X36, X39 = X37 × X38; idem X42, X44, X47, X49), como no Control Panel. Esses seis parâmetros são calculados a partir dos valores efetivos da análise: mudar o ICEV ou um fator LPS na T04 muda o HEV e o PHEV. O parâmetro `LPS_METHOD`, que permitia usar os valores gravados (`Separate`), foi retirado em 07/12/2026, antes da publicação (decisão do autor no teste do B4).
 - **I78** Os valores de `P75` não entram em conta.
 
 Testes: `tests/test_b4_fixtures.py`.
+
+---
+
+## Ajustes do teste do autor (07/12/2026)
+
+- **Configuração da análise editável na T04.** Combustível `X19`, ciclo `X31`, curva de distância `X27` e lista de fatores `X90` deixam de ser só leitura na T04. A gravação é uma só (`core/control_params.set_config`), usada também pela T03: `X19` e `X27` vão para `D08` (com a coluna de `D06` como espelho do título); `X31` e `X90` vivem em `D06.TestNorm` e `D06.IDEFV` (e `X90` também em `D02.IDEFV` dos casos). Os valores efetivos de `X31` e `X90` passam a ser os de `D06`, com origem `Analysis`. Na T03, "Fuel scenario" e "Distance curve" viram listas com as opções de `X19` e de `X27`.
+- **Rótulos dos cenários** acompanham os teores `X20`, `X21` e `X22` (`core/fuels.labels`).
+- **HEV e PHEV** sempre pelos fatores LPS (I77); `X37`, `X39`, `X42`, `X44`, `X47` e `X49` são recalculados nos valores efetivos.
+

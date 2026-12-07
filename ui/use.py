@@ -8,6 +8,7 @@ Blocos:
 
 from __future__ import annotations
 
+import json
 import sqlite3
 
 import streamlit as st
@@ -15,6 +16,7 @@ import streamlit as st
 from core import control_params
 from core import fuels as fu
 from core import sizing as sz
+from core import use_run
 from ui import energy, flow, state
 
 # --------------------------------------------------------------------------
@@ -73,8 +75,17 @@ def pick_b4_run(conn: sqlite3.Connection) -> tuple[int, str] | None:
 # --------------------------------------------------------------------------
 # BLOCO UU3 -- rótulos
 # --------------------------------------------------------------------------
-def fuel_names(conn: sqlite3.Connection) -> dict[str, str]:
-    return {k: (r["ScenarioLabel"] or r["DsVF"]) for k, r in fu.load_rules(conn).items()}
+def fuel_names(conn: sqlite3.Connection, rid: str | None = None,
+               p: sz.Params | None = None) -> dict[str, str]:
+    """Rótulos dos energéticos com o teor das misturas: o congelado na rodada `rid`, os
+    valores `p` ou, sem nenhum dos dois, os de referência."""
+    if rid is not None:
+        snap = json.loads(conn.execute("SELECT InputSnapshot FROM D09_Run WHERE RunID = ?",
+                                       (rid,)).fetchone()[0])
+        p = use_run.params(snap)
+    if p is None:
+        p = sz.params_from_base(conn)
+    return fu.labels(fu.load_rules(conn), p)
 
 
 cases = energy.cases

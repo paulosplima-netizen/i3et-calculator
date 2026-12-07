@@ -91,8 +91,8 @@ def engine_efficiency(rule: str, displacement_l: float, p: Params,
     """Monte Carlo Model AS8 a AS10: diesel; senão GE Compact (cilindrada < CPV35) ou GE.
 
     `family` ('GE' ou 'Diesel') vem do cenário de combustível da fase de uso (B4, I75); sem
-    ela, vale o combustível da análise (X19). Com LPS_METHOD = FromLPS (I77), o HEV é o ICEV
-    x LPS e o PHEV é o HEV x LPS da família (Control Panel Z37 = Z35 x Z36, Z39 = Z37 x Z38).
+    ela, vale o combustível da análise (X19). O HEV é o ICEV x LPS e o PHEV é o HEV x LPS da
+    família (I77; Control Panel Z37 = Z35 x Z36, Z39 = Z37 x Z38), como na planilha.
     """
     diesel = (family == "Diesel") if family else p.text("X19").startswith("Diesel")
     if diesel:
@@ -101,11 +101,9 @@ def engine_efficiency(rule: str, displacement_l: float, p: Params,
         fam = ("X35", "X36", "X37", "X38", "X39")
     else:
         fam = ("X40", "X41", "X42", "X43", "X44")
-    if p.text("LPS_METHOD", "Separate") == "FromLPS":
-        ice = p(fam[0])
-        hev = ice * p(fam[1])
-        return {"ICEV": ice, "HEV": hev, "PHEV": hev * p(fam[3])}[rule]
-    return p({"ICEV": fam[0], "HEV": fam[2], "PHEV": fam[4]}[rule])
+    ice = p(fam[0])
+    hev = ice * p(fam[1])
+    return {"ICEV": ice, "HEV": hev, "PHEV": hev * p(fam[3])}[rule]
 
 
 def displacement(pt: str, ice_kw: float, ref: Vehicle) -> float:

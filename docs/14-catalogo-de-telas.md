@@ -1,6 +1,6 @@
 # Catálogo de telas do aplicativo i3ET Calculator
 
-**Gerado por** `tools/doc_screens/` · **código** a4034b5 2026-12-06 · **data** 2026-12-06 · **telas em uso:** 40 · **referência de interface:** Interfaces Revisadas para o i3ET_T01-T46_20261116
+**Gerado por** `tools/doc_screens/` · **código** dcf97d4 2026-12-06 · **data** 2026-12-07 · **telas em uso:** 40 · **referência de interface:** Interfaces Revisadas para o i3ET_T01-T46_20261116
 
 Este catálogo documenta as telas **como estão no aplicativo**, uma ficha por tela, e compara cada uma com a tela revisada que é a especificação-alvo desde 16/11/2026. Ele substitui, para as telas em uso, a descrição das sete telas da 0.9.0 no §4 de `docs/04` e completa as descrições por fase (`docs/06` §8 e as especificações do B1 e do B2), que registram como cada tela foi especificada, e não como ficou.
 
@@ -160,7 +160,7 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 
 #### T03
 
-**T03 · Project Configuration** · menu Home · arquivo `pages/T03_Project_configuration.py` (164 linhas)
+**T03 · Project Configuration** · menu Home · arquivo `pages/T03_Project_configuration.py` (182 linhas)
 
 **Finalidade.** Configuração da análise: modo (EC ou FC), categoria e referência, combustível, norma, curva de distância, versões (fatores, massa, montagem), perfil de parâmetros, regra de potência combinada, receita por caso e fatores de uso combinado de HEV e PHEV.
 
@@ -176,9 +176,9 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
   - Lista: “Reference ICEV”
   - Campo: “Analysis name”
   - Lista: “Vehicles (FC)”
-  - Campo: “Fuel scenario”
+  - Lista: “Fuel scenario”
   - Lista: “Test norm”
-  - Campo: “Distance curve”
+  - Lista: “Distance curve”
   - Lista: “Emission factors”
   - Lista: “Mass parameters”
   - Lista: “Assembly”
@@ -200,7 +200,7 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 
 **Tabelas lidas:** D01_Vehicle, D02_EvaluationAlternative, D04_UserEFVersion, D06_Analysis, D07_AnalysisVehicle, D12_CombinedPowerOverride, D13_UserRecipe, D17_UserAssemblyVersion, D20_UserMassParamVersion, P06_MassEstimationParam, P10_EFVersion, P15_VehicleMaterialRecipe, P23_AssemblyParamVersion, P26_MarketVehicle, P29_VehicleCategory, P53_CombinedPowerRule
 
-**Tabelas gravadas:** D01_Vehicle, D02_EvaluationAlternative, D03_VehicleParamValue, D06_Analysis, D07_AnalysisVehicle, D12_CombinedPowerOverride
+**Tabelas gravadas:** D01_Vehicle, D02_EvaluationAlternative, D03_VehicleParamValue, D06_Analysis, D07_AnalysisVehicle, D08_ControlParamValue, D12_CombinedPowerOverride
 
 **Comparação com o protótipo — segue o protótipo com acréscimos**
 
@@ -216,7 +216,7 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 
 #### T04
 
-**T04 · Selected Parameters** · menu Analysis Parameters Setup · arquivo `pages/T04_Selected_parameters.py` (113 linhas)
+**T04 · Selected Parameters** · menu Analysis Parameters Setup · arquivo `pages/T04_Selected_parameters.py` (123 linhas)
 
 **Finalidade.** Os 225 parâmetros do Control Panel (P30) em três profundidades (Basic, Expert, Expanded), com faixa, fonte, módulo que usa e o valor alterado pelo usuário (D08).
 
@@ -231,16 +231,15 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
   - Caixa: “Changed only”
   - Botão: “Restore all changes”
 - Painel recolhível: *… · …*
-  - Atalho → T03 · Project Configuration
   - Lista: “Value”
+  - Botão: “Save”
   - Campo: “Value”
   - Número: “Value”
-  - Botão: “Save”
   - Botão: “Restore”
 
 **Tabelas lidas:** D06_Analysis, D08_ControlParamValue, P30_ControlParam
 
-**Tabelas gravadas:** D08_ControlParamValue
+**Tabelas gravadas:** D02_EvaluationAlternative, D06_Analysis, D08_ControlParamValue
 
 **Comparação com o protótipo — segue o protótipo com acréscimos**
 
@@ -456,7 +455,7 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 
 #### T41
 
-**T41 · Validate and Freeze Inputs** · menu Analysis Parameters Setup · arquivo `pages/T41_Validate_and_freeze.py` (40 linhas)
+**T41 · Validate and Freeze Inputs** · menu Analysis Parameters Setup · arquivo `pages/T41_Validate_and_freeze.py` (22 linhas)
 
 **Finalidade.** Lista de verificações antes do cálculo e o botão que congela as entradas (D09, com hash) e executa a rodada.
 
@@ -466,13 +465,11 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 
 **Blocos e controles** (na ordem do código)
 
-  - Botão: “Freeze and run”
-  - Atalho → T05 · Dashboard
 - **Previous runs**
 
 **Tabelas lidas:** D02_EvaluationAlternative, D04_UserEFVersion, D05_UserEmissionFactor, D06_Analysis, D07_AnalysisVehicle, D08_ControlParamValue, D09_Run, D12_CombinedPowerOverride, D17_UserAssemblyVersion, D20_UserMassParamVersion, M00_BaseInfo, P05_MassParamVersion, P10_EFVersion, P23_AssemblyParamVersion, P26_MarketVehicle, P29_VehicleCategory, P30_ControlParam
 
-**Tabelas gravadas:** C15_Replacement, C16_EndOfLife, C34_MassValidation, C35_VehicleLifeStage, D09_Run, M01_RunMetadata, R45_PowertrainSummary
+**Tabelas gravadas:** C15_Replacement, C16_EndOfLife, C34_MassValidation, C35_VehicleLifeStage
 
 **Comparação com o protótipo — segue o protótipo com acréscimos**
 
@@ -753,7 +750,7 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 
 #### T31
 
-**T31 · Use phase & life cycle** · menu Results · arquivo `pages/T31_Use_phase_life_cycle.py` (138 linhas)
+**T31 · Use phase & life cycle** · menu Results · arquivo `pages/T31_Use_phase_life_cycle.py` (159 linhas)
 
 **Finalidade.** Fase de uso e berço ao túmulo de uma rodada: contribuição por estágio (produção, reposições, fim de vida, uso), consumo por motorização, cenários de combustível, curva acumulada com cruzamentos e procedência.
 
@@ -1045,7 +1042,7 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 
 #### T48
 
-**T48 · Parameter review** · menu Auxiliary Data · arquivo `pages/T48_Parameter_review.py` (426 linhas)
+**T48 · Parameter review** · menu Auxiliary Data · arquivo `pages/T48_Parameter_review.py` (427 linhas)
 
 **Finalidade.** Painel de parâmetros do bloco Expert com a revisão periódica da literatura: faixas, recomendações, fontes, alertas, notas e histórico; o Master aceita sugestões de régua e edita valores adotados com fonte.
 
@@ -1336,7 +1333,7 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 
 #### T26
 
-**T26 · Fuels and blends** · menu Auxiliary Data · arquivo `pages/T26_Fuels_blends.py` (86 linhas)
+**T26 · Fuels and blends** · menu Auxiliary Data · arquivo `pages/T26_Fuels_blends.py` (87 linhas)
 
 **Finalidade.** Energéticos do veículo (P41): conteúdo energético e fator do poço à roda de cada um, com as misturas (gasolina C, diesel B, gás veicular) calculadas a partir dos componentes; construtor de mistura e prévia da contribuição do uso.
 
@@ -1400,7 +1397,7 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 
 #### T29
 
-**T29 · Load point shifting** · menu Auxiliary Data · arquivo `pages/T29_Load_point_shifting.py` (73 linhas)
+**T29 · Load point shifting** · menu Auxiliary Data · arquivo `pages/T29_Load_point_shifting.py` (85 linhas)
 
 **Finalidade.** Eficiência do motor a combustão por família (flex compacto, flex, diesel) no ICEV, HEV e PHEV, com os fatores LPS e a equivalência BSFC escalar.
 
@@ -1408,6 +1405,7 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 
 **Blocos e controles** (na ordem do código)
 
+- Painel recolhível: *What load point shifting means*
 - Abas: *Efficiency chain · BSFC equivalence*
   - Atalho → T20 · Performance parameters
   - Atalho → T04 · Selected Parameters
@@ -1421,10 +1419,10 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 | | |
 |---|---|
 | No protótipo | Cadeia de eficiência ICEV → HEV → PHEV, parâmetros LPS, efeito na energia e inspeção BSFC. |
-| Acrescentado no aplicativo | LPS_METHOD (FromLPS, como a planilha, ou Separate); poder calorífico em MJ/kg pela densidade do combustível. |
+| Acrescentado no aplicativo | Figura ilustrativa do mapa de BSFC e do deslocamento do ponto de operação (como a Figura 2.2 da tese); HEV e PHEV sempre calculados pelos fatores LPS, como na planilha; poder calorífico em MJ/kg pela densidade do combustível. |
 | Do protótipo, ainda não no aplicativo | Tabela de eficiência por características do motor e faixa de potência (P43), para quando houver dados. |
 
-**Referências:** docs/17 (LPS_METHOD, I77).
+**Referências:** docs/17 (I77).
 
 #### T30
 

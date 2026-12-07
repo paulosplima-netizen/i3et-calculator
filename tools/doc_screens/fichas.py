@@ -262,9 +262,9 @@ F = {
     fin="Eficiência do motor a combustão por família (flex compacto, flex, diesel) no ICEV, HEV e PHEV, com os fatores LPS e a equivalência BSFC escalar.",
     sit="Segue o protótipo com acréscimos",
     tem="Cadeia de eficiência ICEV → HEV → PHEV, parâmetros LPS, efeito na energia e inspeção BSFC.",
-    acr="LPS_METHOD (FromLPS, como a planilha, ou Separate); poder calorífico em MJ/kg pela densidade do combustível.",
+    acr="Figura ilustrativa do mapa de BSFC e do deslocamento do ponto de operação (como a Figura 2.2 da tese); HEV e PHEV sempre calculados pelos fatores LPS, como na planilha; poder calorífico em MJ/kg pela densidade do combustível.",
     falta="Tabela de eficiência por características do motor e faixa de potência (P43), para quando houver dados.",
-    docs="docs/17 (LPS_METHOD, I77)."),
+    docs="docs/17 (I77)."),
 "T30": dict(
     fin="Degradação da bateria como o modelo a representa: fatores médios de capacidade utilizável (BEV, PHEV), vida da bateria × vida do veículo e reposição (T16); cenário de SOH só ilustrativo.",
     sit="Segue o protótipo com acréscimos",

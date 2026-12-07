@@ -10,6 +10,7 @@ import sqlite3
 
 import pytest
 
+from core import control_params as cp
 from core import cycles as cy
 from core import fuels, project, run
 from core import sizing as sz
@@ -141,12 +142,33 @@ def test_berco_ao_tumulo_reproduz_a_tabela_11(ctx):
 
 def test_lps_reproduz_as_eficiencias_gravadas(ctx):
     p = sz.Params(dict(ctx["p"].values))
-    for metodo in ("FromLPS", "Separate"):
-        p.values["LPS_METHOD"] = metodo
-        assert sz.engine_efficiency("HEV", 1.0, p) == pytest.approx(0.276, rel=1e-12)
-        assert sz.engine_efficiency("PHEV", 1.0, p) == pytest.approx(0.2898, rel=1e-12)
-        assert sz.engine_efficiency("PHEV", 1.0, p, "Diesel") == pytest.approx(0.33495,
-                                                                                rel=1e-12)
+    assert sz.engine_efficiency("HEV", 1.0, p) == pytest.approx(0.276, rel=1e-12)
+    assert sz.engine_efficiency("PHEV", 1.0, p) == pytest.approx(0.2898, rel=1e-12)
+    assert sz.engine_efficiency("PHEV", 1.0, p, "Diesel") == pytest.approx(0.33495, rel=1e-12)
+
+
+def test_lps_acompanha_o_icev(ctx):
+    """I77: sem LPS_METHOD (retirado em 07/12/2026), HEV e PHEV seguem o ICEV; o valor
+    gravado em X37/X39 não é lido, e os valores efetivos o recalculam."""
+    p = sz.Params(dict(ctx["p"].values, X35=0.25, X37=0.5, X39=0.5))
+    assert sz.engine_efficiency("HEV", 1.0, p) == pytest.approx(0.2875, rel=1e-12)
+    assert sz.engine_efficiency("PHEV", 1.0, p) == pytest.approx(0.301875, rel=1e-12)
+    ef = {k: cp.Effective(k, v, None, "Default", False) for k, v in p.values.items()
+          if isinstance(v, float)}
+    ef["LPS_METHOD"] = cp.Effective("LPS_METHOD", None, "Separate", "User", False)
+    d = cp.derive(ef)
+    assert d["X37"].value == pytest.approx(0.2875) and d["X39"].value == pytest.approx(0.301875)
+    assert "LPS_METHOD" not in d
+
+
+def test_rotulo_do_cenario_acompanha_o_teor(ctx):
+    regras = ctx["frules"]
+    p = sz.Params(dict(ctx["p"].values, X20=0.27, X21=0.2, X22=0.4))
+    rot = fuels.labels(regras, p)
+    assert (rot["GASC"], rot["DSLB"], rot["VMB"], rot["E100"]) == \
+        ("Gasoline E27", "Diesel B20", "Gas VMB B40", "Ethanol E100")
+    assert fuels.scenario_of(regras, "Gasoline E30") == "GASC"
+    assert fuels.scenario_of(regras, "Diesel B15") == "DSLB"
 
 
 def test_curva_acumulada_fecha_no_total():

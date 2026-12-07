@@ -1,6 +1,6 @@
 # Inventário de tabelas do aplicativo i3ET Calculator
 
-**Gerado por** `tools/doc_inventory.py` · **SCHEMA_VERSION no código** 0.14 · **código** a4034b5 2026-12-06 · **data** 2026-12-06
+**Gerado por** `tools/doc_inventory.py` · **SCHEMA_VERSION no código** 0.14 · **código** a4034b5 2026-12-06 · **data** 2026-12-07
 
 Este documento unifica os dicionários de dados por fase (`docs/02`, `docs/07`, `docs/09`, `docs/11` e `docs/15`). Não é escrito à mão: é gerado do esquema que o próprio aplicativo cria, por isso mostra a composição atual de cada tabela, com as colunas acrescentadas nas versões 0.10, 0.11 e 0.12. As regras e equações detalhadas continuam nos dicionários por fase e na especificação funcional. Refazer a cada versão publicada (§8.1 de `docs/04`).
 
@@ -792,7 +792,7 @@ Sua chave é usada em: C24_UsePhaseEnergy, C25_UsePhaseGHG, C26_CradleToGrave, C
 | 12 | `BioIDVF` (P41_VehicleFuel) | TEXT | FK | N | Componente renovável da mistura |  |  |  |
 | 13 | `ShareIDCP` (P30_ControlParam) | TEXT | FK | N | Parâmetro do teor do componente renovável, em volume |  |  |  |
 | 14 | `EngineFamily` | TEXT | — | N | Família do motor a combustão nos cenários de uso: GE (flex) ou Diesel |  |  |  |
-| 15 | `ScenarioLabel` | TEXT | — | N | Rótulo do cenário de combustível (o mesmo de `X19`, quando existe); vazio = não é cenário |  |  |  |
+| 15 | `ScenarioLabel` | TEXT | — | N | Rótulo do cenário de combustível (o mesmo de `X19`, quando existe); vazio = não é cenário. Nas telas, o teor final do rótulo de uma mistura acompanha o parâmetro (`Gasoline E30` com `X20` = 0,27 aparece como `Gasoline E27`); a correspondência com `X19` ignora o teor |  |  |  |
 | 16 | `SourceCells` | TEXT | — | N | Células da planilha que o registro reproduz |  |  |  |
 | 17 | `NotesVF` | TEXT | — | N | Observações |  |  |  |
 

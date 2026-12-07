@@ -149,11 +149,6 @@ NEW_PARAMS = [
      0.7418159050858829, None,
      "Control Panel Z30 (valor calculado gravado); X30 e calculado e nao aceita valor do "
      "usuario, por isso o UF informado tem parametro proprio"),
-    ("LPS_METHOD", "PET", "Aplicativo (B4)", "E",
-     "HEV and PHEV engine efficiency (FromLPS = ICEV x LPS factors, or Separate values)",
-     "FromLPS, Separate", None, "FromLPS",
-     "Control Panel Z37 = Z35 x Z36 e Z39 = Z37 x Z38 (idem Z42, Z44, Z47, Z49); decisao "
-     "do autor de 06/12/2026 (B4, D7)"),
     ("DDP_MAXKM", "UPP", "14 UPP I6:I705", "E", "Daily distance profile: largest daily trip (km)",
      "km", 700.0, None, "14 UPP_Daily Driving Profile, I6:I705 (1 a 700 km)"),
 ]

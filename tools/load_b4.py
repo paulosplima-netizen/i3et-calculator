@@ -24,6 +24,9 @@ from core import schema  # noqa: E402
 from load_fase_a import CSV_DIR, CSV_DIR_B, DB, _read  # noqa: E402
 
 P30_FILE = "P30_ControlParam.uso.csv"
+#: parametros do B4 retirados depois de publicados na base de teste (LPS_METHOD: decisao do
+#: autor de 07/12/2026; as eficiencias do HEV e do PHEV sao sempre ICEV x fatores LPS)
+RETIRED = ("LPS_METHOD",)
 
 
 def load(conn: sqlite3.Connection) -> dict[str, int]:
@@ -41,6 +44,7 @@ def load(conn: sqlite3.Connection) -> dict[str, int]:
     conn.executemany(f"INSERT OR REPLACE INTO P30_ControlParam ({', '.join(cab)}) "
                      f"VALUES ({', '.join('?' * len(cab))})", linhas)
     feito["P30_ControlParam (M4)"] = len(linhas)
+    conn.executemany("DELETE FROM P30_ControlParam WHERE IDCP = ?", [(i,) for i in RETIRED])
     # LB3
     conn.execute("PRAGMA defer_foreign_keys = ON")
     for tabela in reversed(schema.PARAM_TABLES_014):

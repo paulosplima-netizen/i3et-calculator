@@ -8,11 +8,30 @@ each year, the replacements in the year they happen and the end of life in the l
 
 from __future__ import annotations
 
+import altair as alt
 import pandas as pd
 import streamlit as st
 
 from core import use_phase as up
 from ui import flow, navigation, use
+
+
+
+def cumulative_chart(cc: pd.DataFrame) -> alt.Chart:
+    """Como o gráfico 'GHG cumulative emissions per year' do Control Panel: uma série por
+    motorização, linha tracejada e um ponto por ano."""
+    base = alt.Chart(cc).encode(
+        x=alt.X("Year:Q", title="Year", axis=alt.Axis(tickMinStep=1, format="d")),
+        y=alt.Y("CumulativeKg:Q", title="Cumulative GHG (kg CO₂e/vehicle)",
+                axis=alt.Axis(format=",.0f")),
+        color=alt.Color("Vehicle:N", title=None, legend=alt.Legend(orient="bottom")),
+        tooltip=[alt.Tooltip("Vehicle:N"), alt.Tooltip("Year:Q"),
+                 alt.Tooltip("Km:Q", title="Cumulative km", format=",.0f"),
+                 alt.Tooltip("CumulativeKg:Q", title="kg CO₂e", format=",.1f")])
+    return (base.mark_line(strokeDash=[5, 4], strokeWidth=1.5)
+            + base.mark_point(filled=True, size=55)).properties(
+        height=340, title="GHG cumulative emissions per year")
+
 
 ctx = flow.begin("Use phase and life cycle")
 with flow.connect(ctx.path) as conn:
@@ -23,7 +42,7 @@ with flow.connect(ctx.path) as conn:
     fmt = flow.display_format(conn)
     casos = use.cases(conn, ida)
     casos["Vehicle"] = casos["CaseKey"] + " " + casos["Powertrain"]
-    nomes = use.fuel_names(conn)
+    nomes = use.fuel_names(conn, rid)
     c23 = pd.read_sql_query("SELECT * FROM C23_UtilityFactor WHERE RunID = ?", conn,
                             params=(rid,))
     lc = pd.read_sql_query("SELECT * FROM C26_CradleToGrave WHERE RunID = ?", conn,
@@ -110,8 +129,7 @@ with tab_f:
 
 with tab_c:
     cc = cum[cum["IDVF"] == fuel]
-    piv = cc.pivot_table(index="Km", columns="Vehicle", values="CumulativeKg")
-    st.line_chart(piv, height=300)
+    st.altair_chart(cumulative_chart(cc), use_container_width=True)
     curvas = {pt: g.sort_values("Year")[["Year", "Km", "CumulativeKg"]].to_dict("records")
               for pt, g in cc.groupby("Vehicle")}
     x = pd.DataFrame(up.crossings(curvas))
@@ -121,8 +139,11 @@ with tab_c:
                  fmt, {"Km": "Crossing (km)", "Year": "Crossing (year)"})
     else:
         st.caption("No crossing between the curves over the vehicle life.")
-    st.caption("Year 0 is initial production; replacements enter in the year of their "
-               "kilometre (T16); end of life enters in the last year.")
+    st.caption("Each point is the cumulative total at the end of a year (year 0 = initial "
+               "production). Replacements (T16) and end of life (T17) are one-off emissions: "
+               "they enter in the year of their kilometre and in the last year, respectively. "
+               "The dashed line only joins the yearly points; the emissions do not accrue "
+               "evenly between them.")
 
 with tab_b:
     st.markdown(

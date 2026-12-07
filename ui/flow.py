@@ -131,6 +131,13 @@ def summary_phrase(conn: sqlite3.Connection, ida: int) -> str:
         "FROM D06_Analysis a LEFT JOIN P29_VehicleCategory c ON c.IDVC = a.IDVC "
         "WHERE a.IDA = ?", (ida,)).fetchone()
     mode, cat, fuel, norm, efv, eco = row
+    # o combustivel adotado e o parametro X19 (T03 ou T04); analises antigas guardam em D06
+    # um rotulo livre ('E27'), que da lugar ao valor do parametro
+    x19 = conn.execute("SELECT ValueText FROM D08_ControlParamValue WHERE IDA = ? AND "
+                       "IDCP = 'X19' LIMIT 1", (ida,)).fetchone() or conn.execute(
+        "SELECT DefaultText FROM P30_ControlParam WHERE IDCP = 'X19'").fetchone()
+    if x19 and x19[0]:
+        fuel = x19[0]
     head = cat if mode == "EC" else "Free choice"
     return (f"{head} - {fuel} & Electricity - {norm} - {efv} "
             f"(SPHEV : {'Eco' if eco else 'Standard'})")
@@ -160,3 +167,35 @@ def runs(conn: sqlite3.Connection, ida: int | None = None) -> list[dict]:
 def display_format(conn: sqlite3.Connection) -> formatting.Format:
     """The project's number format (T47), or the default if none was saved."""
     return formatting.load(conn)[0]
+
+
+def freeze_and_run(conn: sqlite3.Connection, ctx: Context, ida: int, *,
+                   key: str = "freeze_run") -> str | None:
+    """Botão "Freeze and run" (T41 e T03): a mesma validação da T41 decide se a rodada pode
+    ser congelada. Com problema, lista-os e não executa. Devolve o RunID criado."""
+    from core import __version__, run
+    from ui import navigation
+
+    problems = run.precheck(conn, ida)
+    if problems:
+        st.error(f"{len(problems)} problem(s) block the run.")
+        for p in problems:
+            st.write(f"- {p}")
+    pend = conn.execute("SELECT COUNT(*) FROM D07_AnalysisVehicle WHERE IDA=? AND "
+                        "SizingOrigin='Pending'", (ida,)).fetchone()[0]
+    if pend:
+        st.warning(f"{pend} case(s) are Pending (no manufacturer data): they are not calculated.")
+    if not st.button("Freeze and run", type="primary", key=key,
+                     disabled=bool(problems) or not ctx.can_edit):
+        return None
+    wb = conn.execute("SELECT Value FROM M00_BaseInfo WHERE Key='FaseAWorkbook'").fetchone()
+    rid = run.freeze(conn, ida, calculator_version=__version__,
+                     reference_workbook=wb[0] if wb else "",
+                     project_name=ctx.ident["ProjectName"])
+    conn.commit()
+    with st.spinner("Calculating…"):
+        run.execute(conn, ctx.path, rid)
+    st.session_state["run_id"] = rid
+    st.success(f"Run `{rid}` frozen and calculated.")
+    navigation.link("T05")
+    return rid

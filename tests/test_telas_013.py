@@ -58,8 +58,17 @@ def test_t44_varredura_curta(projeto):  # noqa: F811
 
 
 
+def exibido(df_el):
+    """Valores exibidos (texto) de um st.dataframe formatado pela T47."""
+    import pyarrow as pa
+    return pa.ipc.open_stream(df_el.proto.styler.display_values).read_all().to_pandas()
+
+
 def test_t25_casas_do_formato(projeto):  # noqa: F811
-    """T25 segue o formato do projeto (T47): massa e potência com 1 casa no padrão."""
+    """T25 segue o formato do projeto (T47): massa e potência com 1 casa e separador de
+    milhares no padrão."""
     at = _abrir("T25_Equalization", projeto)
-    cfg = at.dataframe[0].proto.columns
-    assert "Operating mass (kg)" in cfg and '"%.1f"' in cfg
+    tab = exibido(at.dataframe[0])
+    massa = list(tab["Operating mass (kg)"])
+    assert all(m.count(".") == 1 and len(m.split(".")[1]) == 1 for m in massa)
+    assert any("," in m for m in massa)                 # 1,219.0

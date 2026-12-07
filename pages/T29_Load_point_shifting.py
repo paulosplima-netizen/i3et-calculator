@@ -1,13 +1,14 @@
 """T29 · Load point shifting — combustion-engine efficiency of ICEV, HEV and PHEV.
 
-Three engine families (flex compact below CPV35 litres, flex, diesel). With LPS_METHOD =
-FromLPS (rule I77), HEV = ICEV × LPS (ICEV → HEV) and PHEV = HEV × LPS (HEV → PHEV); with
-Separate, the three efficiencies are entered. The equivalent BSFC is a scalar conversion,
-not an engine map: 3600 ÷ (efficiency × lower heating value in MJ/kg).
+Three engine families (flex compact below CPV35 litres, flex, diesel). As in the Control
+Panel (rule I77), HEV = ICEV × LPS (ICEV → HEV) and PHEV = HEV × LPS (HEV → PHEV): only the
+ICEV efficiency and the two LPS factors are entered. The equivalent BSFC is a scalar
+conversion, not an engine map: 3600 ÷ (efficiency × lower heating value in MJ/kg).
 """
 
 from __future__ import annotations
 
+import os
 import sqlite3
 
 import pandas as pd
@@ -31,8 +32,19 @@ try:
 finally:
     conn.close()
 
-st.caption(f"LPS_METHOD = **{p.text('LPS_METHOD', 'Separate')}** · engine displacement "
-           f"threshold CPV35 = {p('CPV35'):.2f} L. Values are edited on T04.")
+FIGURA = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "ui",
+                      "assets", "bsfc_lps.png")
+with st.expander("What load point shifting means", expanded=True):
+    st.image(FIGURA, use_container_width=True)
+    st.caption("A conventional engine follows the wheel demand and spends much of the cycle "
+               "at low load, far from its most efficient region. In a hybrid, the electric "
+               "machine and the battery shift the engine's operating point towards higher "
+               "load and lower BSFC: the surplus charges the battery, or the electric motor "
+               "supplies part of the power. The calculator represents this gain with the LPS "
+               "factors below (efficiency × factor), not with an engine map.")
+st.caption(f"HEV = ICEV × LPS (ICEV→HEV); PHEV = HEV × LPS (HEV→PHEV) · engine displacement "
+           f"threshold CPV35 = {p('CPV35'):.2f} L. The ICEV efficiencies and the LPS factors "
+           "are edited on T04; the HEV and PHEV efficiencies follow them.")
 linhas = []
 for nome, ice, lps1, hev, lps2, phev, fam in FAMILIAS:
     disp = 1.0 if "Compact" in nome else 2.0

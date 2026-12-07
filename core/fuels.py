@@ -10,6 +10,7 @@ Blocos:
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 
 # --------------------------------------------------------------------------
@@ -29,9 +30,31 @@ def scenarios(rules: dict[str, dict]) -> list[str]:
     return [k for k, r in rules.items() if r["ScenarioLabel"]]
 
 
+def _stem(label: str) -> str:
+    """Rótulo sem o teor final ('Gasoline E30' -> 'Gasoline E'; 'Gasoline A' fica igual)."""
+    return re.sub(r"(?<=[A-Z])\d+$", "", (label or "").strip())
+
+
 def scenario_of(rules: dict[str, dict], label: str) -> str:
-    """O cenário cujo rótulo é o combustível da análise (X19); E100 se não houver."""
-    return next((k for k, r in rules.items() if r["ScenarioLabel"] == label), "E100")
+    """O cenário cujo rótulo é o combustível da análise (X19); E100 se não houver. Compara
+    sem o teor, porque o rótulo acompanha o teor da mistura (X20, X21, X22)."""
+    return next((k for k, r in rules.items()
+                 if r["ScenarioLabel"] and _stem(r["ScenarioLabel"]) == _stem(label)), "E100")
+
+
+def scenario_label(rule: dict, share: float | None) -> str:
+    """Rótulo do cenário com o teor atual da mistura: 'Gasoline E30' com X20 = 0,27 vira
+    'Gasoline E27'. Componentes puros e E100 ficam como estão."""
+    lab = rule["ScenarioLabel"] or rule["DsVF"]
+    if rule["Role"] != "Blend" or share is None or not re.search(r"[A-Z]\d+$", lab):
+        return lab
+    return f"{_stem(lab)}{round(share * 100, 6):g}"
+
+
+def labels(rules: dict[str, dict], p) -> dict[str, str]:
+    """{IDVF: rótulo} com o teor das misturas nos valores `p`."""
+    props = properties(rules, p)
+    return {k: scenario_label(r, props[k].share) for k, r in rules.items()}
 
 
 # --------------------------------------------------------------------------
