@@ -34,7 +34,7 @@ OUT = os.path.join(ROOT, "docs", "13-inventario-de-tabelas.md")
 DOCS = ["02-dicionario-de-dados.md", "07-dicionario-de-dados-fase-a.md",
         "09-dicionario-de-dados-b1.md", "11-dicionario-de-dados-b2.md",
         "15-dicionario-de-dados-b3.md", "17-dicionario-de-dados-b4.md",
-        "19-dicionario-de-dados-b5.md"]
+        "19-dicionario-de-dados-b5.md", "21-dicionario-de-dados-b6.md"]
 
 
 # ---------------------------------------------------------------- IV1 esquema por versão
@@ -57,7 +57,7 @@ def build_schema():
     snap = {t: set(cols(t)) for t in tabs()}
     for v, f in (("0.10", schema.apply_010), ("0.11", schema.apply_011), ("0.12", schema.apply_012),
                  ("0.13", schema.apply_013), ("0.14", schema.apply_014),
-                 ("0.15", schema.apply_015)):
+                 ("0.15", schema.apply_015), ("0.16", schema.apply_016)):
         f(c)
         for t in tabs():
             if t not in ver:

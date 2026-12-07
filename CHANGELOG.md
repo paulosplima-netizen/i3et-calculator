@@ -1,5 +1,9 @@
 # Changelog
 
+## Em andamento - Bloco B6 (custo de ciclo de vida, module M6)
+
+- **B6, passos 1 e 2: especificação, base e esquema (07/12/2026).** Referência: `LCA_LV_i3ET_20261207.xlsx`, com o M6 corrigido pelo autor (fator Brasil/EUA, abatimento, subsídio, licença, preço da energia, Tabela Price e carbono da fabricação; `docs/21`, seção 3). Decisões do autor: emissões da manutenção corretiva como opção desligada (`CM_EMISSIONS`, `CM_SERVICE_FACTOR`); carbono do ciclo de vida por evento (`LCC_CARBON_TIMING`); abatimento com comparador escolhível e sem a parcela de carbono por padrão; paridade energética com preço próprio opcional; custo para os 5 combustíveis; horizonte = vida em anos, de 5 a 25 (regra I85); fluxo de caixa anual; exibição em R$. Esquema 0.16 (S26 a S28): `P45_CostGroup`, `P46_CostRule`, `C29` a `C31`; 17 parâmetros novos em `P30`; `X121` (preço do carbono) passa a aceitar valor do usuário. Carga: `tools/load_b6.py`. Gabarito: `tools/extract_b6_reference.py` → `tests/fixtures/b6_reference.json`. `ParamBaseHash` `8afc1d63…` → `d9b3fdcd…` (nenhum resultado muda). Ainda sem núcleo nem telas.
+
 ## 0.15.0 - Bloco B5 (lightweighting, module M5) — 07/12/2026
 
 DOI: [10.5281/zenodo.24945954](https://doi.org/10.5281/zenodo.24945954)

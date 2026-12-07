@@ -89,7 +89,8 @@ def load_new_tables(conn) -> dict[str, int]:
     """Tabelas da 0.10 (CSV em fase_a) e do B1 (0.11; CSV em fase_b)."""
     for tabela in reversed(schema.PARAM_TABLES_010 + schema.PARAM_TABLES_011
                            + schema.PARAM_TABLES_012 + schema.PARAM_TABLES_013
-                           + schema.PARAM_TABLES_014 + schema.PARAM_TABLES_015):
+                           + schema.PARAM_TABLES_014 + schema.PARAM_TABLES_015
+                           + schema.PARAM_TABLES_016):
         conn.execute(f"DELETE FROM {tabela}")
     feito = {}
     for tabela, pasta in ([(t, CSV_DIR) for t in schema.PARAM_TABLES_010]
@@ -97,7 +98,8 @@ def load_new_tables(conn) -> dict[str, int]:
                                             + schema.PARAM_TABLES_012
                                             + schema.PARAM_TABLES_013
                                             + schema.PARAM_TABLES_014
-                                            + schema.PARAM_TABLES_015]):
+                                            + schema.PARAM_TABLES_015
+                                            + schema.PARAM_TABLES_016]):
         feito[tabela] = 0
         if not os.path.isdir(pasta):
             continue
@@ -164,7 +166,7 @@ def reset_010(conn) -> list[str]:
     conn.execute("DROP VIEW IF EXISTS R46_RunComparison")
     b1 = [t for t in reversed(schema.TABLES_011 + schema.TABLES_012
                                        + schema.TABLES_013 + schema.TABLES_014
-                                       + schema.TABLES_015)
+                                       + schema.TABLES_015 + schema.TABLES_016)
           if t in presentes]
     for tabela in b1:
         conn.execute(f"DROP TABLE {tabela}")

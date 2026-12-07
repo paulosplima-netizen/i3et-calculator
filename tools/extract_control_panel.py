@@ -42,7 +42,7 @@ FUEL_IN_LABEL = [("ethanol E100", "Ethanol E100"), ("gasoline E30", "Gasoline E3
 #: autor de 07/12/2026): a chave da redução de massa (Z130 = Z9, que vira D06.LightweightingOn),
 #: os teores de alumínio em chapa e extrudado (Z133 = 2·Z134, Z134 = AF131/3) e os custos do
 #: alumínio (Z124, Z125). O valor da fórmula fica como padrão.
-APP_EDITABLE = {"X124", "X125", "X130", "X133", "X134"}
+APP_EDITABLE = {"X121", "X124", "X125", "X130", "X133", "X134"}
 
 P30_COLS = ["IDCP", "Cell", "Section", "Level", "DsCP", "utCP", "IsCalculated",
             "DefaultValue", "DefaultText", "BasicValue", "BasicCell", "MinValue",

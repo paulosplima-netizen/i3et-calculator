@@ -500,6 +500,7 @@ def create_schema(conn: sqlite3.Connection, *, with_calc: bool = True) -> None:
         apply_013(conn)
         apply_014(conn)
         apply_015(conn)
+        apply_016(conn)
     conn.commit()
 
 
@@ -520,7 +521,7 @@ def create_schema(conn: sqlite3.Connection, *, with_calc: bool = True) -> None:
 # mesmos blocos a um banco vazio e a um projeto da 0.9.0 ja preenchido.
 
 #: Versao do esquema do arquivo de projeto, gravada em M03_Project.
-SCHEMA_VERSION = "0.15"
+SCHEMA_VERSION = "0.16"
 
 # --------------------------------------------------------------------------
 # BLOCO S5 -- Parametros da Fase A (P26 a P30, P35, P36, P49 a P55)
@@ -1002,6 +1003,7 @@ def migrate(conn: sqlite3.Connection, *, project_name: str | None = None,
     feito.extend(apply_013(conn))
     feito.extend(apply_014(conn))
     feito.extend(apply_015(conn))
+    feito.extend(apply_016(conn))
 
     if project_name is not None:
         if conn.execute("SELECT COUNT(*) FROM M03_Project").fetchone()[0] == 0:
@@ -2229,6 +2231,142 @@ def apply_015(conn: sqlite3.Connection) -> list[str]:
     return [f"criada {n}" for n in TABLES_015 if n not in antes]
 
 
+# ==========================================================================
+# SCHEMA 0.16 -- B6: custo de ciclo de vida (M6)
+#   S26 parametros: grupos de custo do preco do veiculo (P45, M6 linhas 153 a 158 e
+#       230 a 234) e regras de custo por motorizacao (P46, as colunas G:L de M6
+#       G188:L242 que a planilha digita). Os demais parametros do M6 sao linhas de P30
+#       (secao AUC; as novas em data/csv/fase_a/P30_ControlParam.custo.csv).
+#   S27 resultados por rodada: preco do veiculo (C29), fluxo de caixa anual por
+#       combustivel (C30) e custo de ciclo de vida e abatimento (C31).
+#   S28 apply_016. A tabela R52 do plano nao e criada: como R47 a R51, o resultado e
+#       lido das tabelas C (telas, relatorio e exportacao).
+#   Referencia: LCA_LV_i3ET_20261207.xlsx (M6 corrigido pelo autor em 07/12/2026).
+# ==========================================================================
+
+# --------------------------------------------------------------------------
+# BLOCO S26 -- Parametros do B6
+# --------------------------------------------------------------------------
+DDL_PARAMS_016 = """
+CREATE TABLE IF NOT EXISTS P45_CostGroup (
+  IDCG         TEXT PRIMARY KEY,
+  SeqCG        INTEGER NOT NULL,
+  DsCG         TEXT NOT NULL,
+  MassGroups   TEXT,
+  Basis        TEXT NOT NULL CHECK (Basis IN ('kg','kWh')),
+  CostIDCP     TEXT REFERENCES P30_ControlParam(IDCP),
+  UsesLW       INTEGER NOT NULL DEFAULT 0 CHECK (UsesLW IN (0,1)),
+  SourceCells  TEXT,
+  NotesCG      TEXT,
+  CHECK ((Basis = 'kg') = (MassGroups IS NOT NULL)),
+  CHECK (Basis = 'kWh' OR CostIDCP IS NOT NULL)
+);
+
+CREATE TABLE IF NOT EXISTS P46_CostRule (
+  IDVPT              TEXT PRIMARY KEY REFERENCES P12_Powertrain(IDVPT),
+  SeqCR              INTEGER NOT NULL,
+  DepFirstIDCP       TEXT NOT NULL REFERENCES P30_ControlParam(IDCP),
+  DepRateIDCP        TEXT NOT NULL REFERENCES P30_ControlParam(IDCP),
+  MaintRatioIDCP     TEXT REFERENCES P30_ControlParam(IDCP),
+  BatteryPriceIDCP   TEXT REFERENCES P30_ControlParam(IDCP),
+  ElecHomeIDCP       TEXT REFERENCES P30_ControlParam(IDCP),
+  ElecCompanyIDCP    TEXT REFERENCES P30_ControlParam(IDCP),
+  HomeChargerIDCP    TEXT REFERENCES P30_ControlParam(IDCP),
+  PublicChargerIDCP  TEXT REFERENCES P30_ControlParam(IDCP),
+  SubsidyIDCP        TEXT NOT NULL REFERENCES P30_ControlParam(IDCP),
+  ReplaceBattery     INTEGER NOT NULL CHECK (ReplaceBattery IN (0,1)),
+  SourceCells        TEXT,
+  NotesCR            TEXT,
+  CHECK ((ElecHomeIDCP IS NULL) = (ElecCompanyIDCP IS NULL))
+);
+"""
+
+# --------------------------------------------------------------------------
+# BLOCO S27 -- Resultados do B6 por rodada
+# --------------------------------------------------------------------------
+DDL_CALC_016 = """
+CREATE TABLE IF NOT EXISTS C29_VehiclePrice (
+  RunID          TEXT    NOT NULL REFERENCES D09_Run(RunID),
+  IDA            INTEGER NOT NULL,
+  IDCase         INTEGER NOT NULL,
+  IDCG           TEXT    NOT NULL,
+  Quantity       REAL    NOT NULL,
+  UnitCostUSD    REAL    NOT NULL,
+  PriceFactor    REAL    NOT NULL,
+  CostUSD        REAL    NOT NULL,
+  PRIMARY KEY (RunID, IDCase, IDCG)
+);
+
+CREATE TABLE IF NOT EXISTS C30_CostCashFlow (
+  RunID          TEXT    NOT NULL REFERENCES D09_Run(RunID),
+  IDA            INTEGER NOT NULL,
+  IDCase         INTEGER NOT NULL,
+  IDVF           TEXT    NOT NULL,
+  Year           INTEGER NOT NULL,
+  Km             REAL    NOT NULL,
+  ResidualUSD    REAL    NOT NULL,
+  PurchaseUSD    REAL    NOT NULL,
+  LoanUSD        REAL    NOT NULL,
+  FuelUSD        REAL    NOT NULL,
+  ElectricityUSD REAL    NOT NULL,
+  InsuranceUSD   REAL    NOT NULL,
+  MaintenanceUSD REAL    NOT NULL,
+  TaxesUSD       REAL    NOT NULL,
+  ChargersUSD    REAL    NOT NULL,
+  CarbonUSD      REAL    NOT NULL,
+  TotalUSD       REAL    NOT NULL,
+  GHGKg          REAL    NOT NULL,
+  PRIMARY KEY (RunID, IDCase, IDVF, Year)
+);
+
+CREATE TABLE IF NOT EXISTS C31_LifeCycleCost (
+  RunID              TEXT    NOT NULL REFERENCES D09_Run(RunID),
+  IDA                INTEGER NOT NULL,
+  IDCase             INTEGER NOT NULL,
+  IDVF               TEXT    NOT NULL,
+  IsAnalysisFuel     INTEGER NOT NULL CHECK (IsAnalysisFuel IN (0,1)),
+  Years              INTEGER NOT NULL,
+  PriceUSD           REAL    NOT NULL,
+  PVKm               REAL    NOT NULL,
+  PurchasePV         REAL    NOT NULL,
+  LoanPV             REAL    NOT NULL,
+  EnergyPV           REAL    NOT NULL,
+  InsurancePV        REAL    NOT NULL,
+  MaintenancePV      REAL    NOT NULL,
+  TaxesPV            REAL    NOT NULL,
+  ChargersPV         REAL    NOT NULL,
+  CarbonPV           REAL    NOT NULL,
+  LCCUSD             REAL    NOT NULL,
+  LCCUSDkm           REAL    NOT NULL,
+  GHGgkm             REAL    NOT NULL,
+  BaseIDCase         INTEGER,
+  AbatementUSDt      REAL,
+  AbatementCarbonUSDt REAL,
+  AbatementFlag      TEXT CHECK (AbatementFlag IS NULL OR AbatementFlag IN
+                                 ('Base','EmitsMore','DoubleGain','Unstable','Ok')),
+  PRIMARY KEY (RunID, IDCase, IDVF)
+);
+"""
+
+#: Tabelas de parametros do B6, pais primeiro (entram no ParamBaseHash).
+PARAM_TABLES_016 = ["P45_CostGroup", "P46_CostRule"]
+#: Tabelas de resultado do B6.
+CALC_TABLES_016 = ["C29_VehiclePrice", "C30_CostCashFlow", "C31_LifeCycleCost"]
+#: Tudo o que a 0.16 cria.
+TABLES_016 = PARAM_TABLES_016 + CALC_TABLES_016
+
+
+# --------------------------------------------------------------------------
+# BLOCO S28 -- apply_016
+# --------------------------------------------------------------------------
+def apply_016(conn: sqlite3.Connection) -> list[str]:
+    """Cria as tabelas do B6 (S26, S27). Nao altera dados; pode ser repetido."""
+    antes = table_names(conn)
+    conn.executescript(DDL_PARAMS_016)
+    conn.executescript(DDL_CALC_016)
+    return [f"criada {n}" for n in TABLES_016 if n not in antes]
+
+
 # --------------------------------------------------------------------------
 # BLOCO S9 -- Impressao digital da base (ParamBaseHash)
 #   O que faz : calcula o SHA-256 do conteudo das tabelas de parametros. E a
@@ -2245,7 +2383,8 @@ def param_base_hash(conn: sqlite3.Connection) -> str:
     presentes = table_names(conn)
     h = hashlib.sha256()
     for tabela in (PARAM_TABLES + PARAM_TABLES_010 + PARAM_TABLES_011 + PARAM_TABLES_012
-                   + PARAM_TABLES_013 + PARAM_TABLES_014 + PARAM_TABLES_015):
+                   + PARAM_TABLES_013 + PARAM_TABLES_014 + PARAM_TABLES_015
+                   + PARAM_TABLES_016):
         if tabela not in presentes or tabela in EDITORIAL_TABLES:
             continue
         h.update(tabela.encode("utf-8"))

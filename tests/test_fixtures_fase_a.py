@@ -156,11 +156,11 @@ def test_categorias(conn):
 
 def test_catalogo_de_parametros_do_painel(conn):
     assert dict(conn.execute("SELECT Level, COUNT(*) FROM P30_ControlParam GROUP BY 1")) \
-        == {"B": 12, "E": 126, "X": 92}       # 0.13: +20 do M3; 0.14: +4 do M4; 0.15: +1 do M5
-    # B5: X124, X125, X130, X133 e X134 deixam de ser calculados (66 -> 61)
-    assert um(conn, "SELECT COUNT(*) FROM P30_ControlParam WHERE IsCalculated = 1") == 61
+        == {"B": 12, "E": 143, "X": 92}       # 0.13: +20 do M3; 0.14: +4; 0.15: +1; 0.16: +17 do M6
+    # B5: X124, X125, X130, X133 e X134 deixam de ser calculados (66 -> 61); B6: X121 (-> 60)
+    assert um(conn, "SELECT COUNT(*) FROM P30_ControlParam WHERE IsCalculated = 1") == 60
     assert dict(conn.execute("SELECT Section, COUNT(*) FROM P30_ControlParam GROUP BY 1")) \
-        == {"AUC": 67, "PET": 69, "UPP": 31, "MEF": 22, "FEF": 19, "LWP": 16, "LMP": 6}
+        == {"AUC": 82, "PET": 69, "UPP": 31, "MEF": 22, "FEF": 19, "LWP": 16, "LMP": 8}
     assert um(conn, "SELECT COUNT(*) FROM P30_ControlParam WHERE UsedByModule IS NULL") == 0
 
 

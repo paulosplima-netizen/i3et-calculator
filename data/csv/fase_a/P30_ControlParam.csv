@@ -96,7 +96,7 @@ X117;Z117;AUC;E;Large SUV Price Factor (Brazil/USA);ICEV-A31;0;1;;;;0.8;1.293239
 X118;Z118;AUC;E;PUT Price Factor (Brazil/USA);ICEV-A41;0;1.63;;;;0.8;1.6539992124809149;2;;;Ford Ranger;M6
 X119;Z119;AUC;E;Pickup Price Factor (Brazil/USA);ICEV-A51;0;1.1564;;;;0.8;1.1;2;;;Fiat Strada;M6
 X120;Z120;AUC;E;Energy Price;US$/MJ;0;0.035;;;;0;0.035;0.2;;;;M6
-X121;Z121;AUC;E;Global Market Carbon Value;US$/t CO2e;1;100;;;;10;100;200;;;https://www.statista.com/statistics/1474898/global-average-carbon-prices/;M6
+X121;Z121;AUC;E;Global Market Carbon Value;US$/t CO2e;0;100;;;;10;100;200;;;https://www.statista.com/statistics/1474898/global-average-carbon-prices/;M6
 X122;Z122;AUC;E;Steel;US$/kg;0;0.65;;;;0.21666666666666667;0.65;1.3;;;;M6
 X123;Z123;AUC;E;High Strenght Low Alloy Steel;US$/kg;0;0.95;;;;0.31666666666666665;0.95;1.9;;;;M6
 X124;Z124;AUC;E;Aluminum Sheet (Automotive);US$/kg;0;3.201836065573769;;;;1.0666666666666667;3.2;6.4;;;;M6

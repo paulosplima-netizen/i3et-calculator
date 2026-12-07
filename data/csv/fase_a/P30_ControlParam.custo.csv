@@ -1,0 +1,18 @@
+﻿IDCP;Cell;Section;Level;DsCP;utCP;IsCalculated;DefaultValue;DefaultText;BasicValue;BasicCell;MinValue;MostFrequent;MaxValue;Distribution;StdDev;Reference;UsedByModule
+LCC_LICENSE;M6 G161;AUC;E;Annual vehicle license fee;R$/year;0;100;;;;0;100;;;;i3ET LCA_LV_i3ET_20261207.xlsx, M6 G161 = 100/F202 (constante na formula, em R$);M6
+LCC_CARBON_TIMING;Aplicativo (B6);AUC;E;When the valued carbon of the vehicle life enters the cash flow: ByEvent (production in year 0, replacements in their year, end of life in the last year) or AtPurchase (all in year 0, as the i3ET);ByEvent, AtPurchase;0;;ByEvent;;;;;;;;Decisao do autor de 07/12/2026 (B6, docs/21 secao 2 item 3), AtPurchase reproduz M6 R11 da planilha 20261207;M6
+LCC_SUBSIDY_ICEV;M6 G241;AUC;E;ICEV Government Subsidy;% MSRP;0;0;;;;0;0;1;;;i3ET LCA_LV_i3ET_20261207.xlsx, M6 G241 (digitado);M6
+LCC_SUBSIDY_HEV;M6 H241;AUC;E;HEV Government Subsidy;% MSRP;0;0;;;;0;0;1;;;i3ET LCA_LV_i3ET_20261207.xlsx, M6 H241 (digitado);M6
+LCC_SUBSIDY_SHEV;M6 I241;AUC;E;SHEV Government Subsidy;% MSRP;0;0;;;;0;0;1;;;i3ET LCA_LV_i3ET_20261207.xlsx, M6 I241 (digitado);M6
+LCC_SUBSIDY_PHEV;M6 J241;AUC;E;PHEV Government Subsidy;% MSRP;0;0;;;;0;0;1;;;i3ET LCA_LV_i3ET_20261207.xlsx, M6 J241 (digitado);M6
+LCC_SUBSIDY_SPHEV;M6 K241;AUC;E;SPHEV Government Subsidy;% MSRP;0;0;;;;0;0;1;;;i3ET LCA_LV_i3ET_20261207.xlsx, M6 K241 (digitado);M6
+LCC_PHEV_HOME;M6 J235;AUC;E;PHEV and SPHEV Electricity from Home;% consumed electricity;0;1;;;;0;1;1;;;i3ET LCA_LV_i3ET_20261207.xlsx, M6 J235 e K235 (digitados);M6
+LCC_PHEV_COMPANY;M6 J236;AUC;E;PHEV and SPHEV Electricity from Companies;% consumed electricity;0;0;;;;0;0;1;;;i3ET LCA_LV_i3ET_20261207.xlsx, M6 J236 e K236 (digitados), o eletroposto e o restante;M6
+LCC_PRICE_E100;Aplicativo (B6);AUC;E;Own price of hydrated ethanol E100 (0 = energy parity with the Energy Price);R$/liter;0;0;;;;0;0;;;;Decisao do autor de 07/12/2026 (B6, docs/21 secao 2 item 5): padrao paridade energetica (M6 G164);M6
+LCC_PRICE_GASC;Aplicativo (B6);AUC;E;Own price of gasoline C (0 = energy parity with the Energy Price);R$/liter;0;0;;;;0;0;;;;Decisao do autor de 07/12/2026 (B6): padrao paridade energetica (M6 G165);M6
+LCC_PRICE_GASA;Aplicativo (B6);AUC;E;Own price of gasoline A (0 = energy parity with the Energy Price);R$/liter;0;0;;;;0;0;;;;Decisao do autor de 07/12/2026 (B6): padrao paridade energetica;M6
+LCC_PRICE_DSLB;Aplicativo (B6);AUC;E;Own price of diesel B (0 = energy parity with the Energy Price);R$/liter;0;0;;;;0;0;;;;Decisao do autor de 07/12/2026 (B6): padrao paridade energetica (M6 G166);M6
+LCC_PRICE_VMB;Aplicativo (B6);AUC;E;Own price of vehicular methane blend (0 = energy parity with the Energy Price);R$/Nm3;0;0;;;;0;0;;;;Decisao do autor de 07/12/2026 (B6): padrao paridade energetica;M6
+LCC_PRICE_ELEC;Aplicativo (B6);AUC;E;Own price of home electricity (0 = energy parity with the Energy Price), companies and electrostations keep their factors;R$/kWh;0;0;;;;0;0;;;;Decisao do autor de 07/12/2026 (B6): padrao paridade energetica (M6 G167);M6
+CM_EMISSIONS;Aplicativo (B6);LMP;E;Corrective maintenance emissions: No (as the i3ET) or Yes (yearly maintenance rate of the M6 x production footprint without the traction battery x service factor);No, Yes;0;;No;;;;;;;;Decisao do autor de 07/12/2026 (B6, docs/21 secao 2 item 2): extensao do aplicativo, desligada por padrao;M1M2
+CM_SERVICE_FACTOR;Aplicativo (B6);LMP;E;Corrective maintenance emissions: factor for extra services and transport;-;0;1;;;;1;1;2;;;Decisao do autor de 07/12/2026 (B6): padrao 1,0 ate haver referencia, separado do fator de reparo do custo (F167);M1M2

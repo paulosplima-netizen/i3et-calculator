@@ -1,0 +1,5 @@
+﻿IDCG;SeqCG;DsCG;MassGroups;Basis;CostIDCP;UsesLW;SourceCells;NotesCG
+BODY_CHASSIS;1;Body + Chassis;A,B;kg;X111;1;M6 G156, G230:L230, M230;Massa inclui o delta do M5, com a reducao ligada o custo por kg e o do M5 (K156, M5 AD14)
+POWERTRAIN;2;Powertrain + Transmission;D,E;kg;X112;0;M6 G157, G231:L231, M231;
+ELECTRIC;3;Electric Traction + Generator + Controller;C,F,G;kg;X113;0;M6 G158, G232:L232, M232;
+BATTERY;4;Traction battery;;kWh;;0;M6 G153:G155, G202:L202;Preco por kWh da motorizacao (P46.BatteryPriceIDCP), grupos H, Iaux, J e K nao entram no preco

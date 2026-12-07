@@ -1,6 +1,6 @@
 # Inventário de tabelas do aplicativo i3ET Calculator
 
-**Gerado por** `tools/doc_inventory.py` · **SCHEMA_VERSION no código** 0.15 · **código** a4034b5 2026-12-06 · **data** 2026-12-07
+**Gerado por** `tools/doc_inventory.py` · **SCHEMA_VERSION no código** 0.16 · **código** ab0171b 2026-12-07 · **data** 2026-12-07
 
 Este documento unifica os dicionários de dados por fase (`docs/02`, `docs/07`, `docs/09`, `docs/11` e `docs/15`). Não é escrito à mão: é gerado do esquema que o próprio aplicativo cria, por isso mostra a composição atual de cada tabela, com as colunas acrescentadas nas versões 0.10, 0.11 e 0.12. As regras e equações detalhadas continuam nos dicionários por fase e na especificação funcional. Refazer a cada versão publicada (§8.1 de `docs/04`).
 
@@ -20,7 +20,7 @@ Este documento unifica os dicionários de dados por fase (`docs/02`, `docs/07`, 
 
 Prefixos: **P** parâmetros da base de referência (imutável) · **D** dados do usuário no arquivo de projeto · **C** cálculo, derivado · **R** resultado · **M** metadados. Versões do esquema: 0.9 (setembro), 0.10 (Fase A), 0.11 (B1 e Painel de parâmetros), 0.12 (B2).
 
-## Índice — 128 tabelas, 1103 colunas
+## Índice — 133 tabelas, 1175 colunas
 
 | Tabela | Conteúdo | Desde | Colunas | Chave primária |
 |---|---|---|---|---|
@@ -66,6 +66,8 @@ Prefixos: **P** parâmetros da base de referência (imutável) · **D** dados do
 | [P41_VehicleFuel](#p41_vehiclefuel) |  | 0.14 | 17 | IDVF |
 | [P42_DailyDistanceCurve](#p42_dailydistancecurve) |  | 0.14 | 9 | IDProfile + Segment |
 | [P44_LightweightMaterial](#p44_lightweightmaterial) |  | 0.15 | 34 | IDLM |
+| [P45_CostGroup](#p45_costgroup) |  | 0.16 | 9 | IDCG |
+| [P46_CostRule](#p46_costrule) |  | 0.16 | 14 | IDVPT |
 | [P47_MarketSales](#p47_marketsales) | Licenciamentos por modelo e motorização (FENABRAVE) | 0.12 | 17 | IDMS |
 | [P48_MarketSalesEdition](#p48_marketsalesedition) | Edições (boletins) da FENABRAVE importadas | 0.12 | 14 | IDMSE |
 | [P49_DefaultRuleVersion](#p49_defaultruleversion) | Versões das regras de valor padrão | 0.10 | 4 | IDDRV |
@@ -144,6 +146,9 @@ Prefixos: **P** parâmetros da base de referência (imutável) · **D** dados do
 | [C26_CradleToGrave](#c26_cradletograve) |  | 0.14 | 15 | RunID + IDCase + IDVF |
 | [C27_CumulativeGHG](#c27_cumulativeghg) |  | 0.14 | 7 | RunID + IDCase + IDVF + Year |
 | [C28_LightweightingEffect](#c28_lightweightingeffect) |  | 0.15 | 12 | RunID + IDCase + IDM |
+| [C29_VehiclePrice](#c29_vehicleprice) |  | 0.16 | 8 | RunID + IDCase + IDCG |
+| [C30_CostCashFlow](#c30_costcashflow) |  | 0.16 | 18 | RunID + IDCase + IDVF + Year |
+| [C31_LifeCycleCost](#c31_lifecyclecost) |  | 0.16 | 23 | RunID + IDCase + IDVF |
 | [C34_MassValidation](#c34_massvalidation) | Validação de massa contra o fabricante (T38) | 0.11 | 18 | RunID + IDCase |
 | [C35_VehicleLifeStage](#c35_vehiclelifestage) | Vida do veículo por estágio (T18) | 0.11 | 10 | RunID + IDCase + Stage + SubStage |
 | [R45_PowertrainSummary](#r45_powertrainsummary) | Resultado da rodada por caso e indicador | 0.10 | 7 | RunID + CaseKey + IDInd |
@@ -330,7 +335,7 @@ Fatores de emissão por material e versão · desde 0.9 · chave primária: **ID
 
 Motorizações (ICEV, HEV, SHEV, PHEV, SPHEV, BEV, FCEV, MHEV) · desde 0.9 · chave primária: **IDVPT**
 
-Sua chave é usada em: D01_Vehicle, D07_AnalysisVehicle, D13_UserRecipe, D15_UserBatteryModel, P15_VehicleMaterialRecipe, P19_BatteryModel, P26_MarketVehicle, P35_VehicleParamDefaultRule, P40_PowertrainSystem, P53_CombinedPowerRule, P56_CombinedPowerFit, P58_GenericBatteryModel, P70_ReferenceSegment, R45_PowertrainSummary.
+Sua chave é usada em: D01_Vehicle, D07_AnalysisVehicle, D13_UserRecipe, D15_UserBatteryModel, P15_VehicleMaterialRecipe, P19_BatteryModel, P26_MarketVehicle, P35_VehicleParamDefaultRule, P40_PowertrainSystem, P46_CostRule, P53_CombinedPowerRule, P56_CombinedPowerFit, P58_GenericBatteryModel, P70_ReferenceSegment, R45_PowertrainSummary.
 
 | # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
 |---|---|---|---|---|---|---|---|---|
@@ -589,7 +594,7 @@ Sua chave é usada em: D06_Analysis, P70_ReferenceSegment.
 
 Catálogo de parâmetros do i3ET Control Panel (Basic, Expert, Expanded) · desde 0.10 · chave primária: **IDCP**
 
-Sua chave é usada em: D08_ControlParamValue, P39_TestNorm, P40_PowertrainSystem, P41_VehicleFuel, P58_GenericBatteryModel, P61_BRRouteFactor, P62_BRRouteShare, P64_ParamRevision, P67_ParamAlertParam, P69_ParamRangeAccept, P76_LightweightMaterialMap.
+Sua chave é usada em: D08_ControlParamValue, P39_TestNorm, P40_PowertrainSystem, P41_VehicleFuel, P45_CostGroup, P46_CostRule, P58_GenericBatteryModel, P61_BRRouteFactor, P62_BRRouteShare, P64_ParamRevision, P67_ParamAlertParam, P69_ParamRangeAccept, P76_LightweightMaterialMap.
 
 | # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
 |---|---|---|---|---|---|---|---|---|
@@ -777,7 +782,7 @@ Sua chave é usada em: C17_CycleStatistics, C18_TractiveEnergy, C19_EnergyIntens
 
  · desde 0.14 · chave primária: **IDVF**
 
-Sua chave é usada em: C24_UsePhaseEnergy, C25_UsePhaseGHG, C26_CradleToGrave, C27_CumulativeGHG, P75_FuelFactorReference.
+Sua chave é usada em: C24_UsePhaseEnergy, C25_UsePhaseGHG, C26_CradleToGrave, C27_CumulativeGHG, C30_CostCashFlow, C31_LifeCycleCost, P75_FuelFactorReference.
 
 | # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
 |---|---|---|---|---|---|---|---|---|
@@ -859,6 +864,45 @@ Sua chave é usada em: P76_LightweightMaterialMap.
 | 32 | `ValidationNotes` | TEXT | — | N | Notas da validação |  |  |  |
 | 33 | `RecommendedUse` | TEXT | — | N | Uso recomendado |  |  |  |
 | 34 | `SourceCells` | TEXT | — | N | Células da planilha |  |  |  |
+
+### P45_CostGroup
+
+ · desde 0.16 · chave primária: **IDCG**
+
+Sua chave é usada em: C29_VehiclePrice.
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDCG** | TEXT | PK | S | Código do grupo de custo (BODY_CHASSIS, POWERTRAIN, ELECTRIC, BATTERY) |  |  |  |
+| 2 | `SeqCG` | INTEGER | — | S | Ordem de exibição |  |  |  |
+| 3 | `DsCG` | TEXT | — | S | Nome do grupo, como na planilha |  |  |  |
+| 4 | `MassGroups` | TEXT | — | N | Grupos de massa do B1 somados no grupo, separados por vírgula (A,B; D,E; C,F,G); vazio na bateria |  |  |  |
+| 5 | `Basis` | TEXT | — | S | Base do custo: `kg` (massa) ou `kWh` (energia da bateria de tração) |  | 'kg', 'kWh' |  |
+| 6 | `CostIDCP` (P30_ControlParam) | TEXT | FK | N | Parâmetro do custo unitário (`X111` a `X113`); vazio na bateria, cujo preço por kWh vem de `P46.BatteryPriceIDCP` |  |  |  |
+| 7 | `UsesLW` | INTEGER | — | S | 1 = com a redução de massa ligada, a massa inclui o Δ do M5 e o custo por kg passa a ser o do B5 (`C28`) |  | 0, 1 |  |
+| 8 | `SourceCells` | TEXT | — | N | Células da planilha |  |  |  |
+| 9 | `NotesCG` | TEXT | — | N | Observações |  |  |  |
+
+### P46_CostRule
+
+ · desde 0.16 · chave primária: **IDVPT**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDVPT** (P12_Powertrain) | TEXT | PK · FK | S | Motorização |  |  |  |
+| 2 | `SeqCR` | INTEGER | — | S | Ordem, a dos blocos do M6 |  |  |  |
+| 3 | `DepFirstIDCP` (P30_ControlParam) | TEXT | FK | S | Depreciação do 1º ano (`F193`, `F195`, `F197`, `F199`) |  |  |  |
+| 4 | `DepRateIDCP` (P30_ControlParam) | TEXT | FK | S | Taxa anual de depreciação, geométrica (`F194`, `F196`, `F198`, `F200`) |  |  |  |
+| 5 | `MaintRatioIDCP` (P30_ControlParam) | TEXT | FK | N | Razão da manutenção em relação ao ICEV (`F202` a `F204`); vazio = 1 (o ICEV) |  |  |  |
+| 6 | `BatteryPriceIDCP` (P30_ControlParam) | TEXT | FK | N | Preço da bateria de tração por kWh (`X106`, `X108`, `X110`); vazio = sem bateria de tração |  |  |  |
+| 7 | `ElecHomeIDCP` (P30_ControlParam) | TEXT | FK | N | Parcela da eletricidade carregada em casa (`F185`; `LCC_PHEV_HOME`); vazio = não usa eletricidade da rede |  |  |  |
+| 8 | `ElecCompanyIDCP` (P30_ControlParam) | TEXT | FK | N | Parcela carregada em empresas; o eletroposto é o restante |  |  |  |
+| 9 | `HomeChargerIDCP` (P30_ControlParam) | TEXT | FK | N | Parâmetro "yes/no" dos carregadores domésticos (`F188`); vazio = não |  |  |  |
+| 10 | `PublicChargerIDCP` (P30_ControlParam) | TEXT | FK | N | Parâmetro "yes/no" dos carregadores públicos (`F189`); vazio = não |  |  |  |
+| 11 | `SubsidyIDCP` (P30_ControlParam) | TEXT | FK | S | Subsídio do governo, % do preço (`LCC_SUBSIDY_*`, `F191`) |  |  |  |
+| 12 | `ReplaceBattery` | INTEGER | — | S | 1 = troca de bateria de tração pela vida da bateria (`X75`) × vida do veículo (`X74`), como `J190` |  | 0, 1 |  |
+| 13 | `SourceCells` | TEXT | — | N | Células da planilha |  |  |  |
+| 14 | `NotesCR` | TEXT | — | N | Observações |  |  |  |
 
 ### P47_MarketSales
 
@@ -1422,7 +1466,7 @@ Fatores de emissão do usuário · desde 0.9 · chave primária: **IDM + IDEFV**
 
 Configuração da análise (modo EC ou FC, categoria, combustível, versões) · desde 0.10 · chave primária: **IDA**
 
-Sua chave é usada em: C23_UtilityFactor, C24_UsePhaseEnergy, C25_UsePhaseGHG, C26_CradleToGrave, C27_CumulativeGHG, C28_LightweightingEffect, D07_AnalysisVehicle, D08_ControlParamValue, D09_Run, D10_MaintenanceScenario.
+Sua chave é usada em: C23_UtilityFactor, C24_UsePhaseEnergy, C25_UsePhaseGHG, C26_CradleToGrave, C27_CumulativeGHG, C28_LightweightingEffect, C29_VehiclePrice, C30_CostCashFlow, C31_LifeCycleCost, D07_AnalysisVehicle, D08_ControlParamValue, D09_Run, D10_MaintenanceScenario.
 
 | # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
 |---|---|---|---|---|---|---|---|---|
@@ -1450,7 +1494,7 @@ Sua chave é usada em: C23_UtilityFactor, C24_UsePhaseEnergy, C25_UsePhaseGHG, C
 
 Casos da análise (um por motorização ou veículo escolhido) · desde 0.10 · chave primária: **IDA + IDCase**
 
-Sua chave é usada em: C15_Replacement, C16_EndOfLife, C17_CycleStatistics, C18_TractiveEnergy, C19_EnergyIntensity, C20_PowerSizing, C21_BatterySizing, C22_EqualizationLog, C24_UsePhaseEnergy, C25_UsePhaseGHG, C26_CradleToGrave, C27_CumulativeGHG, C28_LightweightingEffect, C34_MassValidation, C35_VehicleLifeStage, D12_CombinedPowerOverride.
+Sua chave é usada em: C15_Replacement, C16_EndOfLife, C17_CycleStatistics, C18_TractiveEnergy, C19_EnergyIntensity, C20_PowerSizing, C21_BatterySizing, C22_EqualizationLog, C24_UsePhaseEnergy, C25_UsePhaseGHG, C26_CradleToGrave, C27_CumulativeGHG, C28_LightweightingEffect, C29_VehiclePrice, C30_CostCashFlow, C31_LifeCycleCost, C34_MassValidation, C35_VehicleLifeStage, D12_CombinedPowerOverride.
 
 | # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
 |---|---|---|---|---|---|---|---|---|
@@ -1489,7 +1533,7 @@ Parâmetros do Control Panel alterados pelo usuário · desde 0.10 · chave prim
 
 Rodada congelada (entradas, hash e estado) · desde 0.10 · chave primária: **RunID**
 
-Sua chave é usada em: C15_Replacement, C16_EndOfLife, C17_CycleStatistics, C18_TractiveEnergy, C19_EnergyIntensity, C20_PowerSizing, C21_BatterySizing, C22_EqualizationLog, C23_UtilityFactor, C24_UsePhaseEnergy, C25_UsePhaseGHG, C26_CradleToGrave, C27_CumulativeGHG, C28_LightweightingEffect, C34_MassValidation, C35_VehicleLifeStage, R45_PowertrainSummary.
+Sua chave é usada em: C15_Replacement, C16_EndOfLife, C17_CycleStatistics, C18_TractiveEnergy, C19_EnergyIntensity, C20_PowerSizing, C21_BatterySizing, C22_EqualizationLog, C23_UtilityFactor, C24_UsePhaseEnergy, C25_UsePhaseGHG, C26_CradleToGrave, C27_CumulativeGHG, C28_LightweightingEffect, C29_VehiclePrice, C30_CostCashFlow, C31_LifeCycleCost, C34_MassValidation, C35_VehicleLifeStage, R45_PowertrainSummary.
 
 | # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
 |---|---|---|---|---|---|---|---|---|
@@ -2137,6 +2181,76 @@ Fim de vida (T17) · desde 0.11 · chave primária: **RunID + IDCase**
 | 10 | `CostUSDkg` | REAL | — | N | Custo de matéria-prima | US$/kg |  |  |
 | 11 | `OriginalCostUSD` | REAL | — | N | Custo sem a redução (M5 linha 5) | US$ |  |  |
 | 12 | `ReducedCostUSD` | REAL | — | N | Custo com a redução | US$ |  |  |
+
+### C29_VehiclePrice
+
+ · desde 0.16 · chave primária: **RunID + IDCase + IDCG**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **RunID** (D09_Run) | TEXT | PK · FK | S | Rodada |  |  |  |
+| 2 | `IDA` (D06_Analysis) | INTEGER | ref | S | Análise |  |  |  |
+| 3 | **IDCase** (D07_AnalysisVehicle) | INTEGER | PK · ref | S | Caso |  |  |  |
+| 4 | **IDCG** (P45_CostGroup) | TEXT | PK · ref | S | Grupo de custo (`P45`) |  |  |  |
+| 5 | `Quantity` | REAL | — | S | Massa do grupo ou energia da bateria | kg ou kWh |  |  |
+| 6 | `UnitCostUSD` | REAL | — | S | Custo unitário antes do fator Brasil/EUA | US$/kg ou US$/kWh |  |  |
+| 7 | `PriceFactor` | REAL | — | S | Fator Brasil/EUA da categoria |  |  |  |
+| 8 | `CostUSD` | REAL | — | S | Quantidade × custo unitário × fator | US$ |  |  |
+
+### C30_CostCashFlow
+
+ · desde 0.16 · chave primária: **RunID + IDCase + IDVF + Year**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **RunID** (D09_Run) | TEXT | PK · FK | S | Rodada |  |  |  |
+| 2 | `IDA` (D06_Analysis) | INTEGER | ref | S | Análise |  |  |  |
+| 3 | **IDCase** (D07_AnalysisVehicle) | INTEGER | PK · ref | S | Caso |  |  |  |
+| 4 | **IDVF** (P41_VehicleFuel) | TEXT | PK · ref | S | Cenário de combustível (`P41`) |  |  |  |
+| 5 | **Year** | INTEGER | PK | S | Ano, de 0 à vida em anos |  |  |  |
+| 6 | `Km` | REAL | — | S | Distância rodada no ano | km |  |  |
+| 7 | `ResidualUSD` | REAL | — | S | Valor residual do veículo no fim do ano | US$ |  |  |
+| 8 | `PurchaseUSD` | REAL | — | S | Compra (ano 0, menos o subsídio) e destino final (último ano: descarte ou −valor residual na venda) | US$ |  |  |
+| 9 | `LoanUSD` | REAL | — | S | Entrada (ano 0) e prestações (Tabela Price) | US$ |  |  |
+| 10 | `FuelUSD` | REAL | — | S | Combustível líquido ou gasoso | US$ |  |  |
+| 11 | `ElectricityUSD` | REAL | — | S | Eletricidade (mistura casa, empresa, eletroposto) | US$ |  |  |
+| 12 | `InsuranceUSD` | REAL | — | S | Seguro e licença | US$ |  |  |
+| 13 | `MaintenanceUSD` | REAL | — | S | Manutenção e reparo | US$ |  |  |
+| 14 | `TaxesUSD` | REAL | — | S | Impostos e taxas | US$ |  |  |
+| 15 | `ChargersUSD` | REAL | — | S | Carregadores (ano 0) e troca de bateria de tração (ano da troca) | US$ |  |  |
+| 16 | `CarbonUSD` | REAL | — | S | Carbono valorado do ano | US$ |  |  |
+| 17 | `TotalUSD` | REAL | — | S | Soma das categorias do ano (o financiamento entra pela diferença em relação à compra à vista, como a planilha) | US$ |  |  |
+| 18 | `GHGKg` | REAL | — | S | Emissões valoradas no ano | kg CO₂e |  |  |
+
+### C31_LifeCycleCost
+
+ · desde 0.16 · chave primária: **RunID + IDCase + IDVF**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **RunID** (D09_Run) | TEXT | PK · FK | S | Rodada |  |  |  |
+| 2 | `IDA` (D06_Analysis) | INTEGER | ref | S | Análise |  |  |  |
+| 3 | **IDCase** (D07_AnalysisVehicle) | INTEGER | PK · ref | S | Caso |  |  |  |
+| 4 | **IDVF** (P41_VehicleFuel) | TEXT | PK · ref | S | Cenário de combustível (`P41`) |  |  |  |
+| 5 | `IsAnalysisFuel` | INTEGER | — | S | 1 = combustível da análise |  | 0, 1 |  |
+| 6 | `Years` | INTEGER | — | S | Horizonte (vida em anos) | ano |  |  |
+| 7 | `PriceUSD` | REAL | — | S | Preço do veículo (soma de `C29`) | US$ |  |  |
+| 8 | `PVKm` | REAL | — | S | Valor presente dos km anuais (denominador do custo por km) | km |  |  |
+| 9 | `PurchasePV` | REAL | — | S | VP da compra e do destino final | US$ |  |  |
+| 10 | `LoanPV` | REAL | — | S | Custo do financiamento: VP(prestações) + entrada − preço | US$ |  |  |
+| 11 | `EnergyPV` | REAL | — | S | VP do combustível e da eletricidade | US$ |  |  |
+| 12 | `InsurancePV` | REAL | — | S | VP do seguro e licença | US$ |  |  |
+| 13 | `MaintenancePV` | REAL | — | S | VP da manutenção e reparo | US$ |  |  |
+| 14 | `TaxesPV` | REAL | — | S | VP dos impostos e taxas | US$ |  |  |
+| 15 | `ChargersPV` | REAL | — | S | VP dos carregadores e da troca de bateria | US$ |  |  |
+| 16 | `CarbonPV` | REAL | — | S | VP do carbono valorado | US$ |  |  |
+| 17 | `LCCUSD` | REAL | — | S | Custo de ciclo de vida por veículo (soma dos VP) | US$ |  |  |
+| 18 | `LCCUSDkm` | REAL | — | S | Custo nivelado por km (`LCCUSD` ÷ `PVKm`) | US$/km |  |  |
+| 19 | `GHGgkm` | REAL | — | S | Emissões do berço ao túmulo por km usadas no abatimento | g CO₂e/km |  |  |
+| 20 | `BaseIDCase` | INTEGER | — | N | Caso comparador padrão (ICEV da mesma categoria, mesmo combustível) |  |  |  |
+| 21 | `AbatementUSDt` | REAL | — | N | Custo de abatimento sem a parcela de carbono | US$/t CO₂e |  |  |
+| 22 | `AbatementCarbonUSDt` | REAL | — | N | Custo de abatimento com a parcela de carbono (definição da planilha) | US$/t CO₂e |  |  |
+| 23 | `AbatementFlag` | TEXT | — | N | Base, EmitsMore, DoubleGain, Unstable ou Ok (seção 2, item 4) |  |  |  |
 
 ### C34_MassValidation
 

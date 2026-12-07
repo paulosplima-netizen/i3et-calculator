@@ -196,6 +196,20 @@ def check_steel_shares(conn: sqlite3.Connection, ida: int, idcp: str,
                          "rule I79): reduce another share first.")
 
 
+#: Vida do veículo em anos = horizonte do custo de ciclo de vida (B6): de 5 a 25 anos (I85).
+HORIZON = ("F91", 5.0, 25.0)
+
+
+def check_horizon(idcp: str, value: float | None) -> None:
+    """I85 na gravação: recusa vida em anos fora de 5 a 25 (horizonte do M6)."""
+    if idcp != HORIZON[0] or value is None:
+        return
+    if not HORIZON[1] <= float(value) <= HORIZON[2]:
+        raise ValueError(f"The vehicle lifespan in years is the horizon of the life-cycle "
+                         f"cost: it must be between {HORIZON[1]:g} and {HORIZON[2]:g} years "
+                         "(rule I85).")
+
+
 def set_value(conn: sqlite3.Connection, ida: int, idcp: str, profile: str, *,
               value: float | None = None, text: str | None = None, source: str) -> bool:
     """Grava a alteracao nos tres perfis (interligados). Devolve True quando o valor
@@ -212,6 +226,7 @@ def set_value(conn: sqlite3.Connection, ida: int, idcp: str, profile: str, *,
     if row[0]:
         raise ValueError(f"{idcp} is calculated and takes no user value")
     check_steel_shares(conn, ida, idcp, value)
+    check_horizon(idcp, value)
     agora = datetime.now(timezone.utc).isoformat(timespec="seconds")
     for perfil in PROFILES:
         conn.execute(
