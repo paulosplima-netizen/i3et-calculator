@@ -30,7 +30,7 @@ def cumulative_chart(cc: pd.DataFrame) -> alt.Chart:
                  alt.Tooltip("CumulativeKg:Q", title="kg CO₂e", format=",.1f")])
     return (base.mark_line(strokeDash=[5, 4], strokeWidth=1.5)
             + base.mark_point(filled=True, size=55)).properties(
-        height=340, title="GHG cumulative emissions per year")
+        height=1000, title="GHG cumulative emissions per year")
 
 
 ctx = flow.begin("Use phase and life cycle")
@@ -129,7 +129,8 @@ with tab_f:
 
 with tab_c:
     cc = cum[cum["IDVF"] == fuel]
-    st.altair_chart(cumulative_chart(cc), use_container_width=True)
+    grafico, _vazio = st.columns(2)            # metade da largura (pedido do autor, 07/12)
+    grafico.altair_chart(cumulative_chart(cc), use_container_width=True)
     curvas = {pt: g.sort_values("Year")[["Year", "Km", "CumulativeKg"]].to_dict("records")
               for pt, g in cc.groupby("Vehicle")}
     x = pd.DataFrame(up.crossings(curvas))
