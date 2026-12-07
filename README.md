@@ -180,8 +180,8 @@ tested, not assumed.
 ## How to cite
 
 Lima, P. S. P. (2026). *i3ET Calculator: Light Vehicle Cradle-to-Gate Carbon
-Footprint* (version 0.13.0) [Software]. Zenodo.
-https://doi.org/10.5281/zenodo.24903251
+Footprint* (version 0.14.0) [Software]. Zenodo.
+https://doi.org/10.5281/zenodo.24931589
 
 Cite the version you used: each release on GitHub is archived by Zenodo with its
 own DOI, so a result can always be traced to the exact code that produced it.
