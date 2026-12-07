@@ -318,17 +318,19 @@ def cash_flow(*, price: float, battery_kwh: float, battery_usd_kwh: float | None
 #   (M6 H216). Sem carbono (padrão): os custos por km sem a parcela de carbono.
 # --------------------------------------------------------------------------
 def abatement(alt: dict, base: dict, *, with_carbon: bool) -> float | None:
-    def custo(x):
-        return x["LCCUSDkm"] - (0.0 if with_carbon else x["CarbonPV"] / x["PVKm"])
     dg = alt["GHGgkm"] - base["GHGgkm"]
     if dg == 0:
         return None
-    return -(custo(alt) - custo(base)) * 1e6 / dg
+    return -(cost_km(alt, with_carbon) - cost_km(base, with_carbon)) * 1e6 / dg
 
 
-def abatement_flag(alt: dict, base: dict) -> str:
+def cost_km(x: dict, with_carbon: bool) -> float:
+    return x["LCCUSDkm"] - (0.0 if with_carbon else x["CarbonPV"] / x["PVKm"])
+
+
+def abatement_flag(alt: dict, base: dict, *, with_carbon: bool = False) -> str:
     dg = alt["GHGgkm"] - base["GHGgkm"]
-    dc = alt["LCCUSDkm"] - base["LCCUSDkm"]
+    dc = cost_km(alt, with_carbon) - cost_km(base, with_carbon)
     if dg > 0:
         return "EmitsMore"
     if abs(dg) < UNSTABLE_GKM:

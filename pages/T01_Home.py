@@ -225,7 +225,7 @@ COLUMNS = {
         ("Energy intensity", "Cycles, efficiency and energy flows", "T22", "")]),
     "c": ("Outputs", [
         ("GHG emissions", "Manufacturing, use and end of life", "T31", ""),
-        ("Life-cycle cost", "Cost assumptions and results", None, "M6, planned"),
+        ("Life-cycle cost", "Cost assumptions and results", "T35", ""),
         ("Energy use", "Fuel and electricity demand", "T31", ""),
         ("Fleet model inputs", "Vehicle outputs for future fleet integration", None,
          "future")]),

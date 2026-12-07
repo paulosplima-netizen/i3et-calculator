@@ -1,6 +1,6 @@
 # Catálogo de telas do aplicativo i3ET Calculator
 
-**Gerado por** `tools/doc_screens/` · **código** 52dd6c9 2026-12-07 · **data** 2026-12-07 · **telas em uso:** 42 · **referência de interface:** Interfaces Revisadas para o i3ET_T01-T46_20261116
+**Gerado por** `tools/doc_screens/` · **código** de2894a 2026-12-07 · **data** 2026-12-07 · **telas em uso:** 45 · **referência de interface:** Interfaces Revisadas para o i3ET_T01-T46_20261116
 
 Este catálogo documenta as telas **como estão no aplicativo**, uma ficha por tela, e compara cada uma com a tela revisada que é a especificação-alvo desde 16/11/2026. Ele substitui, para as telas em uso, a descrição das sete telas da 0.9.0 no §4 de `docs/04` e completa as descrições por fase (`docs/06` §8 e as especificações do B1 e do B2), que registram como cada tela foi especificada, e não como ficou.
 
@@ -28,6 +28,7 @@ Este catálogo documenta as telas **como estão no aplicativo**, uma ficha por t
 | Analysis Parameters Setup | [T38 · Mass validation](#t38) | `pages/T38_Mass_validation.py` | T38 · Mass validation | Segue o protótipo com acréscimos |
 | Analysis Parameters Setup | [T28 · Daily distance & utility factor](#t28) | `pages/T28_Daily_distance_utility_factor.py` | T28 — Daily distance and utility factor | Segue o protótipo com acréscimos |
 | Analysis Parameters Setup | [T32 · Lightweighting](#t32) | `pages/T32_Lightweighting.py` | T32 — Lightweighting | Segue o protótipo com acréscimos |
+| Analysis Parameters Setup | [T34 · Life-cycle cost parameters](#t34) | `pages/T34_Life_cycle_cost_parameters.py` | T34 — Cost parameters | Segue o protótipo com acréscimos |
 | Analysis Parameters Setup | [T41 · Validate and Freeze Inputs](#t41) | `pages/T41_Validate_and_freeze.py` | T41 · Validate and freeze inputs | Segue o protótipo com acréscimos |
 | Results | [T05 · Dashboard](#t05) | `pages/T05_Dashboard.py` | Results dashboard | Simplificada em relação ao protótipo |
 | Results | [T06 · Multiple Projects](#t06) | `pages/T06_Multiple_projects.py` | Runs comparison | Simplificada em relação ao protótipo |
@@ -38,6 +39,8 @@ Este catálogo documenta as telas **como estão no aplicativo**, uma ficha por t
 | Results | [T25 · Equalization](#t25) | `pages/T25_Equalization.py` | T25 — Equalization | Segue o protótipo com acréscimos |
 | Results | [T44 · Autonomy sweep](#t44) | `pages/T44_Autonomy_sweep.py` | T44 · Autonomy sweep | Simplificada em relação ao protótipo |
 | Results | [T31 · Use phase & life cycle](#t31) | `pages/T31_Use_phase_life_cycle.py` | T31 — Use phase and life cycle | Segue o protótipo com acréscimos |
+| Results | [T35 · Life-cycle cost](#t35) | `pages/T35_Life_cycle_cost.py` | T35 — Life-cycle cost | Segue o protótipo com acréscimos |
+| Results | [T45 · Abatement cost](#t45) | `pages/T45_Abatement_cost.py` | T45 · Abatement cost | Segue o protótipo com acréscimos |
 | Auxiliary Data | [T09 · Market Vehicles](#t09) | `pages/2_Vehicles.py` | Vehicle register | Tela da 0.9.0 mantida |
 | Auxiliary Data | [T12 · Subsystems](#t12) | `pages/T12_Subsystems.py` | Systems and subsystems | Simplificada em relação ao protótipo |
 | Auxiliary Data | [T13 · Mass parameters](#t13) | `pages/T13_Mass_parameters.py` | Mass estimation | Segue o protótipo com acréscimos |
@@ -60,7 +63,7 @@ Este catálogo documenta as telas **como estão no aplicativo**, uma ficha por t
 | Help and export | [T08 · Export](#t08) | `pages/T08_Export.py` | Export | Segue o protótipo com acréscimos |
 | Help and export | [T47 · Display format](#t47) | `pages/T47_Display_format.py` | — | Nova, sem protótipo |
 
-Resumo: 26 seguem o protótipo com acréscimos; 12 estão simplificadas em relação ao protótipo; 2 são telas da 0.9.0 mantidas; 2 são novas, sem protótipo. T09 e T10 ainda executam as páginas da 0.9.0 (`pages/2_Vehicles.py` e `pages/3_Vehicle_parameters.py`). T39, T40 e T42 só mostram conteúdo para quem entrou com conta Master.
+Resumo: 29 seguem o protótipo com acréscimos; 12 estão simplificadas em relação ao protótipo; 2 são telas da 0.9.0 mantidas; 2 são novas, sem protótipo. T09 e T10 ainda executam as páginas da 0.9.0 (`pages/2_Vehicles.py` e `pages/3_Vehicle_parameters.py`). T39, T40 e T42 só mostram conteúdo para quem entrou com conta Master.
 
 ## Telas do plano que ainda não existem
 
@@ -68,7 +71,6 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 
 | Telas | Bloco | Conteúdo |
 |---|---|---|
-| T34, T35, T45 | B6 · M6 custo | Parâmetros e resultado do custo de ciclo de vida; custo de abatimento |
 | T36, T37 | Etapas finais | Sensibilidade e Monte Carlo |
 | T43 | Transversal | Biblioteca de relatórios |
 
@@ -161,7 +163,7 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 
 #### T03
 
-**T03 · Project Configuration** · menu Home · arquivo `pages/T03_Project_configuration.py` (185 linhas)
+**T03 · Project Configuration** · menu Home · arquivo `pages/T03_Project_configuration.py` (191 linhas)
 
 **Finalidade.** Configuração da análise: modo (EC ou FC), categoria e referência, combustível, norma, curva de distância, versões (fatores, massa, montagem), perfil de parâmetros, regra de potência combinada, receita por caso e fatores de uso combinado de HEV e PHEV.
 
@@ -177,17 +179,16 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
   - Lista: “Reference ICEV”
   - Campo: “Analysis name”
   - Lista: “Vehicles (FC)”
+  - Opção: “Sizing of the equalized powertrains (EC)”
+  - Lista: “Mass parameters”
+  - Lista: “Assembly”
+  - Lista: “Combined power rule”
+  - Caixa: “SPHEV Eco”
   - Lista: “Fuel scenario”
   - Lista: “Test norm”
   - Lista: “Distance curve”
   - Lista: “Emission factors”
-  - Lista: “Mass parameters”
-  - Lista: “Assembly”
-  - Caixa: “SPHEV Eco”
   - Caixa: “Lightweighting”
-  - Lista: “Parameter profile”
-  - Lista: “Combined power rule”
-  - Opção: “Sizing of the equalized powertrains (EC)”
   - Botão: “Create analysis”
 - **Cases**
 - **Material recipe per case**
@@ -218,7 +219,7 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 
 #### T04
 
-**T04 · Selected Parameters** · menu Analysis Parameters Setup · arquivo `pages/T04_Selected_parameters.py` (123 linhas)
+**T04 · Selected Parameters** · menu Analysis Parameters Setup · arquivo `pages/T04_Selected_parameters.py` (182 linhas)
 
 **Finalidade.** Os 225 parâmetros do Control Panel (P30) em três profundidades (Basic, Expert, Expanded), com faixa, fonte, módulo que usa e o valor alterado pelo usuário (D08).
 
@@ -228,8 +229,10 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 
 **Blocos e controles** (na ordem do código)
 
+  - Lista: “Run”
   - Opção: “Depth”
   - Campo: “Search parameter”
+  - Caixa: “Different from current only”
   - Caixa: “Changed only”
   - Botão: “Restore all changes”
 - Painel recolhível: *… · …*
@@ -239,7 +242,7 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
   - Número: “Value”
   - Botão: “Restore”
 
-**Tabelas lidas:** D04_UserEFVersion, D06_Analysis, D08_ControlParamValue, P10_EFVersion, P30_ControlParam, P42_DailyDistanceCurve
+**Tabelas lidas:** D04_UserEFVersion, D06_Analysis, D08_ControlParamValue, D09_Run, P10_EFVersion, P30_ControlParam, P42_DailyDistanceCurve
 
 **Tabelas gravadas:** D02_EvaluationAlternative, D06_Analysis, D08_ControlParamValue
 
@@ -459,7 +462,7 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 
 #### T32
 
-**T32 · Lightweighting** · menu Analysis Parameters Setup · arquivo `pages/T32_Lightweighting.py` (239 linhas)
+**T32 · Lightweighting** · menu Analysis Parameters Setup · arquivo `pages/T32_Lightweighting.py` (263 linhas)
 
 **Finalidade.** Redução de massa da análise: chave (X130) e cenário de substituição do aço comum de carroceria e chassi (teor, MSR e custo de seis substitutos), balanço por material da rodada (C28), antes e depois entre duas rodadas e varredura do teor de aço substituído.
 
@@ -499,6 +502,39 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 
 **Referências:** docs/19 (C28, I79 a I84); docs/20 (roteiro).
 
+#### T34
+
+**T34 · Life-cycle cost parameters** · menu Analysis Parameters Setup · arquivo `pages/T34_Life_cycle_cost_parameters.py` (143 linhas)
+
+**Finalidade.** Premissas do custo de ciclo de vida da análise (M6): câmbio e preços, financiamento, horizonte, depreciação, manutenção, custos unitários e fatores Brasil/EUA, recarga e subsídios, carbono e emissões da manutenção corretiva; preços de energia que decorrem da paridade.
+
+| Aplicativo (02/12/2026) | Protótipo revisado (16/11/2026) |
+|---|---|
+| ![T34 no aplicativo](interface/catalogo/aplicativo/T34.jpg) | ![T34 no protótipo](interface/catalogo/prototipo/T34.jpg) |
+
+**Blocos e controles** (na ordem do código)
+
+- Abas: *Parameters · Energy prices that follow*
+  - Lista: “… (…)”
+  - Botão: “Save parameters”
+  - Atalho → T35 · Life-cycle cost
+  - Atalho → T45 · Abatement cost
+  - Atalho → T04 · Selected Parameters
+
+**Tabelas lidas:** D06_Analysis, D08_ControlParamValue, P29_VehicleCategory, P30_ControlParam, P41_VehicleFuel
+
+**Tabelas gravadas:** D08_ControlParamValue
+
+**Comparação com o protótipo — segue o protótipo com acréscimos**
+
+| | |
+|---|---|
+| No protótipo | Parâmetros com unidade, valor adotado, origem e fonte; restauração dos valores do modelo; nota sobre os rótulos da planilha e a relação com a T33. |
+| Acrescentado no aplicativo | Preço próprio por combustível (0 = paridade), momento do carbono, emissões da corretiva, subsídio por motorização, horizonte de 5 a 25 anos (I85); gravação na análise, congelada pela rodada. |
+| Do protótipo, ainda não no aplicativo | Incerteza e ano de preço por parâmetro (ficam para a sensibilidade e o Monte Carlo). |
+
+**Referências:** docs/21 (P45, P46, parâmetros do M6); docs/22 (roteiro).
+
 #### T41
 
 **T41 · Validate and Freeze Inputs** · menu Analysis Parameters Setup · arquivo `pages/T41_Validate_and_freeze.py` (22 linhas)
@@ -531,7 +567,7 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 
 #### T05
 
-**T05 · Dashboard** · menu Results · arquivo `pages/T05_Dashboard.py` (78 linhas)
+**T05 · Dashboard** · menu Results · arquivo `pages/T05_Dashboard.py` (79 linhas)
 
 **Finalidade.** Resultados de uma rodada congelada (R45), com selo de origem em cada número, e gráficos por caso que levam à T18.
 
@@ -632,7 +668,7 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 
 #### T22
 
-**T22 · Energy results** · menu Results · arquivo `pages/T22_Energy_results.py` (92 linhas)
+**T22 · Energy results** · menu Results · arquivo `pages/T22_Energy_results.py` (93 linhas)
 
 **Finalidade.** Resultados de energia de uma rodada: intensidade energética por norma e motorização (roda, tanque e tomada), energia por força (aerodinâmica, rolamento, inércia, rampa) e o detalhe segundo a segundo nas condições EID (sem rampa) e PD (rampa de 10%).
 
@@ -666,7 +702,7 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 
 #### T23
 
-**T23 · Power sizing** · menu Results · arquivo `pages/T23_Power_sizing.py` (60 linhas)
+**T23 · Power sizing** · menu Results · arquivo `pages/T23_Power_sizing.py` (61 linhas)
 
 **Finalidade.** Dimensionamento de potência: folga do ICEV de referência (potência informada ÷ potência requerida na rampa de 10%) e potências do motor a combustão, do motor elétrico e do gerador de cada motorização, com comparação aos valores gravados na planilha.
 
@@ -697,7 +733,7 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 
 #### T24
 
-**T24 · Battery sizing** · menu Results · arquivo `pages/T24_Battery_sizing.py` (41 linhas)
+**T24 · Battery sizing** · menu Results · arquivo `pages/T24_Battery_sizing.py` (42 linhas)
 
 **Finalidade.** Dimensionamento das baterias: capacidade nominal pela regra de autonomia (PHEV, SPHEV, BEV) e capacidade escolhida para HEV e SHEV (parâmetro, padrão 2,3 kWh), com energia utilizável, autonomia e massa resultante.
 
@@ -726,7 +762,7 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 
 #### T25
 
-**T25 · Equalization** · menu Results · arquivo `pages/T25_Equalization.py` (64 linhas)
+**T25 · Equalization** · menu Results · arquivo `pages/T25_Equalization.py` (65 linhas)
 
 **Finalidade.** Equalização de massa, potência e bateria por ponto fixo: situação (convergiu ou não), passadas, tolerância, dimensionamento final e o registro de cada passada.
 
@@ -796,7 +832,7 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 
 #### T31
 
-**T31 · Use phase & life cycle** · menu Results · arquivo `pages/T31_Use_phase_life_cycle.py` (159 linhas)
+**T31 · Use phase & life cycle** · menu Results · arquivo `pages/T31_Use_phase_life_cycle.py` (166 linhas)
 
 **Finalidade.** Fase de uso e berço ao túmulo de uma rodada: contribuição por estágio (produção, reposições, fim de vida, uso), consumo por motorização, cenários de combustível, curva acumulada com cruzamentos e procedência.
 
@@ -827,6 +863,75 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 | Do protótipo, ainda não no aplicativo | — |
 
 **Referências:** docs/17 (C24 a C27); docs/18 (roteiro).
+
+#### T35
+
+**T35 · Life-cycle cost** · menu Results · arquivo `pages/T35_Life_cycle_cost.py` (201 linhas)
+
+**Finalidade.** Custo de ciclo de vida de cada motorização e combustível da rodada: custo nivelado por km ou por veículo, composição por categoria, preço do veículo, fluxo de caixa anual e custo acumulado descontado.
+
+| Aplicativo (02/12/2026) | Protótipo revisado (16/11/2026) |
+|---|---|
+| ![T35 no aplicativo](interface/catalogo/aplicativo/T35.jpg) | ![T35 no protótipo](interface/catalogo/prototipo/T35.jpg) |
+
+**Blocos e controles** (na ordem do código)
+
+  - Lista: “Fuel / electricity scenario”
+  - Opção: “Unit”
+- Abas: *Comparison · Cost breakdown · Vehicle price · Annual cash flow · Cumulative cost · Calculation basis*
+- Painel recolhível: *Quantities and unit costs*
+  - Lista: “Vehicle”
+  - Download: “Download cash flow (CSV)”
+  - Download: “Download results (CSV)”
+  - Atalho → T34 · Life-cycle cost parameters
+  - Atalho → T45 · Abatement cost
+
+**Tabelas lidas:** C29_VehiclePrice, C30_CostCashFlow, C31_LifeCycleCost, D06_Analysis, D07_AnalysisVehicle, D08_ControlParamValue, D09_Run, P29_VehicleCategory, P30_ControlParam, P41_VehicleFuel, P45_CostGroup
+
+**Tabelas gravadas:** nenhuma (somente consulta)
+
+**Comparação com o protótipo — segue o protótipo com acréscimos**
+
+| | |
+|---|---|
+| No protótipo | Custo nivelado por motorização, diferença para o ICEV, composição por categoria e base de cálculo; resultados de referência da planilha. |
+| Acrescentado no aplicativo | Resultado calculado na rodada (C29 a C31) para os 5 combustíveis; moeda US$ ou R$; preço por grupo de custo; fluxo de caixa ano a ano (Tabela Price) e o ano em que uma motorização passa a compensar. |
+| Do protótipo, ainda não no aplicativo | — |
+
+**Referências:** docs/21 (C29 a C31); docs/05h; docs/22 (roteiro).
+
+#### T45
+
+**T45 · Abatement cost** · menu Results · arquivo `pages/T45_Abatement_cost.py` (108 linhas)
+
+**Finalidade.** Custo de abatimento (US$/t CO₂e) de cada alternativa contra um comparador escolhido (motorização e combustível), com ou sem o carbono valorado, e a curva de custo marginal de abatimento.
+
+| Aplicativo (02/12/2026) | Protótipo revisado (16/11/2026) |
+|---|---|
+| ![T45 no aplicativo](interface/catalogo/aplicativo/T45.jpg) | ![T45 no protótipo](interface/catalogo/prototipo/T45.jpg) |
+
+**Blocos e controles** (na ordem do código)
+
+  - Lista: “Vehicle”
+  - Lista: “Fuel”
+  - Lista: “Fuel of the alternatives”
+  - Chave: “Include the valued carbon in the costs”
+  - Atalho → T35 · Life-cycle cost
+  - Atalho → T34 · Life-cycle cost parameters
+
+**Tabelas lidas:** C31_LifeCycleCost, D06_Analysis, D07_AnalysisVehicle, D08_ControlParamValue, D09_Run, P29_VehicleCategory, P30_ControlParam, P41_VehicleFuel
+
+**Tabelas gravadas:** nenhuma (somente consulta)
+
+**Comparação com o protótipo — segue o protótipo com acréscimos**
+
+| | |
+|---|---|
+| No protótipo | Resultado para base e alternativa compatíveis (o protótipo é um esboço). |
+| Acrescentado no aplicativo | Comparador escolhível; padrão sem a parcela de carbono; marcas de 'emite mais', 'ganho duplo' e instabilidade; curva de custo marginal. |
+| Do protótipo, ainda não no aplicativo | Persistência de comparadores escolhidos pelo usuário (o padrão fica em C31). |
+
+**Referências:** docs/21 (C31); docs/05h (B6-DIV-04).
 
 ### Menu Auxiliary Data
 
@@ -1090,7 +1195,7 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 
 #### T48
 
-**T48 · Parameter review** · menu Auxiliary Data · arquivo `pages/T48_Parameter_review.py` (427 linhas)
+**T48 · Parameter review** · menu Auxiliary Data · arquivo `pages/T48_Parameter_review.py` (433 linhas)
 
 **Finalidade.** Painel de parâmetros do bloco Expert com a revisão periódica da literatura: faixas, recomendações, fontes, alertas, notas e histórico; o Master aceita sugestões de régua e edita valores adotados com fonte.
 

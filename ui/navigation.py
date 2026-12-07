@@ -58,13 +58,18 @@ SCREENS = {
     # B5 (0.15): redução de massa (M5)
     "T32": ("pages/T32_Lightweighting.py", "Lightweighting", "🪶"),
     "T33": ("pages/T33_Lightweight_materials.py", "Lightweight materials", "🧱"),
+    # B6 (0.16): custo de ciclo de vida (M6)
+    "T34": ("pages/T34_Life_cycle_cost_parameters.py", "Life-cycle cost parameters", "💲"),
+    "T35": ("pages/T35_Life_cycle_cost.py", "Life-cycle cost", "💰"),
+    "T45": ("pages/T45_Abatement_cost.py", "Abatement cost", "📉"),
 }
 
 MENUS = {
     "Home": ["T01", "T02", "T03"],
     "Analysis Parameters Setup": ["T04", "T10", "T11", "T16", "T17", "T38", "T28", "T32",
-                                  "T41"],
-    "Results": ["T05", "T06", "T18", "T22", "T23", "T24", "T25", "T44", "T31"],
+                                  "T34", "T41"],
+    "Results": ["T05", "T06", "T18", "T22", "T23", "T24", "T25", "T44", "T31", "T35",
+                "T45"],
     "Auxiliary Data": ["T09", "T12", "T13", "T14", "T15", "T46", "T48", "T39", "T40", "T42",
                        "T19", "T20", "T21", "T26", "T27", "T29", "T30", "T33"],
     "Help and export": ["T07", "T08", "T47"],

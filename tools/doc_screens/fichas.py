@@ -293,11 +293,31 @@ F = {
     acr="Biblioteca completa com filtro e busca, gráfico densidade × resistência, fontes e situação da revisão de cada material.",
     falta="Edição na própria tela (os valores usados se editam na T32 e na T04).",
     docs="docs/19 (P44, P76)."),
+"T34": dict(
+    fin="Premissas do custo de ciclo de vida da análise (M6): câmbio e preços, financiamento, horizonte, depreciação, manutenção, custos unitários e fatores Brasil/EUA, recarga e subsídios, carbono e emissões da manutenção corretiva; preços de energia que decorrem da paridade.",
+    sit="Segue o protótipo com acréscimos",
+    tem="Parâmetros com unidade, valor adotado, origem e fonte; restauração dos valores do modelo; nota sobre os rótulos da planilha e a relação com a T33.",
+    acr="Preço próprio por combustível (0 = paridade), momento do carbono, emissões da corretiva, subsídio por motorização, horizonte de 5 a 25 anos (I85); gravação na análise, congelada pela rodada.",
+    falta="Incerteza e ano de preço por parâmetro (ficam para a sensibilidade e o Monte Carlo).",
+    docs="docs/21 (P45, P46, parâmetros do M6); docs/22 (roteiro)."),
+"T35": dict(
+    fin="Custo de ciclo de vida de cada motorização e combustível da rodada: custo nivelado por km ou por veículo, composição por categoria, preço do veículo, fluxo de caixa anual e custo acumulado descontado.",
+    sit="Segue o protótipo com acréscimos",
+    tem="Custo nivelado por motorização, diferença para o ICEV, composição por categoria e base de cálculo; resultados de referência da planilha.",
+    acr="Resultado calculado na rodada (C29 a C31) para os 5 combustíveis; moeda US$ ou R$; preço por grupo de custo; fluxo de caixa ano a ano (Tabela Price) e o ano em que uma motorização passa a compensar.",
+    falta="—",
+    docs="docs/21 (C29 a C31); docs/05h; docs/22 (roteiro)."),
+"T45": dict(
+    fin="Custo de abatimento (US$/t CO₂e) de cada alternativa contra um comparador escolhido (motorização e combustível), com ou sem o carbono valorado, e a curva de custo marginal de abatimento.",
+    sit="Segue o protótipo com acréscimos",
+    tem="Resultado para base e alternativa compatíveis (o protótipo é um esboço).",
+    acr="Comparador escolhível; padrão sem a parcela de carbono; marcas de 'emite mais', 'ganho duplo' e instabilidade; curva de custo marginal.",
+    falta="Persistência de comparadores escolhidos pelo usuário (o padrão fica em C31).",
+    docs="docs/21 (C31); docs/05h (B6-DIV-04)."),
 }
 
 # Telas do plano (Monday) que ainda não existem no aplicativo
 PENDENTES = [
-    ("T34, T35, T45", "B6 · M6 custo", "Parâmetros e resultado do custo de ciclo de vida; custo de abatimento"),
     ("T36, T37", "Etapas finais", "Sensibilidade e Monte Carlo"),
     ("T43", "Transversal", "Biblioteca de relatórios"),
 ]

@@ -230,6 +230,9 @@ def write(conn: sqlite3.Connection, run_id: str, results: dict, snap: dict) -> i
     conn.execute(f"INSERT INTO C23_UtilityFactor (RunID, IDA, {', '.join(C23_COLS)}) VALUES "
                  f"(?,?,{', '.join('?' * len(C23_COLS))})",
                  (run_id, ida, *[r["uf"].get(k) for k in C23_COLS]))
+    # projeto anterior à 0.16 (sem migrar): C26 sem CorrectiveKg
+    c26 = [k for k in C26_COLS if k in {
+        d[1] for d in conn.execute("PRAGMA table_info(C26_CradleToGrave)")}]
     for x in r["rows"]:
         chave = (run_id, ida, x["case"]["IDCase"], x["IDVF"])
         conn.execute(f"INSERT INTO C24_UsePhaseEnergy (RunID, IDA, IDCase, IDVF, IsAnalysisFuel, "
@@ -239,8 +242,8 @@ def write(conn: sqlite3.Connection, run_id: str, results: dict, snap: dict) -> i
                      f"{', '.join(C25_COLS)}) VALUES (?,?,?,?,{', '.join('?' * len(C25_COLS))})",
                      (*chave, *[x["use"][k] for k in C25_COLS]))
         conn.execute(f"INSERT INTO C26_CradleToGrave (RunID, IDA, IDCase, IDVF, "
-                     f"{', '.join(C26_COLS)}) VALUES (?,?,?,?,{', '.join('?' * len(C26_COLS))})",
-                     (*chave, *[x["lc"][k] for k in C26_COLS]))
+                     f"{', '.join(c26)}) VALUES (?,?,?,?,{', '.join('?' * len(c26))})",
+                     (*chave, *[x["lc"][k] for k in c26]))
         conn.executemany("INSERT INTO C27_CumulativeGHG (RunID, IDA, IDCase, IDVF, Year, Km, "
                          "CumulativeKg) VALUES (?,?,?,?,?,?,?)",
                          [(*chave, y["Year"], y["Km"], y["CumulativeKg"]) for y in x["curve"]])
