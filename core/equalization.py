@@ -12,6 +12,7 @@ Blocos:
 
 from __future__ import annotations
 
+from core import b1_choices
 from core import battery as battery_mod
 from core import calc
 from core import sizing as sz
@@ -35,12 +36,21 @@ def case_result(base, ef_table, cp_values: dict, case: dict,
     supplied = {q["IDVP"] for q in case["params"] if not q["IsCalculated"]}
     bat = next((q["GCText"] for q in case["params"] if q["IDVP"] == 32), None)
     bat = bat if bat not in (None, "", "ND") else None
+    # ajuste manual de massa e calibração do caso (T38), como em core.run._compute_cases:
+    # sem ajuste (padrão) o resultado é o de antes (E1, 08/12/2026: a equalização ignorava
+    # o ajuste manual dos casos calculados)
+    mb = b1_choices.mass_basis(case["case"], case["params"]) if "case" in case else None
+    extra = {}
+    if mb is not None:
+        extra = dict(mass_adjustment_kg=float(case["case"].get("MassAdjustmentKg") or 0.0),
+                     body_share=b1_choices.body_share(case["case"].get("MassBodyShare")),
+                     declared_mass_kg=mb["declared_kg"], auto_calibrate=mb["auto"])
     return calc.calculate_vehicle(
         base, gc, powertrain=case["vehicle"]["IDVPT"], battery_id=bat, idmpv=alt["IDMPV"],
         idvmr=alt["IDVMR"], idefv=alt["IDEFV"], idapv=alt["IDAPV"], boundary=alt["Boundary"],
         ef_table=ef_table, supplied=supplied, power_factors=(pf["ice"], pf["ee"]),
         generic_battery=battery_mod.generic_model(base.get("P58"), bat, cp_values),
-        lightweighting=lightweighting)
+        lightweighting=lightweighting, **extra)
 
 
 def case_mass(base, ef_table, cp_values: dict, case: dict, sized: dict,

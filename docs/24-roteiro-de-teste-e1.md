@@ -1,0 +1,28 @@
+# Roteiro de teste manual da E1 (v0.17)
+
+**Data:** 08/12/2026. Para o autor conferir no navegador antes da tag `v0.17.0`.
+
+**Como rodar:** `streamlit run app.py` na pasta do repositório (Windows: `C:\Users\pspli\Projetos\i3et-calculator`). Os passos 2 a 13 usam um projeto editável, criado no passo 2 como cópia do modelo em Excel.
+
+**O que se testa:** a sensibilidade (T36): tornado com a faixa mín./máx. da P30, um a um com ±x% e elasticidade, cenários combinados (os 10 da R12 e os do usuário) e varredura de um parâmetro. Cada ponto é uma rodada completa do aplicativo, então os valores esperados vêm de rodadas do próprio aplicativo (`tests/test_e1_sensitivity.py`); a base é a mesma S1 do roteiro do B6 (`docs/22`, passo 2), cujo GEE (ICEV 65,96 g/km) e custo (ICEV 0,3361 US$/km) já foram conferidos contra a planilha. Especificação: `docs/23`. Números com vírgula decimal; a tela mostra conforme a T47. E100, categoria A0 (Hatch).
+
+| # | Tela | O que fazer | O que deve acontecer |
+|---|---|---|---|
+| 1 | T01 | Abrir o aplicativo e ver "Reference base" e o menu | "Program version" 0.17.0 e "Parameter hash" `d6429af9fcf8646b`. Menu Results com a T36 · Sensitivity no fim |
+| 2 | T01 e T03 | Abrir o "Excel Model … (read-only)", "Save a copy" com o nome "Teste E1". Na T03, "New analysis" com a configuração do passo 2 do `docs/22` (EC, S1, A0, SELEÇÃO HATCH C, Calculated, Mass parameters 1, A-EF, Excel parity, Ethanol E100, NBR, SAE_J2841_EPA_USA, BR23, sem redução de massa); "Create analysis" e "Freeze and run" | A rodada termina sem erro |
+| 3 | T36 | Escolher a S1 e a rodada; Fuel **Ethanol E100**; Output **Cradle-to-grave GHG**; Parameters **Default (R10 + cost)**. Aba "Tornado": abrir "Ranges" | 11 parâmetros com baixo, base e alto (X79 19,13 · 25,64 · 39,26; X80 21,08 · … · 35,73; X35 0,22 · 0,24 · 0,26; X61 0,88 · 0,93 · 0,96; X30 0,25 · 0,74 · 0,85; X75 100 · 200 · 300; X83 3,22 · … · 12,55; massa 0,9 · 1 · 1,1; X120 0 · 0,035 · 0,2; X121 10 · 100 · 200; X106 150 · 187,5 · 206,25). Acima: "Without a min./max. range in P30 (only in ±x%): … (F166)". Botão "Calculate 23 point(s)" |
+| 4 | T36 | Clicar em "Calculate 23 point(s)" | Barra de progresso, cerca de 30 s. Depois, sem botão (os pontos ficam guardados). Nenhuma rodada nova aparece na T41 ou na T04 |
+| 5 | T36 | Tornado, Vehicle **A01-ICEV** | Título com a base 65,96 g CO₂e/km. Barras, da maior para a menor: X80 (−2,91 / +22,89); massa (−4,36 / +4,36); X35 (+3,54 / −2,99). Os demais com zero (fator da rede, motor elétrico, UF, bateria, custos). Gráfico 16:9, legenda embaixo numa linha |
+| 6 | T36 | Vehicle **A06-BEV** | Base 63,43. X83 (−12,68 / +5,87); massa (−5,61 / +5,59); X79 (−3,46 / +7,25); X61 (+3,45 / −1,85). X80, X35, X75 e os custos com zero. Tabela "Range of the change" com as seis motorizações |
+| 7 | T36 | Output **Levelized cost** (sem recalcular nada) | A01-ICEV, base 0,3361: X120 (−0,0616 / +0,2905); massa (±0,0298); X121 (−0,0068 / +0,0075); X35 (+0,0058 / −0,0049). A06-BEV, base 0,4304: X120 (−0,0226 / +0,1066); massa (−0,0434 / +0,0432); X75 (+0,0613 com 100 mil km, 0 com 300 mil km); X106 (−0,0276 / +0,0138). A vida da bateria muda o custo e não o GEE (passo 6): `docs/23`, seção 8.2 |
+| 8 | T36 | Output **Vehicle mass**, A01-ICEV | Base 1.083,0 kg; só a massa muda (−108,3 / +108,3). No A06-BEV a massa sobe mais de 10% (bateria e motor redimensionados) |
+| 9 | T36 | Output de volta a **Cradle-to-grave GHG**. Aba "One at a time (±x%)", 10% | Botão "Calculate 21 point(s)" (a massa ±10% já foi calculada no tornado). Depois, barras de elasticidade por motorização: ICEV X80 0,607; X35 −0,596; massa 0,661. BEV X61 −0,971 (média de −10% e +10%; o +10% fica em 1,0, eficiência não passa de 1); massa 0,883; X83 0,301; X79 0,215 |
+| 10 | T36 | Aba "Scenarios", todos marcados; "Calculate 10 point(s)" | Tabela com Base run e os 10 cenários; NL igual à base. FCUE: ICEV 76,71, BEV 79,54, Lowest A02-HEV. NCFE: ICEV 45,95, BEV 51,56, Lowest A03-SHEV. NL_UF25: PHEV 70,32, SPHEV 66,69, Lowest A02-HEV. Abrir "Scenario contents": razões e valor aplicado de cada cenário |
+| 11 | T36 | "New combined scenario": nome **Rede suja**; linha X79, Ratio, 1,5; "Save scenario" | O cenário aparece como "US-1 · Rede suja (user)"; "Calculate 1 point(s)": BEV 70,25; PHEV 66,75; ICEV 65,96 (não muda). Apagar o cenário em "Delete a user scenario" |
+| 12 | T36 | Aba "Sweep": Parameter X79, From 19,13, To 39,26, Points 6; calcular | Seis pontos, uma curva por motorização, linha tracejada na base (25,64). Cruzamentos: A01-ICEV × A06-BEV em 30,39 (acima disso o ICEV emite menos); A02-HEV × A06-BEV em 20,63; A03-SHEV × A06-BEV em 23,99; A01-ICEV × A04-PHEV em 36,59 |
+| 13 | T36 | Em cada aba, "Download (CSV)" e "Download (Excel)" | Arquivos com o nome da rodada, da vista, da saída e do combustível; o Excel abre com uma planilha |
+| 14 | T36 | Parameters **Free choice** | Lista com o conjunto padrão já marcado; acrescentar X62 (EV Mechanical Transmission Efficiency): o tornado pede 2 pontos novos. Com X50 (CV transmission) −10%, o GEE de SHEV, SPHEV e BEV cai: a equalização do B3 iguala o desempenho ao do ICEV (`docs/23`, seção 8.3) |
+| 15 | T36 | Abrir o "Excel Model … (read-only)" | Mensagem "… point(s) not calculated yet; this project is read-only", sem botão de cálculo |
+| 16 | Base | No PowerShell, numa cópia: `Copy-Item data\base_referencia.sqlite $env:TEMP\base_teste_e1.sqlite` e `.\.venv\Scripts\python.exe tools\load_e1.py $env:TEMP\base_teste_e1.sqlite` | P77 10, P78 31, P79 12; `foreign_key_check: 0 violacoes`, `integrity: ok`, ParamBaseHash `d6429af9fcf8646b` |
+
+Se algo falhar, anote o número do passo e a mensagem na tela.

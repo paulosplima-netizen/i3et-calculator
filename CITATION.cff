@@ -4,8 +4,8 @@ cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 title: "i3ET Calculator: Light Vehicle Cradle-to-Gate Carbon Footprint"
 type: software
-version: 0.16.0
-date-released: 2026-12-07
+version: 0.17.0
+date-released: 2026-12-08
 authors:
   - family-names: Lima
     given-names: Paulo Sergio Pinheiro

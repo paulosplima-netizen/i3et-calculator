@@ -1,6 +1,6 @@
 # Catálogo de telas do aplicativo i3ET Calculator
 
-**Gerado por** `tools/doc_screens/` · **código** de2894a 2026-12-07 · **data** 2026-12-07 · **telas em uso:** 45 · **referência de interface:** Interfaces Revisadas para o i3ET_T01-T46_20261116
+**Gerado por** `tools/doc_screens/` · **código** b6846ed 2026-12-08 · **data** 2026-12-08 · **telas em uso:** 46 · **referência de interface:** Interfaces Revisadas para o i3ET_T01-T46_20261116
 
 Este catálogo documenta as telas **como estão no aplicativo**, uma ficha por tela, e compara cada uma com a tela revisada que é a especificação-alvo desde 16/11/2026. Ele substitui, para as telas em uso, a descrição das sete telas da 0.9.0 no §4 de `docs/04` e completa as descrições por fase (`docs/06` §8 e as especificações do B1 e do B2), que registram como cada tela foi especificada, e não como ficou.
 
@@ -41,6 +41,7 @@ Este catálogo documenta as telas **como estão no aplicativo**, uma ficha por t
 | Results | [T31 · Use phase & life cycle](#t31) | `pages/T31_Use_phase_life_cycle.py` | T31 — Use phase and life cycle | Segue o protótipo com acréscimos |
 | Results | [T35 · Life-cycle cost](#t35) | `pages/T35_Life_cycle_cost.py` | T35 — Life-cycle cost | Segue o protótipo com acréscimos |
 | Results | [T45 · Abatement cost](#t45) | `pages/T45_Abatement_cost.py` | T45 · Abatement cost | Segue o protótipo com acréscimos |
+| Results | [T36 · Sensitivity](#t36) | `pages/T36_Sensitivity.py` | T36 — Sensitivity | Segue o protótipo com acréscimos |
 | Auxiliary Data | [T09 · Market Vehicles](#t09) | `pages/2_Vehicles.py` | Vehicle register | Tela da 0.9.0 mantida |
 | Auxiliary Data | [T12 · Subsystems](#t12) | `pages/T12_Subsystems.py` | Systems and subsystems | Simplificada em relação ao protótipo |
 | Auxiliary Data | [T13 · Mass parameters](#t13) | `pages/T13_Mass_parameters.py` | Mass estimation | Segue o protótipo com acréscimos |
@@ -63,7 +64,7 @@ Este catálogo documenta as telas **como estão no aplicativo**, uma ficha por t
 | Help and export | [T08 · Export](#t08) | `pages/T08_Export.py` | Export | Segue o protótipo com acréscimos |
 | Help and export | [T47 · Display format](#t47) | `pages/T47_Display_format.py` | — | Nova, sem protótipo |
 
-Resumo: 29 seguem o protótipo com acréscimos; 12 estão simplificadas em relação ao protótipo; 2 são telas da 0.9.0 mantidas; 2 são novas, sem protótipo. T09 e T10 ainda executam as páginas da 0.9.0 (`pages/2_Vehicles.py` e `pages/3_Vehicle_parameters.py`). T39, T40 e T42 só mostram conteúdo para quem entrou com conta Master.
+Resumo: 30 seguem o protótipo com acréscimos; 12 estão simplificadas em relação ao protótipo; 2 são telas da 0.9.0 mantidas; 2 são novas, sem protótipo. T09 e T10 ainda executam as páginas da 0.9.0 (`pages/2_Vehicles.py` e `pages/3_Vehicle_parameters.py`). T39, T40 e T42 só mostram conteúdo para quem entrou com conta Master.
 
 ## Telas do plano que ainda não existem
 
@@ -71,7 +72,7 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 
 | Telas | Bloco | Conteúdo |
 |---|---|---|
-| T36, T37 | Etapas finais | Sensibilidade e Monte Carlo |
+| T37 | Etapas finais | Monte Carlo |
 | T43 | Transversal | Biblioteca de relatórios |
 
 ## Fichas das telas
@@ -163,7 +164,7 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 
 #### T03
 
-**T03 · Project Configuration** · menu Home · arquivo `pages/T03_Project_configuration.py` (191 linhas)
+**T03 · Project Configuration** · menu Home · arquivo `pages/T03_Project_configuration.py` (200 linhas)
 
 **Finalidade.** Configuração da análise: modo (EC ou FC), categoria e referência, combustível, norma, curva de distância, versões (fatores, massa, montagem), perfil de parâmetros, regra de potência combinada, receita por caso e fatores de uso combinado de HEV e PHEV.
 
@@ -219,7 +220,7 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 
 #### T04
 
-**T04 · Selected Parameters** · menu Analysis Parameters Setup · arquivo `pages/T04_Selected_parameters.py` (182 linhas)
+**T04 · Selected Parameters** · menu Analysis Parameters Setup · arquivo `pages/T04_Selected_parameters.py` (202 linhas)
 
 **Finalidade.** Os 225 parâmetros do Control Panel (P30) em três profundidades (Basic, Expert, Expanded), com faixa, fonte, módulo que usa e o valor alterado pelo usuário (D08).
 
@@ -233,6 +234,7 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
   - Opção: “Depth”
   - Campo: “Search parameter”
   - Caixa: “Different from current only”
+  - Lista: “Module”
   - Caixa: “Changed only”
   - Botão: “Restore all changes”
 - Painel recolhível: *… · …*
@@ -241,8 +243,9 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
   - Campo: “Value”
   - Número: “Value”
   - Botão: “Restore”
+- Painel recolhível: *Open the screen of an input*
 
-**Tabelas lidas:** D04_UserEFVersion, D06_Analysis, D08_ControlParamValue, D09_Run, P10_EFVersion, P30_ControlParam, P42_DailyDistanceCurve
+**Tabelas lidas:** D04_UserEFVersion, D06_Analysis, D07_AnalysisVehicle, D08_ControlParamValue, D09_Run, D10_MaintenanceScenario, D12_CombinedPowerOverride, D13_UserRecipe, D15_UserBatteryModel, D17_UserAssemblyVersion, D20_UserMassParamVersion, P05_MassParamVersion, P10_EFVersion, P30_ControlParam, P41_VehicleFuel, P42_DailyDistanceCurve
 
 **Tabelas gravadas:** D02_EvaluationAlternative, D06_Analysis, D08_ControlParamValue
 
@@ -504,7 +507,7 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 
 #### T34
 
-**T34 · Life-cycle cost parameters** · menu Analysis Parameters Setup · arquivo `pages/T34_Life_cycle_cost_parameters.py` (143 linhas)
+**T34 · Life-cycle cost parameters** · menu Analysis Parameters Setup · arquivo `pages/T34_Life_cycle_cost_parameters.py` (151 linhas)
 
 **Finalidade.** Premissas do custo de ciclo de vida da análise (M6): câmbio e preços, financiamento, horizonte, depreciação, manutenção, custos unitários e fatores Brasil/EUA, recarga e subsídios, carbono e emissões da manutenção corretiva; preços de energia que decorrem da paridade.
 
@@ -866,7 +869,7 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 
 #### T35
 
-**T35 · Life-cycle cost** · menu Results · arquivo `pages/T35_Life_cycle_cost.py` (201 linhas)
+**T35 · Life-cycle cost** · menu Results · arquivo `pages/T35_Life_cycle_cost.py` (210 linhas)
 
 **Finalidade.** Custo de ciclo de vida de cada motorização e combustível da rodada: custo nivelado por km ou por veículo, composição por categoria, preço do veículo, fluxo de caixa anual e custo acumulado descontado.
 
@@ -902,7 +905,7 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 
 #### T45
 
-**T45 · Abatement cost** · menu Results · arquivo `pages/T45_Abatement_cost.py` (108 linhas)
+**T45 · Abatement cost** · menu Results · arquivo `pages/T45_Abatement_cost.py` (110 linhas)
 
 **Finalidade.** Custo de abatimento (US$/t CO₂e) de cada alternativa contra um comparador escolhido (motorização e combustível), com ou sem o carbono valorado, e a curva de custo marginal de abatimento.
 
@@ -932,6 +935,55 @@ Previstas no quadro do Monday e no pacote Interfaces Revisadas; entram com os bl
 | Do protótipo, ainda não no aplicativo | Persistência de comparadores escolhidos pelo usuário (o padrão fica em C31). |
 
 **Referências:** docs/21 (C31); docs/05h (B6-DIV-04).
+
+#### T36
+
+**T36 · Sensitivity** · menu Results · arquivo `pages/T36_Sensitivity.py` (404 linhas)
+
+**Finalidade.** Sensibilidade dos resultados aos parâmetros: tornado com a faixa mín./máx. da P30, um a um com ±x% e elasticidade, cenários combinados (os 10 da R12 e os do usuário) e varredura de um parâmetro com os cruzamentos entre motorizações. Cada ponto é uma rodada completa contra uma rodada base congelada.
+
+| Aplicativo (02/12/2026) | Protótipo revisado (16/11/2026) |
+|---|---|
+| ![T36 no aplicativo](interface/catalogo/aplicativo/T36.jpg) | ![T36 no protótipo](interface/catalogo/prototipo/T36.jpg) |
+
+**Blocos e controles** (na ordem do código)
+
+  - Download: “Download (CSV)”
+  - Download: “Download (Excel)”
+  - Lista: “Fuel / electricity scenario”
+  - Lista: “Output”
+  - Opção: “Parameters”
+  - Lista: “Parameters to vary”
+  - Botão: “Calculate … point(s)”
+- Abas: *Tornado · One at a time (±x%) · Scenarios · Sweep · Calculation basis*
+- Painel recolhível: *Ranges (edit for this study; P30 does not change)*
+  - Lista: “Vehicle”
+  - Número: “Change (±%)”
+  - Lista: “Scenarios”
+- Painel recolhível: *Scenario contents*
+- Painel recolhível: *New combined scenario*
+  - Campo: “Name”
+  - Botão: “Save scenario”
+  - Lista: “Delete a user scenario”
+  - Botão: “Delete”
+  - Lista: “Parameter”
+  - Número: “From”
+  - Número: “To”
+  - Número: “Points”
+
+**Tabelas lidas:** C31_LifeCycleCost, C36_SensitivityPoint, D06_Analysis, D07_AnalysisVehicle, D08_ControlParamValue, D09_Run, D23_UserScenario, D24_UserScenarioValue, P29_VehicleCategory, P30_ControlParam, P41_VehicleFuel, P77_SensitivityScenario, P78_SensitivityScenarioValue, P79_SensitivityDefault
+
+**Tabelas gravadas:** C36_SensitivityPoint, D09_Run, D23_UserScenario, D24_UserScenarioValue, M01_RunMetadata
+
+**Comparação com o protótipo — segue o protótipo com acréscimos**
+
+| | |
+|---|---|
+| No protótipo | Faixas editáveis (baixo, base, alto) por parâmetro, escolha da saída e do veículo, ranking de impacto, método e exportação em CSV. |
+| Acrescentado no aplicativo | Rodada completa por ponto (massa, dimensionamento, energia, uso e custo, não só o custo direto); cinco saídas (GEE do berço ao túmulo, custo nivelado, berço ao portão, massa, abatimento); conjunto padrão da R10 mais custo ou escolha livre; ±x% com elasticidade; cenários da R12 e do usuário, com o vencedor; varredura com cruzamentos; cache dos pontos (C36); Excel. |
+| Do protótipo, ainda não no aplicativo | Grupo de menu 'Uncertainty' do protótipo (a tela fica em Results); o Monte Carlo (T37) é a etapa E2. |
+
+**Referências:** docs/23 (especificação, P77 a P79, D23, D24, C36); docs/24 (roteiro).
 
 ### Menu Auxiliary Data
 

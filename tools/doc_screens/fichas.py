@@ -314,10 +314,17 @@ F = {
     acr="Comparador escolhível; padrão sem a parcela de carbono; marcas de 'emite mais', 'ganho duplo' e instabilidade; curva de custo marginal.",
     falta="Persistência de comparadores escolhidos pelo usuário (o padrão fica em C31).",
     docs="docs/21 (C31); docs/05h (B6-DIV-04)."),
+"T36": dict(
+    fin="Sensibilidade dos resultados aos parâmetros: tornado com a faixa mín./máx. da P30, um a um com ±x% e elasticidade, cenários combinados (os 10 da R12 e os do usuário) e varredura de um parâmetro com os cruzamentos entre motorizações. Cada ponto é uma rodada completa contra uma rodada base congelada.",
+    sit="Segue o protótipo com acréscimos",
+    tem="Faixas editáveis (baixo, base, alto) por parâmetro, escolha da saída e do veículo, ranking de impacto, método e exportação em CSV.",
+    acr="Rodada completa por ponto (massa, dimensionamento, energia, uso e custo, não só o custo direto); cinco saídas (GEE do berço ao túmulo, custo nivelado, berço ao portão, massa, abatimento); conjunto padrão da R10 mais custo ou escolha livre; ±x% com elasticidade; cenários da R12 e do usuário, com o vencedor; varredura com cruzamentos; cache dos pontos (C36); Excel.",
+    falta="Grupo de menu 'Uncertainty' do protótipo (a tela fica em Results); o Monte Carlo (T37) é a etapa E2.",
+    docs="docs/23 (especificação, P77 a P79, D23, D24, C36); docs/24 (roteiro)."),
 }
 
 # Telas do plano (Monday) que ainda não existem no aplicativo
 PENDENTES = [
-    ("T36, T37", "Etapas finais", "Sensibilidade e Monte Carlo"),
+    ("T37", "Etapas finais", "Monte Carlo"),
     ("T43", "Transversal", "Biblioteca de relatórios"),
 ]

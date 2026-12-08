@@ -45,7 +45,7 @@ def load_sqlite(path: str) -> Base:
     presentes = schema.table_names(conn)
     for full in (schema.TABLES_010 + schema.TABLES_011 + schema.TABLES_012
                  + schema.TABLES_013 + schema.TABLES_014 + schema.TABLES_015
-                 + schema.TABLES_016):
+                 + schema.TABLES_016 + schema.TABLES_017):
         if full in presentes:
             tables[full.split("_")[0]] = pd.read_sql_query(f"SELECT * FROM {full}", conn)
     param_hash = None

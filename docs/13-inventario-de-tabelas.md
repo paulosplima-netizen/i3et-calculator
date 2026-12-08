@@ -1,6 +1,6 @@
 # Inventário de tabelas do aplicativo i3ET Calculator
 
-**Gerado por** `tools/doc_inventory.py` · **SCHEMA_VERSION no código** 0.16 · **código** de2894a 2026-12-07 · **data** 2026-12-07
+**Gerado por** `tools/doc_inventory.py` · **SCHEMA_VERSION no código** 0.17 · **código** de2894a 2026-12-07 · **data** 2026-12-08
 
 Este documento unifica os dicionários de dados por fase (`docs/02`, `docs/07`, `docs/09`, `docs/11` e `docs/15`). Não é escrito à mão: é gerado do esquema que o próprio aplicativo cria, por isso mostra a composição atual de cada tabela, com as colunas acrescentadas nas versões 0.10, 0.11 e 0.12. As regras e equações detalhadas continuam nos dicionários por fase e na especificação funcional. Refazer a cada versão publicada (§8.1 de `docs/04`).
 
@@ -20,7 +20,7 @@ Este documento unifica os dicionários de dados por fase (`docs/02`, `docs/07`, 
 
 Prefixos: **P** parâmetros da base de referência (imutável) · **D** dados do usuário no arquivo de projeto · **C** cálculo, derivado · **R** resultado · **M** metadados. Versões do esquema: 0.9 (setembro), 0.10 (Fase A), 0.11 (B1 e Painel de parâmetros), 0.12 (B2).
 
-## Índice — 133 tabelas, 1176 colunas
+## Índice — 139 tabelas, 1211 colunas
 
 | Tabela | Conteúdo | Desde | Colunas | Chave primária |
 |---|---|---|---|---|
@@ -98,6 +98,9 @@ Prefixos: **P** parâmetros da base de referência (imutável) · **D** dados do
 | [P74_AdoptedEdition](#p74_adoptededition) | Tabela adotada no aplicativo de cada biblioteca (FENABRAVE e PBEV INMETRO), escolhida pelo master na T40 e na T39 (decisão de 06/12/2026) | 0.12 | 4 | Source |
 | [P75_FuelFactorReference](#p75_fuelfactorreference) |  | 0.14 | 5 | IDVF + RefSet |
 | [P76_LightweightMaterialMap](#p76_lightweightmaterialmap) |  | 0.15 | 11 | IDM |
+| [P77_SensitivityScenario](#p77_sensitivityscenario) |  | 0.17 | 5 | IDSS |
+| [P78_SensitivityScenarioValue](#p78_sensitivityscenariovalue) |  | 0.17 | 5 | IDSS + IDCP |
+| [P79_SensitivityDefault](#p79_sensitivitydefault) |  | 0.17 | 5 | IDCP |
 | [D01_Vehicle](#d01_vehicle) | Veículos do projeto | 0.9 | 8 | IDV |
 | [D02_EvaluationAlternative](#d02_evaluationalternative) | Alternativas de avaliação do veículo (versões de massa, receita, fatores, montagem) | 0.9 | 8 | IDV + IDEA |
 | [D03_VehicleParamValue](#d03_vehicleparamvalue) | Valores dos parâmetros de cada veículo do projeto | 0.9 | 5 | IDV + IDVP |
@@ -120,6 +123,8 @@ Prefixos: **P** parâmetros da base de referência (imutável) · **D** dados do
 | [D20_UserMassParamVersion](#d20_usermassparamversion) | Conjunto de parâmetros de massa do usuário | 0.11 | 7 | IDMPVU |
 | [D21_UserMassParam](#d21_usermassparam) | Valores do conjunto de parâmetros de massa do usuário | 0.11 | 10 | IDMPVU + IDSG |
 | [D22_FormatSetting](#d22_formatsetting) | Formato de exibição dos números (T47) | 0.11 | 2 | SettingKey |
+| [D23_UserScenario](#d23_userscenario) |  | 0.17 | 5 | IDUS |
+| [D24_UserScenarioValue](#d24_userscenariovalue) |  | 0.17 | 4 | IDUS + IDCP |
 | [C01_MassBySubgroup](#c01_massbysubgroup) | Massa por subgrupo | 0.9 | 11 | IDV + IDEA + IDSG |
 | [C02_MassByGroup](#c02_massbygroup) | Massa por grupo GREET, com a calibração | 0.9 | 7 | IDV + IDEA + IDGG |
 | [C03_MassByMaterialGroup](#c03_massbymaterialgroup) | Massa por material e grupo | 0.9 | 6 | IDV + IDEA + IDGG + IDM |
@@ -151,6 +156,7 @@ Prefixos: **P** parâmetros da base de referência (imutável) · **D** dados do
 | [C31_LifeCycleCost](#c31_lifecyclecost) |  | 0.16 | 23 | RunID + IDCase + IDVF |
 | [C34_MassValidation](#c34_massvalidation) | Validação de massa contra o fabricante (T38) | 0.11 | 18 | RunID + IDCase |
 | [C35_VehicleLifeStage](#c35_vehiclelifestage) | Vida do veículo por estágio (T18) | 0.11 | 10 | RunID + IDCase + Stage + SubStage |
+| [C36_SensitivityPoint](#c36_sensitivitypoint) |  | 0.17 | 11 | BaseRunID + PointHash + IDCase + IDVF |
 | [R45_PowertrainSummary](#r45_powertrainsummary) | Resultado da rodada por caso e indicador | 0.10 | 7 | RunID + CaseKey + IDInd |
 | [M00_BaseInfo](#m00_baseinfo) | Identificação da base de referência (versão do esquema, hash, origem) | 0.9 | 2 | Key |
 | [M01_RunMetadata](#m01_runmetadata) | Metadados de cada execução do cálculo | 0.9 | 6 | RunID |
@@ -594,7 +600,7 @@ Sua chave é usada em: D06_Analysis, P70_ReferenceSegment.
 
 Catálogo de parâmetros do i3ET Control Panel (Basic, Expert, Expanded) · desde 0.10 · chave primária: **IDCP**
 
-Sua chave é usada em: D08_ControlParamValue, P39_TestNorm, P40_PowertrainSystem, P41_VehicleFuel, P45_CostGroup, P46_CostRule, P58_GenericBatteryModel, P61_BRRouteFactor, P62_BRRouteShare, P64_ParamRevision, P67_ParamAlertParam, P69_ParamRangeAccept, P76_LightweightMaterialMap.
+Sua chave é usada em: D08_ControlParamValue, D24_UserScenarioValue, P39_TestNorm, P40_PowertrainSystem, P41_VehicleFuel, P45_CostGroup, P46_CostRule, P58_GenericBatteryModel, P61_BRRouteFactor, P62_BRRouteShare, P64_ParamRevision, P67_ParamAlertParam, P69_ParamRangeAccept, P76_LightweightMaterialMap, P78_SensitivityScenarioValue, P79_SensitivityDefault.
 
 | # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
 |---|---|---|---|---|---|---|---|---|
@@ -782,7 +788,7 @@ Sua chave é usada em: C17_CycleStatistics, C18_TractiveEnergy, C19_EnergyIntens
 
  · desde 0.14 · chave primária: **IDVF**
 
-Sua chave é usada em: C24_UsePhaseEnergy, C25_UsePhaseGHG, C26_CradleToGrave, C27_CumulativeGHG, C30_CostCashFlow, C31_LifeCycleCost, P75_FuelFactorReference.
+Sua chave é usada em: C24_UsePhaseEnergy, C25_UsePhaseGHG, C26_CradleToGrave, C27_CumulativeGHG, C30_CostCashFlow, C31_LifeCycleCost, C36_SensitivityPoint, P75_FuelFactorReference.
 
 | # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
 |---|---|---|---|---|---|---|---|---|
@@ -1374,6 +1380,44 @@ Sua chave é usada em: P52_ExcelReferenceValue, P56_CombinedPowerFit.
 | 10 | `SourceCells` | TEXT | — | N | Células da planilha |  |  |  |
 | 11 | `NotesLMM` | TEXT | — | N | Observações |  |  |  |
 
+### P77_SensitivityScenario
+
+ · desde 0.17 · chave primária: **IDSS**
+
+Sua chave é usada em: P78_SensitivityScenarioValue.
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDSS** | TEXT | PK | S | Código do cenário (NL, FCUE, FCNE, NCUE, UCFE, NCFE, UCNE, NL_UF75, NL_UF50, NL_UF25) |  |  |  |
+| 2 | `SeqSS` | INTEGER | — | S | Ordem de exibição |  |  |  |
+| 3 | `DsSS` | TEXT | — | S | Nome do cenário (F favorável, N nominal, U desfavorável; C combustão, E elétrico) |  |  |  |
+| 4 | `SourceCells` | TEXT | — | N | Células da planilha (Monte Carlo Model e R12) |  |  |  |
+| 5 | `NotesSS` | TEXT | — | N | Observações |  |  |  |
+
+### P78_SensitivityScenarioValue
+
+ · desde 0.17 · chave primária: **IDSS + IDCP**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDSS** (P77_SensitivityScenario) | TEXT | PK · FK | S | Cenário |  |  |  |
+| 2 | **IDCP** (P30_ControlParam) | TEXT | PK · FK | S | Parâmetro variado |  |  |  |
+| 3 | `Value` | REAL | — | S | Valor: razão ao nominal da planilha (Mode = Ratio) ou valor absoluto (Mode = Absolute) |  |  |  |
+| 4 | `Mode` | TEXT | — | S | `Ratio` = multiplica o valor da rodada base; `Absolute` = substitui (só o fator de utilização) |  | 'Ratio', 'Absolute' |  |
+| 5 | `SourceCells` | TEXT | — | N | Células do Monte Carlo Model de onde vem o valor |  |  |  |
+
+### P79_SensitivityDefault
+
+ · desde 0.17 · chave primária: **IDCP**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDCP** (P30_ControlParam) | TEXT | PK · ref | S | Parâmetro da P30, ou `VEHICLE_MASS` (massa de todos os casos) |  |  |  |
+| 2 | `SeqSD` | INTEGER | — | S | Ordem na tela |  |  |  |
+| 3 | `Topic` | TEXT | — | S | `GHG` (muda o GEE) ou `Cost` (muda só o custo) |  | 'GHG', 'Cost' |  |
+| 4 | `Handling` | TEXT | — | S | `Value` = valor no instantâneo; `UF` = fator de utilização pelo valor informado; `Mass` = ajuste manual de massa |  | 'Value', 'UF', 'Mass' |  |
+| 5 | `NotesSD` | TEXT | — | N | Origem na R10 e observações |  |  |  |
+
 ## Tabelas do usuário (D) — arquivo de projeto
 
 ### D01_Vehicle
@@ -1466,7 +1510,7 @@ Fatores de emissão do usuário · desde 0.9 · chave primária: **IDM + IDEFV**
 
 Configuração da análise (modo EC ou FC, categoria, combustível, versões) · desde 0.10 · chave primária: **IDA**
 
-Sua chave é usada em: C23_UtilityFactor, C24_UsePhaseEnergy, C25_UsePhaseGHG, C26_CradleToGrave, C27_CumulativeGHG, C28_LightweightingEffect, C29_VehiclePrice, C30_CostCashFlow, C31_LifeCycleCost, D07_AnalysisVehicle, D08_ControlParamValue, D09_Run, D10_MaintenanceScenario.
+Sua chave é usada em: C23_UtilityFactor, C24_UsePhaseEnergy, C25_UsePhaseGHG, C26_CradleToGrave, C27_CumulativeGHG, C28_LightweightingEffect, C29_VehiclePrice, C30_CostCashFlow, C31_LifeCycleCost, C36_SensitivityPoint, D07_AnalysisVehicle, D08_ControlParamValue, D09_Run, D10_MaintenanceScenario, D23_UserScenario.
 
 | # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
 |---|---|---|---|---|---|---|---|---|
@@ -1494,7 +1538,7 @@ Sua chave é usada em: C23_UtilityFactor, C24_UsePhaseEnergy, C25_UsePhaseGHG, C
 
 Casos da análise (um por motorização ou veículo escolhido) · desde 0.10 · chave primária: **IDA + IDCase**
 
-Sua chave é usada em: C15_Replacement, C16_EndOfLife, C17_CycleStatistics, C18_TractiveEnergy, C19_EnergyIntensity, C20_PowerSizing, C21_BatterySizing, C22_EqualizationLog, C24_UsePhaseEnergy, C25_UsePhaseGHG, C26_CradleToGrave, C27_CumulativeGHG, C28_LightweightingEffect, C29_VehiclePrice, C30_CostCashFlow, C31_LifeCycleCost, C34_MassValidation, C35_VehicleLifeStage, D12_CombinedPowerOverride.
+Sua chave é usada em: C15_Replacement, C16_EndOfLife, C17_CycleStatistics, C18_TractiveEnergy, C19_EnergyIntensity, C20_PowerSizing, C21_BatterySizing, C22_EqualizationLog, C24_UsePhaseEnergy, C25_UsePhaseGHG, C26_CradleToGrave, C27_CumulativeGHG, C28_LightweightingEffect, C29_VehiclePrice, C30_CostCashFlow, C31_LifeCycleCost, C34_MassValidation, C35_VehicleLifeStage, C36_SensitivityPoint, D12_CombinedPowerOverride.
 
 | # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
 |---|---|---|---|---|---|---|---|---|
@@ -1533,7 +1577,7 @@ Parâmetros do Control Panel alterados pelo usuário · desde 0.10 · chave prim
 
 Rodada congelada (entradas, hash e estado) · desde 0.10 · chave primária: **RunID**
 
-Sua chave é usada em: C15_Replacement, C16_EndOfLife, C17_CycleStatistics, C18_TractiveEnergy, C19_EnergyIntensity, C20_PowerSizing, C21_BatterySizing, C22_EqualizationLog, C23_UtilityFactor, C24_UsePhaseEnergy, C25_UsePhaseGHG, C26_CradleToGrave, C27_CumulativeGHG, C28_LightweightingEffect, C29_VehiclePrice, C30_CostCashFlow, C31_LifeCycleCost, C34_MassValidation, C35_VehicleLifeStage, R45_PowertrainSummary.
+Sua chave é usada em: C15_Replacement, C16_EndOfLife, C17_CycleStatistics, C18_TractiveEnergy, C19_EnergyIntensity, C20_PowerSizing, C21_BatterySizing, C22_EqualizationLog, C23_UtilityFactor, C24_UsePhaseEnergy, C25_UsePhaseGHG, C26_CradleToGrave, C27_CumulativeGHG, C28_LightweightingEffect, C29_VehiclePrice, C30_CostCashFlow, C31_LifeCycleCost, C34_MassValidation, C35_VehicleLifeStage, C36_SensitivityPoint, R45_PowertrainSummary.
 
 | # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
 |---|---|---|---|---|---|---|---|---|
@@ -1740,6 +1784,31 @@ Formato de exibição dos números (T47) · desde 0.11 · chave primária: **Set
 |---|---|---|---|---|---|---|---|---|
 | 1 | **SettingKey** | TEXT | PK | S | PK; hoje só `format` |  |  |  |
 | 2 | `SettingValue` | TEXT | — | S | Valor da configuração de formato (casas, unidade, separador) |  |  |  |
+
+### D23_UserScenario
+
+ · desde 0.17 · chave primária: **IDUS**
+
+Sua chave é usada em: D24_UserScenarioValue.
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDUS** | TEXT | PK | S | Código do cenário do usuário (US-n) |  |  |  |
+| 2 | `IDA` (D06_Analysis) | INTEGER | FK | S | Análise a que o cenário pertence |  |  |  |
+| 3 | `DsUS` | TEXT | — | S | Nome dado pelo usuário |  |  |  |
+| 4 | `CreatedAt` | TEXT | — | N | Data e hora da criação (ISO 8601) |  |  |  |
+| 5 | `NotesUS` | TEXT | — | N | Observações do usuário |  |  |  |
+
+### D24_UserScenarioValue
+
+ · desde 0.17 · chave primária: **IDUS + IDCP**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **IDUS** (D23_UserScenario) | TEXT | PK · FK | S | Cenário do usuário |  |  |  |
+| 2 | **IDCP** (P30_ControlParam) | TEXT | PK · ref | S | Parâmetro da P30 ou `VEHICLE_MASS` |  |  |  |
+| 3 | `Value` | REAL | — | S | Razão ou valor absoluto, conforme `Mode` |  |  |  |
+| 4 | `Mode` | TEXT | — | S | `Ratio` (multiplica a base) ou `Absolute` (substitui) |  | 'Ratio', 'Absolute' |  |
 
 ## Tabelas de cálculo (C) — derivadas, recalculáveis
 
@@ -2294,6 +2363,24 @@ Vida do veículo por estágio (T18) · desde 0.11 · chave primária: **RunID + 
 | 8 | `SourceCell` | TEXT | — | N | Célula de origem |  |  |  |
 | 9 | `Method` | TEXT | — | N | `from_EF` (lê o `IDM 99` de `P11` na versão `IDEFV` do cenário — **padrão**), `process` (calcula por `P22` × `P25`) ou `fixed` (usa o valor agregado) |  |  |  |
 | 10 | `Note` | TEXT | — | N | Observação do cálculo |  |  |  |
+
+### C36_SensitivityPoint
+
+ · desde 0.17 · chave primária: **BaseRunID + PointHash + IDCase + IDVF**
+
+| # | Coluna | Tipo | Chave | Obr. | Descrição | Un. | Domínio | Desde |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **BaseRunID** (D09_Run) | TEXT | PK · FK | S | Rodada base |  |  |  |
+| 2 | **PointHash** | TEXT | PK | S | Impressão do ponto: SHA-256 (16 caracteres) da rodada base e das alterações |  |  |  |
+| 3 | `IDA` (D06_Analysis) | INTEGER | ref | S | Análise da rodada base |  |  |  |
+| 4 | `Changes` | TEXT | — | S | Alterações do ponto, em JSON: lista de [IDCP, valor]; vazia no ponto base |  |  |  |
+| 5 | **IDCase** (D07_AnalysisVehicle) | INTEGER | PK · ref | S | Caso da EC |  |  |  |
+| 6 | **IDVF** (P41_VehicleFuel) | TEXT | PK · ref | S | Combustível |  |  |  |
+| 7 | `GHGgkm` | REAL | — | N | GEE do berço ao túmulo (C26.TotalGkm) | g CO₂e/km |  |  |
+| 8 | `CradleToGateKg` | REAL | — | N | GEE do berço ao portão (C26.ProductionKg) | kg CO₂e |  |  |
+| 9 | `MassKg` | REAL | — | N | Massa do veículo (soma de C10.FinalMassKg) | kg |  |  |
+| 10 | `LCCUSDkm` | REAL | — | N | Custo nivelado (C31.LCCUSDkm) | US$/km |  |  |
+| 11 | `AbatementUSDt` | REAL | — | N | Custo de abatimento em relação ao caso de comparação (C31) | US$/t CO₂e |  |  |
 
 ## Tabelas de resultado (R)
 

@@ -62,6 +62,8 @@ SCREENS = {
     "T34": ("pages/T34_Life_cycle_cost_parameters.py", "Life-cycle cost parameters", "💲"),
     "T35": ("pages/T35_Life_cycle_cost.py", "Life-cycle cost", "💰"),
     "T45": ("pages/T45_Abatement_cost.py", "Abatement cost", "📉"),
+    # E1 (0.17): sensibilidade
+    "T36": ("pages/T36_Sensitivity.py", "Sensitivity", "🎚"),
 }
 
 MENUS = {
@@ -69,7 +71,7 @@ MENUS = {
     "Analysis Parameters Setup": ["T04", "T10", "T11", "T16", "T17", "T38", "T28", "T32",
                                   "T34", "T41"],
     "Results": ["T05", "T06", "T18", "T22", "T23", "T24", "T25", "T44", "T31", "T35",
-                "T45"],
+                "T45", "T36"],
     "Auxiliary Data": ["T09", "T12", "T13", "T14", "T15", "T46", "T48", "T39", "T40", "T42",
                        "T19", "T20", "T21", "T26", "T27", "T29", "T30", "T33"],
     "Help and export": ["T07", "T08", "T47"],

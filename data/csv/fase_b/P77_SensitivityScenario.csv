@@ -1,0 +1,11 @@
+﻿IDSS;SeqSS;DsSS;SourceCells;NotesSS
+NL;1;Nominal levels;Monte Carlo Model Z3:Z27, R12 E22;Valores da planilha aplicados como razão ao nominal (NL) sobre a base da rodada, fator de utilização absoluto
+FCUE;2;Favorable combustion, unfavorable electric;Monte Carlo Model AA3:AA27, R12 F22;Valores da planilha aplicados como razão ao nominal (NL) sobre a base da rodada, fator de utilização absoluto
+FCNE;3;Favorable combustion, nominal electric;Monte Carlo Model AB3:AB27, R12 G22;Valores da planilha aplicados como razão ao nominal (NL) sobre a base da rodada, fator de utilização absoluto
+NCUE;4;Nominal combustion, unfavorable electric;Monte Carlo Model AC3:AC27, R12 H22;Valores da planilha aplicados como razão ao nominal (NL) sobre a base da rodada, fator de utilização absoluto
+UCFE;5;Unfavorable combustion, favorable electric;Monte Carlo Model AD3:AD27, R12 I22;Valores da planilha aplicados como razão ao nominal (NL) sobre a base da rodada, fator de utilização absoluto
+NCFE;6;Nominal combustion, favorable electric;Monte Carlo Model AE3:AE27, R12 J22;Valores da planilha aplicados como razão ao nominal (NL) sobre a base da rodada, fator de utilização absoluto
+UCNE;7;Unfavorable combustion, nominal electric;Monte Carlo Model AF3:AF27, R12 K22;Valores da planilha aplicados como razão ao nominal (NL) sobre a base da rodada, fator de utilização absoluto
+NL_UF75;8;Nominal levels, utility factor 75%;Monte Carlo Model AG3:AG27, R12 L22;Valores da planilha aplicados como razão ao nominal (NL) sobre a base da rodada, fator de utilização absoluto
+NL_UF50;9;Nominal levels, utility factor 50%;Monte Carlo Model AH3:AH27, R12 M22;Valores da planilha aplicados como razão ao nominal (NL) sobre a base da rodada, fator de utilização absoluto
+NL_UF25;10;Nominal levels, utility factor 25%;Monte Carlo Model AI3:AI27, R12 N22;Valores da planilha aplicados como razão ao nominal (NL) sobre a base da rodada, fator de utilização absoluto

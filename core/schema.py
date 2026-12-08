@@ -501,6 +501,7 @@ def create_schema(conn: sqlite3.Connection, *, with_calc: bool = True) -> None:
         apply_014(conn)
         apply_015(conn)
         apply_016(conn)
+        apply_017(conn)
     conn.commit()
 
 
@@ -521,7 +522,7 @@ def create_schema(conn: sqlite3.Connection, *, with_calc: bool = True) -> None:
 # mesmos blocos a um banco vazio e a um projeto da 0.9.0 ja preenchido.
 
 #: Versao do esquema do arquivo de projeto, gravada em M03_Project.
-SCHEMA_VERSION = "0.16"
+SCHEMA_VERSION = "0.17"
 
 # --------------------------------------------------------------------------
 # BLOCO S5 -- Parametros da Fase A (P26 a P30, P35, P36, P49 a P55)
@@ -1004,6 +1005,7 @@ def migrate(conn: sqlite3.Connection, *, project_name: str | None = None,
     feito.extend(apply_014(conn))
     feito.extend(apply_015(conn))
     feito.extend(apply_016(conn))
+    feito.extend(apply_017(conn))
 
     if project_name is not None:
         if conn.execute("SELECT COUNT(*) FROM M03_Project").fetchone()[0] == 0:
@@ -2373,6 +2375,89 @@ def apply_016(conn: sqlite3.Connection) -> list[str]:
     return feito
 
 
+# ==========================================================================
+# SCHEMA 0.17 -- E1: sensibilidade (T36)
+#   S29 parametros: conjunto padrao (P79) e cenarios combinados de referencia da planilha
+#       (P77, P78: R12 / Monte Carlo Model Z:AI).
+#   S30 dados do usuario: cenarios combinados proprios (D23, D24) e resumo dos pontos
+#       calculados (C36, por rodada base e ponto; cache).
+#   S31 apply_017. docs/23.
+# ==========================================================================
+DDL_PARAMS_017 = """
+CREATE TABLE IF NOT EXISTS P77_SensitivityScenario (
+  IDSS        TEXT PRIMARY KEY,
+  SeqSS       INTEGER NOT NULL,
+  DsSS        TEXT NOT NULL,
+  SourceCells TEXT,
+  NotesSS     TEXT
+);
+
+CREATE TABLE IF NOT EXISTS P78_SensitivityScenarioValue (
+  IDSS        TEXT NOT NULL REFERENCES P77_SensitivityScenario(IDSS),
+  IDCP        TEXT NOT NULL REFERENCES P30_ControlParam(IDCP),
+  Value       REAL NOT NULL,
+  Mode        TEXT NOT NULL CHECK (Mode IN ('Ratio','Absolute')),
+  SourceCells TEXT,
+  PRIMARY KEY (IDSS, IDCP)
+);
+
+CREATE TABLE IF NOT EXISTS P79_SensitivityDefault (
+  IDCP        TEXT PRIMARY KEY,
+  SeqSD       INTEGER NOT NULL,
+  Topic       TEXT NOT NULL CHECK (Topic IN ('GHG','Cost')),
+  Handling    TEXT NOT NULL DEFAULT 'Value' CHECK (Handling IN ('Value','UF','Mass')),
+  NotesSD     TEXT
+);
+"""
+
+DDL_USER_017 = """
+CREATE TABLE IF NOT EXISTS D23_UserScenario (
+  IDUS        TEXT PRIMARY KEY,
+  IDA         INTEGER NOT NULL REFERENCES D06_Analysis(IDA),
+  DsUS        TEXT NOT NULL,
+  CreatedAt   TEXT,
+  NotesUS     TEXT
+);
+
+CREATE TABLE IF NOT EXISTS D24_UserScenarioValue (
+  IDUS        TEXT NOT NULL REFERENCES D23_UserScenario(IDUS),
+  IDCP        TEXT NOT NULL,
+  Value       REAL NOT NULL,
+  Mode        TEXT NOT NULL CHECK (Mode IN ('Ratio','Absolute')),
+  PRIMARY KEY (IDUS, IDCP)
+);
+
+CREATE TABLE IF NOT EXISTS C36_SensitivityPoint (
+  BaseRunID       TEXT    NOT NULL REFERENCES D09_Run(RunID),
+  PointHash       TEXT    NOT NULL,
+  IDA             INTEGER NOT NULL,
+  Changes         TEXT    NOT NULL,
+  IDCase          INTEGER NOT NULL,
+  IDVF            TEXT    NOT NULL,
+  GHGgkm          REAL,
+  CradleToGateKg  REAL,
+  MassKg          REAL,
+  LCCUSDkm        REAL,
+  AbatementUSDt   REAL,
+  PRIMARY KEY (BaseRunID, PointHash, IDCase, IDVF)
+);
+"""
+
+#: Tabelas de parametros da E1 (entram no ParamBaseHash).
+PARAM_TABLES_017 = ["P77_SensitivityScenario", "P78_SensitivityScenarioValue",
+                    "P79_SensitivityDefault"]
+USER_TABLES_017 = ["D23_UserScenario", "D24_UserScenarioValue", "C36_SensitivityPoint"]
+TABLES_017 = PARAM_TABLES_017 + USER_TABLES_017
+
+
+def apply_017(conn: sqlite3.Connection) -> list[str]:
+    """Cria as tabelas da E1 (S29, S30). Nao altera dados; pode ser repetido."""
+    antes = table_names(conn)
+    conn.executescript(DDL_PARAMS_017)
+    conn.executescript(DDL_USER_017)
+    return [f"criada {n}" for n in TABLES_017 if n not in antes]
+
+
 # --------------------------------------------------------------------------
 # BLOCO S9 -- Impressao digital da base (ParamBaseHash)
 #   O que faz : calcula o SHA-256 do conteudo das tabelas de parametros. E a
@@ -2390,7 +2475,7 @@ def param_base_hash(conn: sqlite3.Connection) -> str:
     h = hashlib.sha256()
     for tabela in (PARAM_TABLES + PARAM_TABLES_010 + PARAM_TABLES_011 + PARAM_TABLES_012
                    + PARAM_TABLES_013 + PARAM_TABLES_014 + PARAM_TABLES_015
-                   + PARAM_TABLES_016):
+                   + PARAM_TABLES_016 + PARAM_TABLES_017):
         if tabela not in presentes or tabela in EDITORIAL_TABLES:
             continue
         h.update(tabela.encode("utf-8"))

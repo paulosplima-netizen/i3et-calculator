@@ -24,7 +24,7 @@ def conn():
 
 def test_tabelas_do_b6_existem(conn):
     assert set(schema.TABLES_016) <= schema.table_names(conn)
-    assert schema.SCHEMA_VERSION == "0.16"
+    assert schema.SCHEMA_VERSION >= "0.16"
 
 
 def test_grupos_de_custo(conn):
