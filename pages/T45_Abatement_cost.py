@@ -12,6 +12,7 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
+from core import formatting as fm
 from core import lcc
 from ui import flow, navigation, use
 from ui import lcc as ul
@@ -56,7 +57,7 @@ carbono = b.toggle("Include the valued carbon in the costs", value=False,
                         "would otherwise count the avoided emissions twice. On: the i3ET "
                         "definition (M6 row 216).")
 with c:
-    moeda, mult = ul.currency(cp, "t45_moeda")
+    moeda, mult = ul.currency(cp, "t45_moeda", fmt)
 
 base = c31[(c31["Vehicle"] == base_v) & (c31["IDVF"] == base_f)].iloc[0].to_dict()
 linhas = []
@@ -71,8 +72,8 @@ for r in c31[c31["IDVF"] == alt_f].sort_values("IDCase").to_dict("records"):
                        Flag=FLAGS[lcc.abatement_flag(r, base, with_carbon=carbono)]))
 t = pd.DataFrame(linhas)
 st.caption(f"Comparator {base_v} with {nomes.get(base_f, base_f)}: levelized cost "
-           f"{base['LCCUSDkm'] * mult:.4f} {moeda}/km, cradle to grave "
-           f"{base['GHGgkm']:.2f} g CO₂e/km.")
+           f"{fm.fmt(base['LCCUSDkm'] * mult, 'factor', fmt)} {moeda}/km, cradle to grave "
+           f"{fm.fmt(base['GHGgkm'], 'ratio', fmt)} g CO₂e/km.")
 if not len(t):
     st.info("Choose a different comparator or fuel: there is nothing to compare.")
     st.stop()
@@ -86,17 +87,18 @@ if len(ok):
     ok["Reduction"] = -ok["dGHG"]
     ok["x1"] = ok["Reduction"].cumsum()
     ok["x0"] = ok["x1"] - ok["Reduction"]
-    st.altair_chart(alt.Chart(ok).mark_rect(stroke="white").encode(
+    st.altair_chart(ul.chart_locale(alt.Chart(ok).mark_rect(stroke="white").encode(
         x=alt.X("x0:Q", title="Emission reduction against the comparator (g CO₂e/km)"),
         x2="x1:Q", y=alt.Y("Abatement:Q", title=f"Abatement cost ({moeda}/t CO₂e)"),
         y2=alt.datum(0),
         color=alt.Color("Vehicle:N", title=None, sort=list(ok["Vehicle"]),
                         legend=alt.Legend(orient="bottom", columns=6, labelLimit=0)),
-        tooltip=["Vehicle", alt.Tooltip("Reduction:Q", format=",.2f"),
-                 alt.Tooltip("Abatement:Q", format=",.0f")])
+        tooltip=["Vehicle", alt.Tooltip("Reduction:Q", format=ul.d3("ratio", fmt)),
+                 alt.Tooltip("Abatement:Q", format=ul.d3("money", fmt))])
         .properties(width=720, height=405, title="Marginal abatement cost curve",
                     padding={"left": 80, "top": 10, "right": 10, "bottom": 10},
-                    autosize=alt.AutoSizeParams(type="pad")), use_container_width=False)
+                    autosize=alt.AutoSizeParams(type="pad")), fmt),
+        use_container_width=False)
     st.caption("Each bar is an alternative: width = g CO₂e/km avoided against the "
                "comparator, height = cost of each tonne avoided, cheapest first. The "
                "alternatives are not additive: each one replaces the comparator.")

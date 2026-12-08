@@ -39,6 +39,10 @@ with flow.connect(ctx.path) as conn:
     market = {r[0]: f"{r[1]} · {r[2]}" for r in conn.execute(
         "SELECT IDMV, DsMV, IDVPT FROM P26_MarketVehicle "
         f"WHERE {md.ready_vehicles_sql(conn)} ORDER BY DsMV COLLATE NOCASE")}
+    mpv_names = {r[0]: f"{r[0]} · {r[1]}" + (f" ({r[2]})" if r[2] else "") for r in conn.execute(
+        "SELECT IDMPV, DsMPV, DateIDMPV FROM P05_MassParamVersion")}
+    mpv_names.update({r[0]: f"{r[0]} · {r[1]} (yours)" for r in conn.execute(
+        "SELECT IDMPVU, DsMPVU FROM D20_UserMassParamVersion")})
     fuels = cp.config_options(conn, "X19")
     curves = cp.config_options(conn, "X27")
     fuel_ref, curve_ref = (conn.execute(
@@ -84,7 +88,12 @@ with st.form("new_analysis"):
              "Excel model (only for the SELEÇÃO of the category; with another reference "
              "ICEV the five cases stay pending).")
     d1, d2, d3 = st.columns(3)
-    idmpv = d1.selectbox("Mass parameters", mpvs)
+    idmpv = d1.selectbox("Mass parameters", mpvs, format_func=lambda v: mpv_names.get(v, str(v)),
+                         help="Version of the mass estimation parameters (β, governing "
+                              "characteristic and reference mass of each of the 43 "
+                              "subsystems), used by M1 to estimate the mass of each subsystem "
+                              "from the vehicle dimensions and power. 1 · Original is the one "
+                              "of the i3ET; your versions are created on T13.")
     idapv = d2.selectbox("Assembly", apvs,
                          help="Version of the assembly GHG: A-EF reads it from the emission "
                               "factor list; A-G22/A-G23 by process (GREET); i3ET-BR23 legacy "

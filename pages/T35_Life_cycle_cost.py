@@ -11,6 +11,7 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
+from core import formatting as fm
 from ui import flow, navigation, use
 from ui import lcc as ul
 
@@ -63,13 +64,17 @@ fuel = a.selectbox("Fuel / electricity scenario", cenarios,
                    format_func=lambda k: nomes.get(k, k))
 unidade = b.radio("Unit", ["per km", "per vehicle"], horizontal=True)
 with c:
-    moeda, mult = ul.currency(cp, "t35_moeda")
+    moeda, mult = ul.currency(cp, "t35_moeda", fmt)
 por_km = unidade == "per km"
-st.caption(f"Horizon {cp.years} years · {cp.lifespan_km:,.0f} km · discount rate "
-           f"{cp.discount:.0%}/year · financing {cp.down:.0%} down, {cp.loan_rate:.0%}/year, "
-           f"{cp.loan_years} years (Price table) · end of life: {cp.terminal} · carbon "
-           f"US$ {cp.carbon_usd_t:g}/t ({cp.timing}) · corrective maintenance emissions "
-           f"{'on' if cp.cm_on else 'off'}")
+def n(v, q):
+    return fm.fmt(v, q, fmt, with_unit=q == "share")
+
+
+st.caption(f"Horizon {cp.years} years · {n(cp.lifespan_km, 'distance')} km · discount rate "
+           f"{n(cp.discount, 'share')}/year · financing {n(cp.down, 'share')} down, "
+           f"{n(cp.loan_rate, 'share')}/year, {cp.loan_years} years (Price table) · end of "
+           f"life: {cp.terminal} · carbon US$ {n(cp.carbon_usd_t, 'money')}/t ({cp.timing}) · "
+           f"corrective maintenance emissions {'on' if cp.cm_on else 'off'}")
 
 sub = c31[c31["IDVF"] == fuel].sort_values("IDCase").copy()
 base = sub[sub["Powertrain"] == "ICEV"]
@@ -90,11 +95,12 @@ with tab_c:
     use.show(t, {"Price": "money", "LCC": classe, "Diff": classe, "DiffPct": "share"}, fmt,
              {"Price": f"Consumer price ({moeda})", "LCC": f"Levelized cost ({u})",
               "Diff": f"Difference vs. ICEV ({u})", "DiffPct": "Difference vs. ICEV (%)"})
-    st.altair_chart(alt.Chart(t).mark_bar().encode(
+    st.altair_chart(ul.chart_locale(alt.Chart(t).mark_bar().encode(
         x=alt.X("Vehicle:N", sort=None, title=None),
         y=alt.Y("LCC:Q", title=f"Levelized cost ({u})"),
-        tooltip=["Vehicle", alt.Tooltip("LCC:Q", format=",.4f" if por_km else ",.0f")])
-        .properties(**chart_props("Levelized life-cycle cost")), use_container_width=False)
+        tooltip=["Vehicle", alt.Tooltip("LCC:Q", format=ul.d3(classe, fmt))])
+        .properties(**chart_props("Levelized life-cycle cost")), fmt),
+        use_container_width=False)
     st.caption("Levelized cost = present value of all costs ÷ present value of the kilometres "
                "(as the i3ET, M6 row 204). Multiplying the cost per km by the undiscounted "
                "lifetime km does not give the cost per vehicle.")
@@ -106,15 +112,16 @@ with tab_b:
     longo["Category"] = longo["Cat"].map(CATS)
     longo["Value"] = longo["PV"] * mult / (longo["PVKm"] if por_km else 1.0)
     u = f"{moeda}/km" if por_km else f"{moeda}/vehicle"
-    st.altair_chart(alt.Chart(longo).mark_bar().encode(
+    st.altair_chart(ul.chart_locale(alt.Chart(longo).mark_bar().encode(
         x=alt.X("Vehicle:N", sort=None, title=None),
         y=alt.Y("sum(Value):Q", title=f"Levelized cost ({u})"),
         color=alt.Color("Category:N", sort=list(CATS.values()), title=None,
                         legend=alt.Legend(orient="bottom", columns=4, labelLimit=0)),
         order=alt.Order("Cat:N"),
         tooltip=["Vehicle", "Category",
-                 alt.Tooltip("Value:Q", format=",.4f" if por_km else ",.0f")])
-        .properties(**chart_props("Cost breakdown by category")), use_container_width=False)
+                 alt.Tooltip("Value:Q", format=ul.d3("factor" if por_km else "money", fmt))])
+        .properties(**chart_props("Cost breakdown by category")), fmt),
+        use_container_width=False)
     piv = longo.pivot_table(index="Vehicle", columns="Category", values="Value",
                             sort=False).reset_index()
     use.show(piv, {k: "factor" if por_km else "money" for k in CATS.values()}, fmt)
@@ -132,7 +139,7 @@ with tab_p:
     use.show(piv.reset_index(), {k: "money" for k in piv.columns}, fmt)
     st.caption(f"Price = Σ mass × cost per kg × Brazil/USA factor + battery kWh × cost per kWh "
                f"× factor (M6 rows 153 to 158 and 202). Factor of this category: "
-               f"{float(c29['PriceFactor'].iloc[0]):g}. Cost parameters on T34.")
+               f"{n(float(c29['PriceFactor'].iloc[0]), 'ratio')}. Cost parameters on T34.")
     with st.expander("Quantities and unit costs"):
         use.show(pr[["Vehicle", "Group", "Quantity", "UnitCostUSD", "PriceFactor", "CostUSD"]],
                  {"Quantity": "mass", "UnitCostUSD": "money", "PriceFactor": "ratio",
@@ -163,18 +170,19 @@ with tab_a:
     base_ch = alt.Chart(cc).encode(
         x=alt.X("Year:Q", title="Year", axis=alt.Axis(tickMinStep=1, format="d")),
         y=alt.Y("CumulativeShown:Q", title=f"Cumulative discounted cost ({moeda}/vehicle)",
-                axis=alt.Axis(format=",.0f")),
+                axis=alt.Axis(format=",.0f")),  # eixo em unidades inteiras
         color=alt.Color("Vehicle:N", title=None,
                         legend=alt.Legend(orient="bottom", columns=6, labelLimit=0)),
-        tooltip=["Vehicle", "Year", alt.Tooltip("CumulativeShown:Q", format=",.0f")])
-    st.altair_chart((base_ch.mark_line(strokeDash=[5, 4], strokeWidth=1.5)
+        tooltip=["Vehicle", "Year",
+                 alt.Tooltip("CumulativeShown:Q", format=ul.d3("money", fmt))])
+    st.altair_chart(ul.chart_locale((base_ch.mark_line(strokeDash=[5, 4], strokeWidth=1.5)
                      + base_ch.mark_point(filled=True, size=55))
-                    .properties(**chart_props("Cumulative discounted cost per year")),
-                    use_container_width=False)
+                    .properties(**chart_props("Cumulative discounted cost per year"))
+                    , fmt), use_container_width=False)
     x = pd.DataFrame(ul.payback({v: g for v, g in cc.groupby("Vehicle")}))
     if len(x):
         x["Cheaper after"] = x["LowerAfter"]
-        use.show(x[["A", "B", "Year", "Cheaper after"]], {"Year": "ratio"}, fmt,
+        use.show(x[["A", "B", "Year", "Cheaper after"]], {"Year": "generic"}, fmt,
                  {"Year": "Crossing (year)"})
         st.caption("Year (interpolated) in which a powertrain with a higher purchase cost "
                    "becomes cheaper in the cumulative discounted cost.")
@@ -187,11 +195,12 @@ with tab_x:
         f"- **Source:** M6 TCO and LCC Module of the i3ET (reference workbook "
         f"LCA_LV_i3ET_20261207, with the author's corrections); run `{rid}`, tables C29 to "
         f"C31.\n"
-        f"- **Energy prices:** energy parity at US$ {cp.energy_usd_mj:g}/MJ unless an own price "
+        f"- **Energy prices:** energy parity at US$ {n(cp.energy_usd_mj, 'factor')}/MJ unless an "
+        f"own price "
         f"is set on T34; electricity mixes home, companies and electrostations.\n"
         f"- **Maintenance & repair:** price × maintenance rate of the year (linear up to the "
-        f"14th-year value) × repair factor {cp.repair:g}.\n"
-        f"- **Carbon:** US$ {cp.carbon_usd_t:g}/t CO₂e on the GHG of the whole life; "
+        f"14th-year value) × repair factor {n(cp.repair, 'ratio')}.\n"
+        f"- **Carbon:** US$ {n(cp.carbon_usd_t, 'money')}/t CO₂e on the GHG of the whole life; "
         f"{MOMENTO[cp.timing == 'AtPurchase']}.\n"
         f"- **Abatement cost:** T45. Divergences from the workbook: docs/05h.")
     st.download_button("Download results (CSV)", c31.to_csv(index=False),

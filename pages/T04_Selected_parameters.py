@@ -8,7 +8,8 @@ import streamlit as st
 
 from core import control_params as cp
 from core import formatting as fm
-from ui import flow
+from ui import flow, navigation, state
+from ui import param_index as pi
 
 ctx = flow.begin("Selected Parameters", edit=True)
 LEVELS = {"Basic": ("B",), "Expert": ("B", "E"), "Expanded": ("B", "E", "X")}
@@ -88,12 +89,17 @@ with flow.connect(ctx.path) as conn:
                                     "Changed": st.column_config.TextColumn("≠", width="small")})
         st.stop()
 
-    t1, t2, t3 = st.columns([3, 1.5, 2])
+    t1, t0, t2, t3 = st.columns([2.6, 1.6, 1.3, 1.8])
     if "t04_prefill" in st.session_state:       # vindo da T48 (Parameter review)
         st.session_state["t04_term"] = st.session_state.pop("t04_prefill")
     term = t1.text_input("Search parameter", placeholder="id, name or unit",
                          key="t04_term").strip().lower()
+    modulos = sorted({r[10] for r in rows if r[10]})
+    modulo = t0.selectbox("Module", ["All", *modulos], key="t04_mod",
+                          help="M1M2 mass and manufacturing · M3 energy and sizing · M4 use "
+                               "phase · M5 lightweighting · M6 life-cycle cost · UI display")
     only_changed = t2.checkbox("Changed only")
+    tambem = pi.also_on(conn, state.REPO)
     n_over = sum(1 for e in eff.values() if e.source == "User")
     if t3.button("Restore all changes", disabled=not (ctx.can_edit and n_over),
                  help="Depths are linked: this returns every parameter of the analysis to "
@@ -107,6 +113,8 @@ with flow.connect(ctx.path) as conn:
             return False
         if only_changed and eff[idcp].source != "User":
             return False
+        if modulo != "All" and r[10] != modulo:
+            return False
         return term in " ".join([idcp, ds or "", ut or ""]).lower()
 
     visible = [r for r in rows if _shown(r)]
@@ -119,7 +127,8 @@ with flow.connect(ctx.path) as conn:
             for idcp, sec, lvl, ds, ut, calc, lo, mf, hi, ref, mod, cell in subset:
                 e = eff[idcp]
                 a, b, c, d = st.columns([3, 1.4, 2.4, 1])
-                a.write(f"**{ds}**  \n`{idcp}` · {ut or '—'} · module {mod or '—'}")
+                outras = " · also on " + ", ".join(tambem[idcp]) if idcp in tambem else ""
+                a.write(f"**{ds}**  \n`{idcp}` · {ut or '—'} · module {mod or '—'}{outras}")
                 if calc:
                     if e.value is not None:
                         q = "share" if idcp == "X131" else "generic"
@@ -180,3 +189,14 @@ with flow.connect(ctx.path) as conn:
                             st.rerun()
                     except ValueError as erro:
                         c.error(str(erro))
+
+    # Entradas em forma de tabela: editor próprio; aqui só o índice (ajuste do B6, 08/12/2026)
+    st.markdown("**Other inputs of this analysis**")
+    st.caption("Inputs that are tables rather than single values. They are edited on their own "
+               "screens; the run freezes them together with the parameters above.")
+    outros = pi.other_inputs(conn, ida)
+    st.dataframe(outros, hide_index=True, use_container_width=True)
+    with st.expander("Open the screen of an input"):
+        for code in dict.fromkeys(outros["Screen"]):
+            navigation.link(code)
+

@@ -11,6 +11,7 @@ import pandas as pd
 import streamlit as st
 
 from core import control_params as cp
+from core import formatting as fm
 from core import fuels as fu
 from core import lcc
 from core import sizing as sz
@@ -71,9 +72,14 @@ with tab_e:
                        or (meta[i][3] is not None and eff[i].text is None)]
             escolhas = [i for i in ids if i not in numeros]
             if numeros:
+                # participações (unidade "%…", guardadas como fração) em %, como nas demais
+                # telas com o formato do projeto (T47); a gravação volta à fração
+                k = {i: (100.0 if fmt.share_as == "percent"
+                         and (meta[i][1] or "").startswith("%") else 1.0) for i in numeros}
                 t = pd.DataFrame([dict(IDCP=i, Parameter=meta[i][0], Unit=meta[i][1] or "",
-                                       Value=float(eff[i].value or 0.0),
-                                       Default=meta[i][2],
+                                       Value=float(eff[i].value or 0.0) * k[i],
+                                       Default=None if meta[i][2] is None
+                                       else meta[i][2] * k[i],
                                        Origin="edited" if eff[i].source == "User" else
                                        "default") for i in numeros])
                 ed = st.data_editor(
@@ -83,8 +89,9 @@ with tab_e:
                     column_config={"Value": st.column_config.NumberColumn(format="%g"),
                                    "Default": st.column_config.NumberColumn(format="%g")})
                 for i, novo in zip(numeros, ed["Value"]):
-                    if abs(float(novo) - float(eff[i].value or 0.0)) > 1e-15:
-                        mudancas.append((i, float(novo), None))
+                    novo = float(novo) / k[i]
+                    if abs(novo - float(eff[i].value or 0.0)) > 1e-12 * max(1.0, abs(novo)):
+                        mudancas.append((i, novo, None))
             for i in escolhas:
                 ut = meta[i][1] or ""
                 opcoes = CHOICES.get(i) or [o.strip() for o in ut.split(",") if o.strip()]
@@ -134,7 +141,8 @@ with tab_p:
                            "energy parity"))
     use.show(pd.DataFrame(linhas), {"USD": "factor", "BRL": "factor"}, fmt,
              {"USD": "US$ per unit", "BRL": "R$ per unit"})
-    st.caption(f"Energy parity: US$ {custo.energy_usd_mj:g}/MJ (X120) × MJ per unit of each "
+    st.caption(f"Energy parity: US$ {fm.fmt(custo.energy_usd_mj, 'factor', fmt)}/MJ (X120) × "
+               f"MJ per unit of each "
                f"fuel, as the i3ET (M6 G164:G169). The i3ET has no price for the vehicular "
                f"methane blend (B6-DIV-03); the app applies the same parity.")
 

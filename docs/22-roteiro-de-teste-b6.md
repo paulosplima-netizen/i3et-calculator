@@ -22,7 +22,17 @@
 | 12 | T45 | Comparador A01-ICEV, Ethanol E100; alternativas E100; carbono desligado | Abatimento (US$/t): HEV 7.961; SHEV 17.456; PHEV 26.100; SPHEV 13.066; BEV 37.164. Ligar "Include the valued carbon": HEV 7.886 … BEV 37.292 (planilha com carbono: 7.892 … 37.533, B6-DIV-07). Curva de custo marginal 16:9 |
 | 13 | T45 | Comparador A01-ICEV com **Gasoline E30**; alternativas E100 | O ICEV a gasolina emite 153,6 g/km: com etanol todas reduzem cerca de 90 g/km e o custo cai para centenas de US$/t: HEV 445; SHEV 654; PHEV 1.318; SPHEV 1.082; BEV 1.017. O A01-ICEV com E100 aparece como "cheaper and cleaner (double gain)" (custo praticamente igual pela paridade energética) |
 | 14 | T34, T03, T18, T31 e T45 | Mudar CM_EMISSIONS para **Yes**, salvar, "Freeze and run" | T31 (E100, g/km): ICEV 65,96 → 72,28; HEV 60,76 → 67,06; BEV 63,43 → 67,56. T18: em "Lifetime replacements" aparece a sub-etapa CORRECTIVE (ICEV 1.263,3 kg CO₂e). T45: BEV 37.164 → 19.939 US$/t. Voltar a No |
-| 15 | T34 | Mudar F91 (Financing, horizon) para **30** e salvar | Mensagem da regra I85 ("between 5 and 25 years"); o valor não muda. Com **20**: grava; na rodada seguinte o fluxo anual da T35 tem 21 linhas. Voltar a 14 |
+| 15 | T34 | No bloco "Financing, horizon and end of life", mudar o F91 ("Vehicle lifespam", horizonte do custo em anos) para **30** e salvar | Mensagem da regra I85 ("between 5 and 25 years"); o valor não muda. Com **20**: grava; na rodada seguinte o fluxo anual da T35 tem 21 linhas. Voltar a 14 |
 | 16 | Base | No PowerShell, numa cópia: `Copy-Item data\base_referencia.sqlite $env:TEMP\base_teste_b6.sqlite` e `.\.venv\Scripts\python.exe tools\load_b6.py $env:TEMP\base_teste_b6.sqlite` | P30 (M6) 17, P45 4, P46 6; `foreign_key_check: 0 violacoes`, `integrity: ok`, ParamBaseHash `d9b3fdcdc9d3e4a3` |
+
+## Reteste dos ajustes (08/12/2026)
+
+| Passo | Tela | Ação | Esperado |
+|---|---|---|---|
+| 17 | T34 | Bloco "Financing, horizon and end of life" | Participações em % (F166 5; F174 20; F175 6; F192 5), como nas demais telas; gravar 6 no F166 grava 0,06 (conferir na T04, Expanded, F166) e voltar a 5 |
+| 18 | T35 e T45 | Linha de resumo, textos e dicas dos gráficos | Números no formato do projeto (T47): mudar o separador decimal na T47 para vírgula muda também o resumo ("discount rate 5,00 %") e os eixos dos gráficos; voltar ao padrão |
+| 19 | T03 | "New analysis", lista "Mass parameters" | "1 · Original (2025-08-18)", com ajuda explicando o que é; versões próprias criadas na T13 aparecem com "(yours)" |
+| 20 | T04 | Lista "Module" ao lado da busca; escolher **M6** | Só os parâmetros do custo (AUC e os do B6); cada linha diz em que outras telas também aparece ("also on T34"); X53 mostra "also on T30" |
+| 21 | T04 | Fim da tela, "Other inputs of this analysis" | Tabela com as entradas em forma de tabela (fatores de emissão BR23 na T15, parâmetros de massa "1 · Original" na T13, montagem A-EF na T46, norma NBR na T19, curva na T28, materiais leves na T33…) e o que o usuário criou; "Open the screen of an input" leva a cada tela |
 
 Se algo falhar, anote o número do passo e a mensagem na tela.

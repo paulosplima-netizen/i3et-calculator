@@ -11,9 +11,11 @@ from __future__ import annotations
 import json
 import sqlite3
 
+import altair as alt
 import pandas as pd
 import streamlit as st
 
+from core import formatting as fm
 from core import lcc
 from core import use_phase as up
 from core import use_run
@@ -55,13 +57,25 @@ def run_params(conn: sqlite3.Connection, rid: str):
 # --------------------------------------------------------------------------
 # BLOCO UL2 -- moeda
 # --------------------------------------------------------------------------
-def currency(cp: lcc.CostParams, key: str) -> tuple[str, float]:
+def currency(cp: lcc.CostParams, key: str, f: fm.Format = fm.DEFAULT) -> tuple[str, float]:
     """(símbolo, multiplicador sobre US$). O cálculo é em US$, como a planilha; R$ usa o
     câmbio congelado na rodada (F153)."""
     moeda = st.radio("Currency", ["US$", "R$"], horizontal=True, key=key,
                      help=f"Calculated in US$, as the i3ET; R$ at the frozen exchange rate "
-                          f"({cp.exchange:g} R$/US$, parameter F153).")
+                          f"({fm.fmt(cp.exchange, 'money', f)} R$/US$, parameter F153).")
     return moeda, (cp.exchange if moeda == "R$" else 1.0)
+
+
+def chart_locale(chart, f: fm.Format):
+    """Separadores do formato do projeto (T47) nos eixos e dicas dos gráficos."""
+    return chart.configure(locale=alt.Locale(number=dict(
+        decimal=f.decimal_sep, thousands=f.thousands_sep, grouping=[3], currency=["", ""])))
+
+
+def d3(qclass: str, f: fm.Format) -> str:
+    """Formato d3 (eixos e dicas) com as casas decimais da classe no formato do projeto."""
+    d = f.decimals.get(qclass)
+    return ",.10~g" if d is None else f",.{d}f"
 
 
 # --------------------------------------------------------------------------

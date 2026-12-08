@@ -42,3 +42,29 @@ def test_t34_grava_parametro_de_escolha(projeto):  # noqa: F811
     assert c.execute("SELECT ValueText FROM D08_ControlParamValue WHERE IDCP = 'CM_EMISSIONS'"
                      ).fetchone() == ("Yes",)
     c.close()
+
+
+def test_t04_indice_das_entradas(projeto):  # noqa: F811
+    """Ajuste do teste do B6 (08/12/2026): filtro por módulo, "also on" e quadro das
+    entradas em forma de tabela."""
+    from ui import param_index as pi
+    from ui import state
+    c = sqlite3.connect(projeto[0])
+    onde = pi.also_on(c, state.REPO)
+    assert "T34" in onde["LCC_CARBON_TIMING"] and "T30" in onde["X53"]
+    t = pi.other_inputs(c, 1)
+    assert {"T13", "T15", "T46", "T33"} <= set(t["Screen"])
+    assert t.loc[t["Screen"] == "T13", "Choice of this analysis"].iloc[0].startswith("1 · ")
+    c.close()
+    at = _abrir("T04_Selected_parameters", projeto)
+    assert not at.exception, at.exception
+    at = next(s for s in at.selectbox if s.label == "Module").set_value("M6").run()
+    assert not at.exception, at.exception
+    assert any("Other inputs" in m.value for m in at.markdown)
+
+
+def test_t03_rotulo_dos_parametros_de_massa(projeto):  # noqa: F811
+    at = _abrir("T03_Project_configuration", projeto)
+    assert not at.exception, at.exception
+    sel = next(s for s in at.selectbox if s.label == "Mass parameters")
+    assert sel.options[0].startswith("1 · Original")
