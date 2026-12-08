@@ -2459,12 +2459,14 @@ def apply_017(conn: sqlite3.Connection) -> list[str]:
     feito = [f"criada {n}" for n in TABLES_017 if n not in antes]
     # bateria de tracao pela vida da bateria (BATT_METHOD = BatteryLife, 08/12/2026): parcela
     # do fim de vida da bateria que fica com o veiculo e credito da segunda vida
+    # e o nome da rodada (D09.RunName, 08/12/2026)
     novas = (("C16_EndOfLife", "BatteryEoLShare"), ("C16_EndOfLife", "SecondLifeCreditKg"),
-             ("C26_CradleToGrave", "SecondLifeCreditKg"))
+             ("C26_CradleToGrave", "SecondLifeCreditKg"), ("D09_Run", "RunName"))
     for tabela, coluna in novas:
         if tabela in table_names(conn) and coluna not in {
                 r[1] for r in conn.execute(f"PRAGMA table_info({tabela})")}:
-            conn.execute(f"ALTER TABLE {tabela} ADD COLUMN {coluna} REAL")
+            tipo = "TEXT" if coluna == "RunName" else "REAL"
+            conn.execute(f"ALTER TABLE {tabela} ADD COLUMN {coluna} {tipo}")
             feito.append(f"{tabela}: coluna {coluna}")
     return feito
 

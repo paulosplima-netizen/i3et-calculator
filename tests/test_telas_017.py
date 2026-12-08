@@ -55,3 +55,18 @@ def test_t36_salva_cenario_do_usuario(copia):
     assert not at.exception, at.exception
     ms = next(m for m in at.multiselect if m.label == "Scenarios")
     assert "US-9" in ms.value
+
+
+def test_t41_mostra_o_nome_das_rodadas(copia):
+    c = sqlite3.connect(copia[0])
+    rid = c.execute("SELECT RunID FROM D09_Run ORDER BY RunSeq LIMIT 1").fetchone()[0]
+    c.execute("UPDATE D09_Run SET RunName = 'Caso base' WHERE RunID = ?", (rid,))
+    c.commit()
+    c.close()
+    at = _abrir("T41_Validate_and_freeze", copia)
+    assert not at.exception, at.exception
+    assert any(t.label == "Run name (optional)" for t in at.text_input)
+    at = _abrir("T36_Sensitivity", copia)
+    assert not at.exception, at.exception
+    assert any("Caso base" in str(o) for s in at.selectbox if s.label == "Run"
+               for o in s.options) or any("Caso base" in c.value for c in at.caption)

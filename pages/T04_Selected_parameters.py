@@ -34,10 +34,11 @@ with flow.connect(ctx.path) as conn:
     # Logo abaixo da análise, como na T31: valores atuais (editáveis) ou os congelados
     # numa rodada (só consulta)
     rodadas = [r["RunID"] for r in flow.runs(conn, ida)]
+    rot = flow.run_format(conn, ida)
     fonte = st.selectbox(
         "Run", ["__current__"] + rodadas[::-1],
         format_func=lambda x: "None · current values of the analysis (editable)"
-        if x == "__current__" else f"{x} · frozen values (read only)",
+        if x == "__current__" else f"{rot(x)} · frozen values (read only)",
         help="The analysis keeps the current values, which the next run freezes. Each run "
              "keeps its own frozen copy: choose a run to see the values it was calculated "
              "with.")

@@ -432,6 +432,7 @@ Só casos de HEV e PHEV aceitam ajuste (I22). A rodada congela os fatores efetiv
 | `CalculatorVersion` | TEXT | — | S | Versão do programa |
 | `Status` | TEXT | — | S | `Frozen` (padrão), `Calculated` ou `Failed` |
 | `NotesRun` | TEXT | — | N | Observações |
+| `RunName` | TEXT | — | N | Nome da rodada dado pelo usuário (até 60 caracteres, único na análise); não entra no InputHash (0.17, docs/23 seção 10) |
 
 **JSON canônico:** chaves em ordem alfabética, sem espaços, UTF-8, números com `repr` do Python. Conteúdo: a linha de `D06`; os casos de `D07`, cada um com os parâmetros do veículo (`D03`) e a receita; os valores efetivos dos parâmetros de `P30`; a fórmula efetiva da potência combinada por caso; e as versões.
 

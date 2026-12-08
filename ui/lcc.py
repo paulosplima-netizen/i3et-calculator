@@ -43,7 +43,8 @@ def pick_b6_run(conn: sqlite3.Connection, key: str = "b6_run") -> tuple[int, str
         st.info("This analysis has no run with the life-cycle cost module (M6) yet: it was "
                 "frozen before version 0.16. Freeze and run it again on T41 or T03.")
         return None
-    rid = st.selectbox("Run", rodadas, index=len(rodadas) - 1, key=key)
+    rid = st.selectbox("Run", rodadas, index=len(rodadas) - 1, key=key,
+                       format_func=flow.run_format(conn, ida))
     return ida, rid
 
 

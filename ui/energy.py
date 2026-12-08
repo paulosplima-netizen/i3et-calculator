@@ -48,7 +48,8 @@ def pick_b3_run(conn: sqlite3.Connection) -> tuple[int, str] | None:
                 "comparison (EC) with sizing **Calculated by the energy module (M3)** on "
                 "T03, then freeze and run it on T41.")
         return None
-    rid = st.selectbox("Run", rodadas, index=len(rodadas) - 1, key="b3_run")
+    rid = st.selectbox("Run", rodadas, index=len(rodadas) - 1, key="b3_run",
+                       format_func=flow.run_format(conn, ida))
     return ida, rid
 
 

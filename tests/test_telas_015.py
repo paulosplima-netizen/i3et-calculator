@@ -40,7 +40,7 @@ def test_t04_consulta_os_valores_congelados_de_uma_rodada(projeto):  # noqa: F81
     assert not at.exception, at.exception
     sel = next(s for s in at.selectbox if s.label == "Run")
     assert sel.options[0].startswith("None · current values")
-    rid = sel.options[1].split()[0]          # "<RunID> · frozen values (read only)"
+    rid = sel.options[1].split()[2]          # "S1 · <RunID> · frozen values (read only)"
     at = sel.set_value(rid).run()
     assert not at.exception, at.exception
     assert any("read only" in c.value for c in at.caption)

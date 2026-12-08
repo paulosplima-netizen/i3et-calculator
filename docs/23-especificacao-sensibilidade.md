@@ -1,6 +1,6 @@
 # Especificação — Etapa E1: Sensibilidade (T36, v0.17)
 
-08/12/2026 · versão c (bateria de tração pela vida da bateria, seção 9) · Primeira das etapas finais, depois da Fase B (B0 a B6, v0.16.0). O Monte Carlo (T37) é a etapa E2 e reaproveita a mesma máquina de execução e as mesmas faixas.
+08/12/2026 · versão d (bateria de tração pela vida da bateria, seção 9; nome da rodada, seção 10) · Primeira das etapas finais, depois da Fase B (B0 a B6, v0.16.0). O Monte Carlo (T37) é a etapa E2 e reaproveita a mesma máquina de execução e as mesmas faixas.
 
 ---
 
@@ -234,3 +234,13 @@ Vale para toda motorização com bateria de tração (HEV a BEV), inclusive HEV 
 ### 9.5 Testes
 
 `tests/test_e1_bateria.py`: total igual a Lv/Lb ciclos para várias vidas; f = 0 sem crédito; fração; entradas inválidas; custo por ano; rodada completa (BEV com 120 mil km: uma troca de M + E, crédito de M/3, fim de vida com 2/3 de E, curva acumulada termina no total); padrão da planilha inalterado; HEV passa a trocar e o custo acompanha.
+
+## 10. Nome da rodada (`D09_Run.RunName`)
+
+Pedido do autor de 08/12/2026, útil para comparar rodadas na T36 e nas demais telas. Cada rodada pode ter um nome livre, dado ao congelar (campo "Run name" da T41 e da T03) ou depois, na tabela "Previous runs" da T41. O nome é único dentro da análise (sem diferenciar maiúsculas), tem até 60 caracteres e pode ser apagado. Não faz parte do instantâneo congelado: o `InputHash` e os resultados não mudam. Os seletores de rodada mostram "S3 · nome" (ou "S3 · RunID", sem nome); a exportação (T08) leva o nome junto com a rodada. Regras em `core/run.py` (bloco RN2b); testes em `tests/test_run_names.py`.
+
+#### `D09_Run`
+
+| Coluna | Tipo | Chave | Obr. | Descrição | Un. |
+|---|---|---|---|---|---|
+| `RunName` | TEXT | — | N | Nome da rodada dado pelo usuário (até 60 caracteres, único na análise); não entra no InputHash | |

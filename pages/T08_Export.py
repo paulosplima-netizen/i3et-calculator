@@ -21,7 +21,8 @@ with flow.connect(ctx.path) as conn:
     st.subheader("A run")
     if rs:
         ids = [r["RunID"] for r in rs]
-        rid = st.selectbox("Run", ids, index=len(ids) - 1)
+        rid = st.selectbox("Run", ids, index=len(ids) - 1,
+                           format_func=flow.run_format(conn, ida))
         payload = run_export.export_run(conn, rid)
         problems = run_export.verify(payload)
         if problems:

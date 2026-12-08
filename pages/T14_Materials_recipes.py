@@ -28,7 +28,8 @@ def _bill(conn, ctx, flow) -> None:
         st.info("No frozen run yet. Use **Validate and Freeze Inputs** (T41).")
         return
     ids = [r["RunID"] for r in rs]
-    labels = {r["RunID"]: f"S{r['RunSeq']} · {r['FrozenAt']} · {r['Status']}" for r in rs}
+    rotulo = flow.run_format(conn, ida)
+    labels = {r["RunID"]: f"{rotulo(r['RunID'])} · {r['FrozenAt']} · {r['Status']}" for r in rs}
     rid = st.selectbox("Run", ids, format_func=labels.get, index=len(ids) - 1, key="t14_run")
     try:
         detail = run.recompute(conn, ctx.path, rid)

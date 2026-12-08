@@ -1,6 +1,6 @@
 # Inventário de tabelas do aplicativo i3ET Calculator
 
-**Gerado por** `tools/doc_inventory.py` · **SCHEMA_VERSION no código** 0.17 · **código** 446d992 2026-12-08 · **data** 2026-12-08
+**Gerado por** `tools/doc_inventory.py` · **SCHEMA_VERSION no código** 0.17 · **código** fb9f6e6 2026-12-08 · **data** 2026-12-08
 
 Este documento unifica os dicionários de dados por fase (`docs/02`, `docs/07`, `docs/09`, `docs/11` e `docs/15`). Não é escrito à mão: é gerado do esquema que o próprio aplicativo cria, por isso mostra a composição atual de cada tabela, com as colunas acrescentadas nas versões 0.10, 0.11 e 0.12. As regras e equações detalhadas continuam nos dicionários por fase e na especificação funcional. Refazer a cada versão publicada (§8.1 de `docs/04`).
 
@@ -20,7 +20,7 @@ Este documento unifica os dicionários de dados por fase (`docs/02`, `docs/07`, 
 
 Prefixos: **P** parâmetros da base de referência (imutável) · **D** dados do usuário no arquivo de projeto · **C** cálculo, derivado · **R** resultado · **M** metadados. Versões do esquema: 0.9 (setembro), 0.10 (Fase A), 0.11 (B1 e Painel de parâmetros), 0.12 (B2).
 
-## Índice — 139 tabelas, 1214 colunas
+## Índice — 139 tabelas, 1215 colunas
 
 | Tabela | Conteúdo | Desde | Colunas | Chave primária |
 |---|---|---|---|---|
@@ -109,7 +109,7 @@ Prefixos: **P** parâmetros da base de referência (imutável) · **D** dados do
 | [D06_Analysis](#d06_analysis) | Configuração da análise (modo EC ou FC, categoria, combustível, versões) | 0.10 | 19 | IDA |
 | [D07_AnalysisVehicle](#d07_analysisvehicle) | Casos da análise (um por motorização ou veículo escolhido) | 0.10 | 16 | IDA + IDCase |
 | [D08_ControlParamValue](#d08_controlparamvalue) | Parâmetros do Control Panel alterados pelo usuário | 0.10 | 7 | IDA + IDCP + Profile |
-| [D09_Run](#d09_run) | Rodada congelada (entradas, hash e estado) | 0.10 | 11 | RunID |
+| [D09_Run](#d09_run) | Rodada congelada (entradas, hash e estado) | 0.10 | 12 | RunID |
 | [D10_Item](#d10_item) | Itens do cenário de manutenção do usuário | 0.11 | 4 | IDMS + IDMI |
 | [D10_MaintenanceScenario](#d10_maintenancescenario) | Cenário de manutenção e vida útil da análise | 0.11 | 8 | IDMS |
 | [D12_CombinedPowerOverride](#d12_combinedpoweroverride) | Ajuste do usuário dos fatores de uso combinado por caso | 0.10 | 5 | IDA + IDCase |
@@ -1592,6 +1592,7 @@ Sua chave é usada em: C15_Replacement, C16_EndOfLife, C17_CycleStatistics, C18_
 | 9 | `CalculatorVersion` | TEXT | — | S | Versão do programa |  |  |  |
 | 10 | `Status` | TEXT | — | S | `Frozen` (padrão), `Calculated` ou `Failed` |  | 'Frozen', 'Calculated', 'Failed' |  |
 | 11 | `NotesRun` | TEXT | — | N | Observações |  |  |  |
+| 12 | `RunName` | TEXT | — | N | Nome da rodada dado pelo usuário (até 60 caracteres, único na análise); não entra no InputHash (0.17, docs/23 seção 10) |  |  | +0.17 |
 
 ### D10_Item
 

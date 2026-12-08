@@ -19,7 +19,8 @@ with flow.connect(ctx.path) as conn:
         st.info("No frozen run yet. Use **Validate and Freeze Inputs** (T41).")
         navigation.link("T41")
         st.stop()
-    labels = {r["RunID"]: f"S{r['RunSeq']} · {r['FrozenAt']} · {r['Status']}" for r in rs}
+    rotulo = flow.run_format(conn, ida)
+    labels = {r["RunID"]: f"{rotulo(r['RunID'])} · {r['FrozenAt']} · {r['Status']}" for r in rs}
     default = st.session_state.get("run_id")
     ids = list(labels)
     rid = st.selectbox("Run", ids, format_func=labels.get,

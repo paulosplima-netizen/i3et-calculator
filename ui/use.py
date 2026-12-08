@@ -68,7 +68,8 @@ def pick_b4_run(conn: sqlite3.Connection) -> tuple[int, str] | None:
         st.info("This analysis has no run with the use-phase module (M4) yet: it was frozen "
                 "before version 0.14. Freeze and run it again on T41.")
         return None
-    rid = st.selectbox("Run", rodadas, index=len(rodadas) - 1, key="b4_run")
+    rid = st.selectbox("Run", rodadas, index=len(rodadas) - 1, key="b4_run",
+                       format_func=flow.run_format(conn, ida))
     return ida, rid
 
 

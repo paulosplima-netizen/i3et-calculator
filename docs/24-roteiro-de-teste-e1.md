@@ -4,7 +4,7 @@
 
 **Como rodar:** `streamlit run app.py` na pasta do repositório (Windows: `C:\Users\pspli\Projetos\i3et-calculator`). Os passos 2 a 13 usam um projeto editável, criado no passo 2 como cópia do modelo em Excel.
 
-**O que se testa:** a sensibilidade (T36) e a bateria de tração pela vida da bateria (T16, passos 17 a 22): tornado com a faixa mín./máx. da P30, um a um com ±x% e elasticidade, cenários combinados (os 10 da R12 e os do usuário) e varredura de um parâmetro. Cada ponto é uma rodada completa do aplicativo, então os valores esperados vêm de rodadas do próprio aplicativo (`tests/test_e1_sensitivity.py`); a base é a mesma S1 do roteiro do B6 (`docs/22`, passo 2), cujo GEE (ICEV 65,96 g/km) e custo (ICEV 0,3361 US$/km) já foram conferidos contra a planilha. Especificação: `docs/23`. Números com vírgula decimal; a tela mostra conforme a T47. E100, categoria A0 (Hatch).
+**O que se testa:** a sensibilidade (T36) a bateria de tração pela vida da bateria (T16, passos 17 a 22) e o nome da rodada (passos 23 a 25): tornado com a faixa mín./máx. da P30, um a um com ±x% e elasticidade, cenários combinados (os 10 da R12 e os do usuário) e varredura de um parâmetro. Cada ponto é uma rodada completa do aplicativo, então os valores esperados vêm de rodadas do próprio aplicativo (`tests/test_e1_sensitivity.py`); a base é a mesma S1 do roteiro do B6 (`docs/22`, passo 2), cujo GEE (ICEV 65,96 g/km) e custo (ICEV 0,3361 US$/km) já foram conferidos contra a planilha. Especificação: `docs/23`. Números com vírgula decimal; a tela mostra conforme a T47. E100, categoria A0 (Hatch).
 
 | # | Tela | O que fazer | O que deve acontecer |
 |---|---|---|---|
@@ -30,5 +30,8 @@
 | 20 | T18 e T31 | T18 do A06-BEV; aba "Cumulative emissions" da T31 | T18: troca da bateria de tração em 120.000 km (5.187,2 kg = produção + fim de vida) e, em End of life, a linha BATTERY_SECOND_LIFE −1.272,9. Na curva do BEV, salto de cerca de 5.400 kg no ano 9 (a troca) e, no ano 14, um acréscimo pequeno (23,4 kg: uso e fim de vida menos o crédito) |
 | 21 | T35 | Custo da rodada nova | Custo nivelado (US$/km): A01-ICEV 0,3361 (não muda); A02-HEV 0,3812 (era 0,3770: passa a trocar a bateria); A04-PHEV 0,4780; A06-BEV 0,4732 (era 0,4304) |
 | 22 | T16 | Second-life share **0%** e X75 **300**; salvar, congelar e rodar | Sem crédito; resultados iguais aos da rodada do passo 2 (BEV 63,43). Voltar a Method Workbook ao fim |
+| 23 | T41 | Em "Previous runs", coluna **Name**: dar o nome "Caso base" à rodada do passo 2 e "Bateria 120k" à do passo 18; "Save run names" | A tabela mostra os nomes; o RunID e o InputHash não mudam |
+| 24 | T41 | Dar a outra rodada o nome "caso base" (minúsculas); salvar | Erro: já existe uma rodada da análise com esse nome; nada é gravado |
+| 25 | T03 ou T41, T31, T36 | Ao congelar uma rodada nova, preencher "Run name (optional)" com "Teste nome"; abrir os seletores "Run" da T31, da T35 e da T36 | O seletor mostra "S… · Teste nome", "S1 · Caso base" e, nas rodadas sem nome, "S… · RUN-…". A T36 mostra o nome na linha "Base run" |
 
 Se algo falhar, anote o número do passo e a mensagem na tela.

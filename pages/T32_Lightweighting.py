@@ -44,10 +44,11 @@ with flow.connect(ctx.path) as conn:
         cpv = json.loads(conn.execute("SELECT InputSnapshot FROM D09_Run WHERE RunID = ?",
                                       (rid_,)).fetchone()[0])["control_params"].get("X130")
         leve[rid_] = bool(cpv) and str(cpv[1]).lower() == "yes"
+    nome_run = flow.run_format(conn, ida)
 
 
 def rotulo(rid_: str) -> str:
-    return f"{rid_} · lightweighting {'on' if leve.get(rid_) else 'off'}"
+    return f"{nome_run(rid_)} · lightweighting {'on' if leve.get(rid_) else 'off'}"
 
 
 ligado = eff["X130"].text == "Yes"

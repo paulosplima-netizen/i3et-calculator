@@ -85,6 +85,7 @@ with flow.connect(ctx.path) as conn:
     combs = [r[0] for r in conn.execute("SELECT DISTINCT IDVF FROM C31_LifeCycleCost "
                                         "WHERE RunID = ? ORDER BY IsAnalysisFuel DESC", (rid,))]
     st.caption(flow.summary_phrase(conn, ida))
+    rotulo_base = flow.run_format(conn, ida)(rid)
 
 
 def nome(idcp: str) -> str:
@@ -130,7 +131,8 @@ else:
 if not ids:
     st.info("Choose at least one parameter.")
     st.stop()
-st.caption(f"Base run `{rid}`. Each point is a complete run (mass, sizing, energy, use, cost) "
+st.caption(f"Base run {rotulo_base} (`{rid}`). Each point is a complete run (mass, sizing, "
+           f"energy, use, cost) "
            f"with the parameter changed; the result of a point is kept and not calculated "
            f"again. About 1 s per point.")
 

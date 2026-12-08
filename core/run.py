@@ -166,6 +166,52 @@ def freeze(conn: sqlite3.Connection, ida: int, *, calculator_version: str,
 
 
 # --------------------------------------------------------------------------
+# BLOCO RN2b -- nome da rodada (08/12/2026)
+#   Rótulo livre do usuário (D09.RunName). Não entra no InputHash: o que foi congelado não
+#   muda; só o nome pelo qual a rodada aparece nas telas. Único dentro da análise.
+# --------------------------------------------------------------------------
+RUN_NAME_MAX = 60
+
+
+def has_names(conn: sqlite3.Connection) -> bool:
+    return "RunName" in {r[1] for r in conn.execute("PRAGMA table_info(D09_Run)")}
+
+
+def set_name(conn: sqlite3.Connection, run_id: str, name: str | None) -> None:
+    """Dá (ou tira, com vazio) o nome de uma rodada."""
+    if not has_names(conn):
+        raise ValueError("this project file is older than version 0.17: open it once to "
+                         "update it before naming runs")
+    nome = (name or "").strip() or None
+    if nome and len(nome) > RUN_NAME_MAX:
+        raise ValueError(f"The run name must have at most {RUN_NAME_MAX} characters.")
+    row = conn.execute("SELECT IDA FROM D09_Run WHERE RunID = ?", (run_id,)).fetchone()
+    if row is None:
+        raise KeyError(f"unknown run: {run_id}")
+    if nome and conn.execute(
+            "SELECT 1 FROM D09_Run WHERE IDA = ? AND RunID <> ? AND lower(RunName) = lower(?)",
+            (row[0], run_id, nome)).fetchone():
+        raise ValueError(f"Another run of this analysis is already named '{nome}'.")
+    conn.execute("UPDATE D09_Run SET RunName = ? WHERE RunID = ?", (nome, run_id))
+
+
+def label(run_seq: int, run_id: str, name: str | None) -> str:
+    """Como a rodada aparece nas telas: 'S3 · nome' ou, sem nome, 'S3 · RunID'."""
+    return f"S{run_seq} · {name}" if name else f"S{run_seq} · {run_id}"
+
+
+def labels(conn: sqlite3.Connection, ida: int | None = None) -> dict[str, str]:
+    """{RunID: rótulo} das rodadas (de uma análise ou de todas)."""
+    col = "RunName" if has_names(conn) else "NULL"
+    sql = f"SELECT RunID, RunSeq, {col} FROM D09_Run"
+    args: tuple = ()
+    if ida is not None:
+        sql += " WHERE IDA = ?"
+        args = (ida,)
+    return {r[0]: label(r[1], r[0], r[2]) for r in conn.execute(sql, args)}
+
+
+# --------------------------------------------------------------------------
 # BLOCO RN3 -- executar
 #   Calcula cada caso do instantaneo congelado, nao o estado atual do projeto.
 #   `db_path` e o arquivo do projeto (o nucleo le as tabelas de parametros dele).

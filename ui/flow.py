@@ -154,7 +154,9 @@ def seal_of(origin: str | None) -> provenance.Seal:
 
 
 def runs(conn: sqlite3.Connection, ida: int | None = None) -> list[dict]:
-    sql = "SELECT RunID, IDA, RunSeq, FrozenAt, InputHash, Status FROM D09_Run"
+    from core import run
+    nome = "RunName" if run.has_names(conn) else "NULL AS RunName"
+    sql = f"SELECT RunID, {nome}, IDA, RunSeq, FrozenAt, InputHash, Status FROM D09_Run"
     args: tuple = ()
     if ida is not None:
         sql += " WHERE IDA = ?"
@@ -162,6 +164,13 @@ def runs(conn: sqlite3.Connection, ida: int | None = None) -> list[dict]:
     cur = conn.execute(sql + " ORDER BY IDA, RunSeq", args)
     names = [d[0] for d in cur.description]
     return [dict(zip(names, r)) for r in cur.fetchall()]
+
+
+def run_format(conn: sqlite3.Connection, ida: int | None = None):
+    """format_func dos seletores de rodada: 'S3 · nome' ou 'S3 · RunID' (T41 dá o nome)."""
+    from core import run
+    rot = run.labels(conn, ida)
+    return lambda rid: rot.get(rid, rid)
 
 
 def display_format(conn: sqlite3.Connection) -> formatting.Format:
@@ -185,17 +194,29 @@ def freeze_and_run(conn: sqlite3.Connection, ctx: Context, ida: int, *,
                         "SizingOrigin='Pending'", (ida,)).fetchone()[0]
     if pend:
         st.warning(f"{pend} case(s) are Pending (no manufacturer data): they are not calculated.")
+    nome = st.text_input("Run name (optional)", key=f"{key}_name",
+                         max_chars=run.RUN_NAME_MAX, disabled=not ctx.can_edit,
+                         placeholder="e.g. Base case, Grid 2030, Battery 300k km",
+                         help="A label for this run on every screen. It can be changed later "
+                              "on T41; it is not part of the frozen inputs.")
     if not st.button("Freeze and run", type="primary", key=key,
                      disabled=bool(problems) or not ctx.can_edit):
+        return None
+    if nome.strip() and run.has_names(conn) and conn.execute(
+            "SELECT 1 FROM D09_Run WHERE IDA = ? AND lower(RunName) = lower(?)",
+            (ida, nome.strip())).fetchone():
+        st.error(f"Another run of this analysis is already named '{nome.strip()}'.")
         return None
     wb = conn.execute("SELECT Value FROM M00_BaseInfo WHERE Key='FaseAWorkbook'").fetchone()
     rid = run.freeze(conn, ida, calculator_version=__version__,
                      reference_workbook=wb[0] if wb else "",
                      project_name=ctx.ident["ProjectName"])
+    if nome.strip() and run.has_names(conn):
+        run.set_name(conn, rid, nome)
     conn.commit()
     with st.spinner("Calculating…"):
         run.execute(conn, ctx.path, rid)
     st.session_state["run_id"] = rid
-    st.success(f"Run `{rid}` frozen and calculated.")
+    st.success(f"Run {run.labels(conn, ida).get(rid, rid)} (`{rid}`) frozen and calculated.")
     navigation.link("T05")
     return rid
