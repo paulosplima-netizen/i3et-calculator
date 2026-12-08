@@ -130,6 +130,8 @@ def case_energy(conn, snap: dict, p: sz.Params, rules: dict, results: dict) -> d
 # --------------------------------------------------------------------------
 # BLOCO UR4 -- fase de uso e berço ao túmulo
 # --------------------------------------------------------------------------
+#: Linha do crédito da segunda vida da bateria em C35 (etapa END_OF_LIFE), gravada pelo B1
+SECOND_LIFE_SUBSTAGE = "BATTERY_SECOND_LIFE"
 #: Linha da manutenção corretiva em C35 (etapa LIFETIME_REPLACEMENTS), gravada pelo B6.
 CORRECTIVE_SUBSTAGE = "CORRECTIVE"
 
@@ -171,6 +173,9 @@ def compute(conn, run_id: str, snap: dict, results: dict) -> dict:
     ad = ufr["AnnualKm"]
     energia = case_energy(conn, snap, p, rules, results)
     linhas = []
+    credito = dict(conn.execute(
+        "SELECT IDCase, SUM(GHGkg) FROM C35_VehicleLifeStage WHERE RunID = ? AND SubStage = ? "
+        "GROUP BY IDCase", (run_id, SECOND_LIFE_SUBSTAGE)))
     for key, (c, m3) in energia.items():
         pt = c["case"]["IDVPT"]
         rule = rules[pt]
@@ -186,6 +191,10 @@ def compute(conn, run_id: str, snap: dict, results: dict) -> dict:
                                     annual_km=ad, years=years, corrective=sum(cm))
             curve = up.cumulative(lc["ProductionKg"], ev, lc["EndOfLifeKg"], u["UseKgYear"],
                                   annual_km=ad, years=years, corrective=cm)
+            # crédito da segunda vida da bateria (BATT_METHOD = BatteryLife): entra no último
+            # ano com o fim de vida; em C26 fica numa coluna própria (forma 2, docs/23 seção 9)
+            lc["SecondLifeCreditKg"] = credito.get(c["case"]["IDCase"], 0.0)
+            lc["EndOfLifeKg"] -= lc["SecondLifeCreditKg"]
             linhas.append(dict(key=key, case=c["case"], pt=pt, IDVF=s, cm=sum(cm),
                                idv=c["case"]["IDV"],
                                IsAnalysisFuel=int(s == analysis_fuel), use=u, lc=lc,
@@ -202,7 +211,8 @@ C24_COLS = ["EngineEfficiency", "EnergyTankMJkm", "EnergyPlugMJkm", "UF", "Elect
 C25_COLS = ["FuelGPerUnit", "ElecGPerMJ", "FuelKgYear", "ElecKgYear", "UseKgYear", "FuelGkm",
             "ElecGkm", "UseGkm"]
 C26_COLS = ["LifespanKm", "LifespanYears", "ProductionKg", "ReplacementsKg", "EndOfLifeKg",
-            "VehicleKg", "UseKg", "TotalKg", "VehicleGkm", "UseGkm", "TotalGkm", "CorrectiveKg"]
+            "VehicleKg", "UseKg", "TotalKg", "VehicleGkm", "UseGkm", "TotalGkm", "CorrectiveKg",
+            "SecondLifeCreditKg"]
 C23_COLS = ["Method", "IDProfile", "ElectricRangeKm", "AnnualKm", "DaysBelow", "AvgBelowKm",
             "AvgAboveKm", "BRF", "ElectricKmYear", "FuelKmYear", "UFFullCharge", "UF"]
 

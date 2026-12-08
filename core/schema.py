@@ -2381,7 +2381,8 @@ def apply_016(conn: sqlite3.Connection) -> list[str]:
 #       (P77, P78: R12 / Monte Carlo Model Z:AI).
 #   S30 dados do usuario: cenarios combinados proprios (D23, D24) e resumo dos pontos
 #       calculados (C36, por rodada base e ponto; cache).
-#   S31 apply_017. docs/23.
+#   S31 apply_017. docs/23. Tambem: C16.BatteryEoLShare, C16.SecondLifeCreditKg e
+#       C26.SecondLifeCreditKg (bateria de tracao pela vida da bateria, docs/23 secao 9).
 # ==========================================================================
 DDL_PARAMS_017 = """
 CREATE TABLE IF NOT EXISTS P77_SensitivityScenario (
@@ -2455,7 +2456,17 @@ def apply_017(conn: sqlite3.Connection) -> list[str]:
     antes = table_names(conn)
     conn.executescript(DDL_PARAMS_017)
     conn.executescript(DDL_USER_017)
-    return [f"criada {n}" for n in TABLES_017 if n not in antes]
+    feito = [f"criada {n}" for n in TABLES_017 if n not in antes]
+    # bateria de tracao pela vida da bateria (BATT_METHOD = BatteryLife, 08/12/2026): parcela
+    # do fim de vida da bateria que fica com o veiculo e credito da segunda vida
+    novas = (("C16_EndOfLife", "BatteryEoLShare"), ("C16_EndOfLife", "SecondLifeCreditKg"),
+             ("C26_CradleToGrave", "SecondLifeCreditKg"))
+    for tabela, coluna in novas:
+        if tabela in table_names(conn) and coluna not in {
+                r[1] for r in conn.execute(f"PRAGMA table_info({tabela})")}:
+            conn.execute(f"ALTER TABLE {tabela} ADD COLUMN {coluna} REAL")
+            feito.append(f"{tabela}: coluna {coluna}")
+    return feito
 
 
 # --------------------------------------------------------------------------

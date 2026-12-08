@@ -64,6 +64,8 @@ class CostParams:
     lifespan_km: float          # X74 x 1000
     battery_life_km: float      # X75 x 1000
     own_price_brl: dict = field(default_factory=dict)   # IDVF -> R$/unidade (0 = paridade)
+    battery_method: str = "Workbook"    # BATT_METHOD (core/maintenance MT4)
+    second_life: float = 1.0            # BATT_SECOND_LIFE
 
 
 def cost_params(p) -> CostParams:
@@ -80,7 +82,9 @@ def cost_params(p) -> CostParams:
         maint_rate_ref=p("F201"), timing=p.text("LCC_CARBON_TIMING", "ByEvent"),
         cm_on=p.text("CM_EMISSIONS", "No") == "Yes", cm_factor=p("CM_SERVICE_FACTOR", 1.0),
         years=int(round(p("F91"))), lifespan_km=p("X74") * 1000.0,
-        battery_life_km=p("X75") * 1000.0, own_price_brl=own)
+        battery_life_km=p("X75") * 1000.0, own_price_brl=own,
+        battery_method=p.text("BATT_METHOD", "Workbook"),
+        second_life=p("BATT_SECOND_LIFE", 1.0))
 
 
 @dataclass(frozen=True)
@@ -251,6 +255,25 @@ def pmt(rate: float, n: int, pv: float) -> float:
     return pv / n if rate == 0 else pv * rate / (1 - (1 + rate) ** -n)
 
 
+def battery_by_year(cp: CostParams, n: int, km_year: float,
+                    battery_usd: float) -> list[float] | None:
+    """BATT_METHOD = BatteryLife: custo da bateria de tração por ano. Uma troca em cada
+    k × X75 < vida do veículo, paga no ano do seu km (o mesmo das emissões, B1 MT4); no último
+    ano, com segunda vida, a fração não usada da última bateria volta como valor residual
+    (− f × (1 − u) × preço). Vale para toda motorização com bateria de tração e preço, como o
+    GEE. None no método da planilha (Workbook)."""
+    if cp.battery_method != "BatteryLife" or not battery_usd or not cp.battery_life_km:
+        return None
+    from .maintenance import event_count
+    out = [0.0] * (n + 1)
+    k = event_count(cp.lifespan_km, cp.battery_life_km)
+    for i in range(1, k + 1):
+        out[year_of_km(i * cp.battery_life_km, km_year, n)] += battery_usd
+    usada = (cp.lifespan_km - k * cp.battery_life_km) / cp.battery_life_km
+    out[n] -= cp.second_life * (1.0 - usada) * battery_usd
+    return out
+
+
 def cash_flow(*, price: float, battery_kwh: float, battery_usd_kwh: float | None, r: Rule,
               cp: CostParams, fuel_units_year: float, fuel_usd_unit: float, kwh_year: float,
               elec_usd_kwh: float, emissions: Emissions) -> dict:
@@ -264,6 +287,7 @@ def cash_flow(*, price: float, battery_kwh: float, battery_usd_kwh: float | None
     extra = (max(0.0, cp.lifespan_km / cp.battery_life_km - 1.0)
              if r.replace_battery and cp.battery_life_km else 0.0)
     ano_bateria = max(1, round(n / 2))
+    bat_ano = battery_by_year(cp, n, km_year, battery_kwh * (battery_usd_kwh or 0.0))
     rows = []
     for t in range(n + 1):
         h = price * res[t]
@@ -279,8 +303,11 @@ def cash_flow(*, price: float, battery_kwh: float, battery_usd_kwh: float | None
                 compra = cp.discard * price if cp.terminal == "Discard" else (
                     -h if cp.terminal == "Sell" else 0.0)
             fin = prest if t <= cp.loan_years else 0.0
-            carreg = (extra * battery_kwh * (battery_usd_kwh or 0.0)
-                      if t == ano_bateria else 0.0)
+            if bat_ano is not None:      # BatteryLife: trocas no ano e crédito no fim
+                carreg = bat_ano[t]
+            else:
+                carreg = (extra * battery_kwh * (battery_usd_kwh or 0.0)
+                          if t == ano_bateria else 0.0)
             fuel = fuel_units_year * fuel_usd_unit
             elec = kwh_year * elec_usd_kwh
             manut = price * maint[t] * cp.repair

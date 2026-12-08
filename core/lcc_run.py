@@ -80,6 +80,9 @@ def compute(conn: sqlite3.Connection, run_id: str, snap: dict, results: dict) ->
     factor = price_factor(p, an.get("IDVC"))
     lw_on = bool(an.get("LightweightingOn"))
     out = []
+    # crédito da segunda vida da bateria (C26, 0.17): projeto sem a coluna conta 0
+    credito = ("COALESCE(g.SecondLifeCreditKg, 0)" if "SecondLifeCreditKg" in {
+        r[1] for r in conn.execute("PRAGMA table_info(C26_CradleToGrave)")} else "0")
     for _key, (c, res) in results.items():
         pt, idcase = c["case"]["IDVPT"], c["case"]["IDCase"]
         if pt not in rules:
@@ -93,7 +96,8 @@ def compute(conn: sqlite3.Connection, run_id: str, snap: dict, results: dict) ->
                                     "AND IDCase = ?", (run_id, idcase)).fetchall())
         usos = _table(conn, f"SELECT e.IDVF, e.IsAnalysisFuel, e.FuelUnitsYear, e.KWhYear, "
                             f"g.VehicleGkm, g.UseGkm, g.ProductionKg, g.EndOfLifeKg, "
-                            f"g.LifespanKm, COALESCE(g.CorrectiveKg, 0) AS CorrectiveKg "
+                            f"g.LifespanKm, COALESCE(g.CorrectiveKg, 0) AS CorrectiveKg, "
+                            f"{credito} AS SecondLifeCreditKg "
                             f"FROM C24_UsePhaseEnergy e JOIN C26_CradleToGrave g USING "
                             f"(RunID, IDCase, IDVF) WHERE e.RunID = '{run_id}' "
                             f"AND e.IDCase = {int(idcase)}")
@@ -102,7 +106,8 @@ def compute(conn: sqlite3.Connection, run_id: str, snap: dict, results: dict) ->
             veic = u["VehicleGkm"] - u["CorrectiveKg"] * 1000.0 / u["LifespanKm"]
             em = lcc.Emissions(vehicle_gkm=veic, use_gkm=u["UseGkm"],
                                production_kg=u["ProductionKg"],
-                               end_of_life_kg=u["EndOfLifeKg"], events=events,
+                               end_of_life_kg=u["EndOfLifeKg"] + u["SecondLifeCreditKg"],
+                               events=events,
                                cm_base_kg=max(0.0, u["ProductionKg"] - bat_kg))
             fluxo = lcc.cash_flow(
                 price=preco, battery_kwh=kwh, battery_usd_kwh=(preco_bat or 0.0) * factor,

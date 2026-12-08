@@ -210,6 +210,17 @@ def check_horizon(idcp: str, value: float | None) -> None:
                          "(rule I85).")
 
 
+def check_battery(idcp: str, value: float | None, text: str | None) -> None:
+    """Bateria de tração pela vida da bateria (08/12/2026): método válido e fração de segunda
+    vida entre 0 e 1."""
+    if idcp == "BATT_METHOD" and text is not None and text not in ("Workbook", "BatteryLife"):
+        raise ValueError("BATT_METHOD must be Workbook or BatteryLife.")
+    if idcp == "BATT_SECOND_LIFE" and value is not None and not 0.0 <= float(value) <= 1.0:
+        raise ValueError("The second-life share must be between 0 and 1.")
+    if idcp == "X75" and value is not None and float(value) <= 0:
+        raise ValueError("The battery lifespan must be greater than zero.")
+
+
 def set_value(conn: sqlite3.Connection, ida: int, idcp: str, profile: str, *,
               value: float | None = None, text: str | None = None, source: str) -> bool:
     """Grava a alteracao nos tres perfis (interligados). Devolve True quando o valor
@@ -227,6 +238,7 @@ def set_value(conn: sqlite3.Connection, ida: int, idcp: str, profile: str, *,
         raise ValueError(f"{idcp} is calculated and takes no user value")
     check_steel_shares(conn, ida, idcp, value)
     check_horizon(idcp, value)
+    check_battery(idcp, value, text)
     agora = datetime.now(timezone.utc).isoformat(timespec="seconds")
     for perfil in PROFILES:
         conn.execute(

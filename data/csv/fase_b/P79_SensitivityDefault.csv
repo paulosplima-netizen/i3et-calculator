@@ -4,7 +4,7 @@ X80;2;GHG;Value;R10 Et EF (Control Panel I98:K98)
 X35;3;GHG;Value;R10 VE, combustao
 X61;4;GHG;Value;R10 VE, eletrico
 X30;5;GHG;UF;R10 UF (Control Panel I30:K30): calculado, variado pelo valor informado (UF_METHOD = Entered)
-X75;6;Cost;Value;R10 BL (Control Panel I90:K90): no aplicativo so muda o custo da troca da bateria (M6), o GEE da troca usa o intervalo do M2 (P31 BATT_TRAC)
+X75;6;GHG;Value;R10 BL (Control Panel I90:K90): com BATT_METHOD = Workbook (padrao, como a planilha) so muda o custo da troca da bateria (M6), com BatteryLife muda o GEE e o custo (T16)
 X83;7;GHG;Value;R10 BF
 VEHICLE_MASS;8;GHG;Mass;R10 Vehicle Weight (+-10%): massa de todos os casos, como ajuste manual da T38 (D07.MassAdjustmentKg)
 X120;9;Cost;Value;Preco da energia

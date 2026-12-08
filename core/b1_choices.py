@@ -88,9 +88,10 @@ def save_eol(conn: sqlite3.Connection, ida: int, method: str) -> None:
 # BLOCO CH3 -- converter
 #   Intervalos e ativacao do usuario so valem com Scenario USER.
 # --------------------------------------------------------------------------
-def options(choices: dict | None, cp_values: dict[str, float]) -> Options:
+def options(choices: dict | None, cp_values: dict[str, float],
+            cp_texts: dict[str, str] | None = None) -> Options:
     from .b1_results import options_from_control_params
-    opt = options_from_control_params(cp_values)
+    opt = options_from_control_params(cp_values, cp_texts)
     if not choices:
         return opt
     opt.maintenance_mode = choices["MaintenanceMode"]

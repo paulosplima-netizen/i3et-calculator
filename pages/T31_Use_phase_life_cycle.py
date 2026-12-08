@@ -95,11 +95,21 @@ with tab_s:
                               Total=sub["TotalKg"]))
         classe = "ghg"
     cols = ["Production", "Replacements", "EndOfLife", "Use", "Total"]
-    use.show(t, {c: classe for c in cols}, fmt, {"EndOfLife": "End of life", "Use": "Use · WTW"})
+    # crédito da segunda vida da bateria (BATT_METHOD = BatteryLife, T16): coluna própria
+    cred = sub["SecondLifeCreditKg"].fillna(0.0) if "SecondLifeCreditKg" in sub else None
+    if cred is not None and (cred != 0).any():
+        t.insert(t.columns.get_loc("EndOfLife") + 1, "SecondLife",
+                 (cred * 1000 / sub["LifespanKm"]) if unidade == "g CO₂e/km" else cred)
+        cols.insert(3, "SecondLife")
+    use.show(t, {c: classe for c in cols}, fmt, {"EndOfLife": "End of life", "Use": "Use · WTW",
+                                                 "SecondLife": "Battery 2nd-life credit"})
     st.bar_chart(t.assign(Vehicle=t["CaseKey"] + "-" + t["Powertrain"])
                  .set_index("Vehicle")[cols[:-1]], height=280)
     st.caption("Production is the cradle-to-gate result (T05, T18); replacements and end of "
-               "life follow the choices of T16 and T17. Nothing is counted twice.")
+               "life follow the choices of T16 and T17. Nothing is counted twice. With the "
+               "battery-lifespan method (T16), the end of life carries only the used part of "
+               "the battery end of life, and the unused part of the last battery's production "
+               "is credited to its second life.")
     st.download_button("Download results (CSV)", lc.to_csv(index=False),
                        file_name=f"{rid}_cradle_to_grave.csv", mime="text/csv")
 

@@ -249,7 +249,8 @@ def execute(conn: sqlite3.Connection, db_path: str, run_id: str) -> dict:
         conn.commit()
         raise
     write_results(conn, run_id, results, snap)
-    write_b1(conn, run_id, base, ef_table, results, cp_values, snap.get("b1"))
+    write_b1(conn, run_id, base, ef_table, results, cp_values, snap.get("b1"),
+             cp_texts=texts(snap))
     if snap.get("b3"):
         b3_run.write(conn, run_id, results, m3_snapshot(db_path, snap))
     if snap.get("b4"):              # B4: fase de uso e berco ao tumulo (C23 a C27)
@@ -289,10 +290,15 @@ def write_lightweighting(conn: sqlite3.Connection, run_id: str, results: dict,
 #   Com as escolhas padrao (core/b1_results.Options); as escolhas do usuario
 #   (D10, D06) entram quando as telas T12-T18 existirem.
 # --------------------------------------------------------------------------
-def b1_frames(base, ef_table, results, cp_values, choices=None) -> dict:
+def texts(snap: dict) -> dict[str, str]:
+    """Valores em texto dos parâmetros de controle do instantâneo ({IDCP: texto})."""
+    return {k: v[1] for k, v in snap["control_params"].items() if v[1] is not None}
+
+
+def b1_frames(base, ef_table, results, cp_values, choices=None, cp_texts=None) -> dict:
     """C15, C16, C34 e C35 de cada caso ({CaseKey: (caso, quadros)}), sem gravar."""
     from . import b1_results
-    base_options = b1_choices.options(choices, cp_values)
+    base_options = b1_choices.options(choices, cp_values, cp_texts)
     out = {}
     for key, (c, res) in results.items():
         case = c["case"]
@@ -307,13 +313,15 @@ def b1_frames(base, ef_table, results, cp_values, choices=None) -> dict:
     return out
 
 
-def write_b1(conn, run_id, base, ef_table, results, cp_values, choices=None) -> None:
+def write_b1(conn, run_id, base, ef_table, results, cp_values, choices=None,
+             cp_texts=None) -> None:
     from . import b1_results
     if "P31" not in base or conn.execute(
             "SELECT name FROM sqlite_master WHERE name = 'C35_VehicleLifeStage'"
     ).fetchone() is None:
         return
-    for c, frames in b1_frames(base, ef_table, results, cp_values, choices).values():
+    for c, frames in b1_frames(base, ef_table, results, cp_values, choices,
+                               cp_texts).values():
         case = c["case"]
         b1_results.write_db(conn, run_id, ida=case["IDA"], idcase=case["IDCase"],
                             idv=case["IDV"], idea=case["IDEA"], frames=frames)
@@ -340,7 +348,7 @@ def report_tables(conn: sqlite3.Connection, db_path: str, run_id: str):
     if "P31" in base:
         b1 = {(c["case"]["IDV"], c["case"]["IDEA"]): fr
               for c, fr in b1_frames(base, ef_table, results, cp_values,
-                                     snap.get("b1")).values()}
+                                     snap.get("b1"), texts(snap)).values()}
     return report.build(base, by_scenario, log=log, b1=b1), log
 
 

@@ -1,6 +1,6 @@
 # Inventário de tabelas do aplicativo i3ET Calculator
 
-**Gerado por** `tools/doc_inventory.py` · **SCHEMA_VERSION no código** 0.17 · **código** de2894a 2026-12-07 · **data** 2026-12-08
+**Gerado por** `tools/doc_inventory.py` · **SCHEMA_VERSION no código** 0.17 · **código** 446d992 2026-12-08 · **data** 2026-12-08
 
 Este documento unifica os dicionários de dados por fase (`docs/02`, `docs/07`, `docs/09`, `docs/11` e `docs/15`). Não é escrito à mão: é gerado do esquema que o próprio aplicativo cria, por isso mostra a composição atual de cada tabela, com as colunas acrescentadas nas versões 0.10, 0.11 e 0.12. As regras e equações detalhadas continuam nos dicionários por fase e na especificação funcional. Refazer a cada versão publicada (§8.1 de `docs/04`).
 
@@ -20,7 +20,7 @@ Este documento unifica os dicionários de dados por fase (`docs/02`, `docs/07`, 
 
 Prefixos: **P** parâmetros da base de referência (imutável) · **D** dados do usuário no arquivo de projeto · **C** cálculo, derivado · **R** resultado · **M** metadados. Versões do esquema: 0.9 (setembro), 0.10 (Fase A), 0.11 (B1 e Painel de parâmetros), 0.12 (B2).
 
-## Índice — 139 tabelas, 1211 colunas
+## Índice — 139 tabelas, 1214 colunas
 
 | Tabela | Conteúdo | Desde | Colunas | Chave primária |
 |---|---|---|---|---|
@@ -138,7 +138,7 @@ Prefixos: **P** parâmetros da base de referência (imutável) · **D** dados do
 | [C13_AssemblyGHG](#c13_assemblyghg) | GEE da montagem por processo | 0.9 | 5 | IDV + IDEA + IDAP |
 | [C14_CradleToGate](#c14_cradletogate) | Total do berço ao portão | 0.9 | 9 | IDV + IDEA |
 | [C15_Replacement](#c15_replacement) | Reposições da manutenção (T16) | 0.11 | 7 | RunID + IDCase + IDMI + EventIndex |
-| [C16_EndOfLife](#c16_endoflife) | Fim de vida (T17) | 0.11 | 10 | RunID + IDCase |
+| [C16_EndOfLife](#c16_endoflife) | Fim de vida (T17) | 0.11 | 12 | RunID + IDCase |
 | [C17_CycleStatistics](#c17_cyclestatistics) |  | 0.13 | 16 | RunID + IDCase + IDTN + IDTC + Run |
 | [C18_TractiveEnergy](#c18_tractiveenergy) |  | 0.13 | 17 | RunID + IDCase + IDTN + IDTC + Run |
 | [C19_EnergyIntensity](#c19_energyintensity) |  | 0.13 | 17 | RunID + IDCase + IDTN + Run |
@@ -148,7 +148,7 @@ Prefixos: **P** parâmetros da base de referência (imutável) · **D** dados do
 | [C23_UtilityFactor](#c23_utilityfactor) |  | 0.14 | 14 | RunID |
 | [C24_UsePhaseEnergy](#c24_usephaseenergy) |  | 0.14 | 17 | RunID + IDCase + IDVF |
 | [C25_UsePhaseGHG](#c25_usephaseghg) |  | 0.14 | 12 | RunID + IDCase + IDVF |
-| [C26_CradleToGrave](#c26_cradletograve) |  | 0.14 | 16 | RunID + IDCase + IDVF |
+| [C26_CradleToGrave](#c26_cradletograve) |  | 0.14 | 17 | RunID + IDCase + IDVF |
 | [C27_CumulativeGHG](#c27_cumulativeghg) |  | 0.14 | 7 | RunID + IDCase + IDVF + Year |
 | [C28_LightweightingEffect](#c28_lightweightingeffect) |  | 0.15 | 12 | RunID + IDCase + IDM |
 | [C29_VehiclePrice](#c29_vehicleprice) |  | 0.16 | 8 | RunID + IDCase + IDCG |
@@ -2004,6 +2004,8 @@ Fim de vida (T17) · desde 0.11 · chave primária: **RunID + IDCase**
 | 8 | `FactorBattery` | REAL | — | N | Fator de fim de vida da bateria (kg CO₂e/kWh) |  |  |  |
 | 9 | `FactorVehicle` | REAL | — | N | Fator agregado por veículo da lista BR23, quando o método é AGGREGATE_VEHICLE |  |  |  |
 | 10 | `GHGEoL` | REAL | — | S | Emissão de fim de vida (kg CO₂e) |  |  |  |
+| 11 | `BatteryEoLShare` | REAL | — | N | Parcela do fim de vida da última bateria de tração que fica com o veículo: 1 − f(1 − u) (só com BATT_METHOD = BatteryLife) |  |  | +0.17 |
+| 12 | `SecondLifeCreditKg` | REAL | — | N | Crédito da segunda vida da bateria: −f(1 − u) × produção da bateria (negativo; só com BatteryLife) | kg CO₂e |  | +0.17 |
 
 ### C17_CycleStatistics
 
@@ -2218,6 +2220,7 @@ Fim de vida (T17) · desde 0.11 · chave primária: **RunID + IDCase**
 | 14 | `UseGkm` | REAL | — | N | Uso por km | g CO₂e/km |  |  |
 | 15 | `TotalGkm` | REAL | — | N | Berço ao túmulo por km | g CO₂e/km |  |  |
 | 16 | `CorrectiveKg` | REAL | — | N | Emissões da manutenção corretiva na vida (`CM_EMISSIONS` ligada; 0 = como o i3ET); já somadas em `VehicleKg` e `TotalKg`. Também gravadas em `C35` (etapa LIFETIME_REPLACEMENTS, sub-etapa CORRECTIVE) e distribuídas ano a ano em `C27` | kg CO₂e |  | +0.16 |
+| 17 | `SecondLifeCreditKg` | REAL | — | N | Crédito da segunda vida da bateria de tração, no último ano (negativo; 0 no método da planilha). EndOfLifeKg não o inclui; VehicleKg e TotalKg incluem | kg CO₂e |  | +0.17 |
 
 ### C27_CumulativeGHG
 

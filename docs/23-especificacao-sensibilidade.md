@@ -1,6 +1,6 @@
 # Especificação — Etapa E1: Sensibilidade (T36, v0.17)
 
-08/12/2026 · versão b (passo 2: pendências técnicas resolvidas, tabelas e tela) · Primeira das etapas finais, depois da Fase B (B0 a B6, v0.16.0). O Monte Carlo (T37) é a etapa E2 e reaproveita a mesma máquina de execução e as mesmas faixas.
+08/12/2026 · versão c (bateria de tração pela vida da bateria, seção 9) · Primeira das etapas finais, depois da Fase B (B0 a B6, v0.16.0). O Monte Carlo (T37) é a etapa E2 e reaproveita a mesma máquina de execução e as mesmas faixas.
 
 ---
 
@@ -147,7 +147,7 @@ O que mudou em relação à versão a: o estudo não é gravado (a configuraçã
    - a vida da bateria (`X75`) não muda o GEE e muda o custo só de PHEV, SPHEV e BEV;
    - +10% de massa aumenta a massa de todos os casos em pelo menos 10% e aumenta o GEE;
    - nenhum ponto sai do domínio (eficiências ≤ 1).
-4. Os cenários da R12 são carregados com os valores da planilha (Monte Carlo Model Z:AI). Os resultados não são comparados com os números colados, que são de uma versão anterior (divergência E1-DIV-01).
+4. Os cenários da R12 são carregados com os valores da planilha (Monte Carlo Model Z:AI). Os resultados não são comparados com os números colados, que são de uma versão anterior (divergência E1-DIV-01, `docs/05i`).
 
 ## 8. Pendências técnicas resolvidas (08/12/2026)
 
@@ -161,7 +161,7 @@ Correção ligada a isso: a equalização do B3 (`core/equalization.case_result`
 
 ### 8.2 Vida da bateria (`X75`)
 
-No aplicativo, como na planilha, `X75` só entra no custo (troca da bateria no M6, `lcc.cost_params`). O GEE da troca da bateria de tração vem do M2, que usa o intervalo de manutenção `P31 BATT_TRAC` (150 mil km, escolhido pelo autor na planilha) e não `X75`. Para respeitar as regras dos módulos, `X75` fica no conjunto padrão como parâmetro de custo (`Topic = Cost`) e não muda o GEE. Se o autor quiser ligar as duas coisas, a mudança é no M2 (o intervalo `BATT_TRAC` passar a ser `X75`), não na sensibilidade.
+Na planilha, `X75` só entra no custo (troca da bateria no M6). O GEE da troca vem do M2, que conta um número de trocas digitado (P495 = "Sim Bat" e R500), sem ligação com a vida da bateria; no aplicativo, o intervalo `P31 BATT_TRAC` (150 mil km). Esse continua o padrão (`BATT_METHOD = Workbook`), e nele `X75` só muda o custo. Com a opção nova `BATT_METHOD = BatteryLife` (seção 9), `X75` muda o GEE e o custo. Por isso `X75` está no conjunto padrão com `Topic = GHG`.
 
 ### 8.3 Eficiências da cadeia elétrica e pegada da bateria
 
@@ -181,3 +181,56 @@ Todas têm efeito; nenhuma sai do conjunto.
 ### 8.4 Cenários da R12
 
 As linhas do Monte Carlo Model foram mapeadas para os IDCP: 5→`X79`, 6→`X80`, 8→`X35`, 11→`X51`, 12→`X50`, 13→`X62`, 14→`X61`, 15→`X58`, 16→`X59`, 17→`X60`, 18→`X52`, 19→`X63`, 27→`X30`. `X58` é calculado e não é variado. Nos cenários, só as linhas que diferem do nominal entram em `P78`, como razão ao nominal: X79, X80, X35, X51, X61, X59, X60 e, nos NL_UF, o fator de utilização absoluto.
+
+## 9. Bateria de tração pela vida da bateria (`BATT_METHOD`)
+
+Decisão do autor de 08/12/2026. A planilha (M2 P495 e R500) só permite um número inteiro de trocas digitado, que não depende da vida da bateria. O aplicativo ganha uma opção que lança as emissões da bateria no tempo em que ocorrem e, havendo segunda vida, credita no fim de vida do veículo a parte da bateria que ele não usou. É uma extensão do aplicativo, sem equivalente na planilha (divergência E1-DIV-02, `docs/05i`, com os valores por vida da bateria); o padrão continua o da planilha.
+
+### 9.1 Parâmetros (P30, carregados por `tools/load_e1.py`)
+
+| Parâmetro | Valores | Padrão | Uso |
+|---|---|---|---|
+| `BATT_METHOD` | `Workbook`, `BatteryLife` | `Workbook` | `Workbook`: a bateria de tração só é trocada no modo "Sim Bat", pelo intervalo da T16, como M2 T500. `BatteryLife`: a regra abaixo, em qualquer modo de manutenção |
+| `X75` | 10³ km, > 0 | 200 | Vida da bateria; com `BatteryLife`, vale para o GEE e o custo |
+| `BATT_SECOND_LIFE` | 0 a 1 | 1 | Fração das baterias que vão para uma segunda vida; 0 = sem segunda vida (corte: a última bateria conta inteira) |
+
+Telas: T16 (bloco "Traction battery over the vehicle life"), T34 e T04.
+
+### 9.2 Regra: alocação pelo uso, forma 2
+
+Lb = vida da bateria (`X75`), Lv = vida do veículo, M = produção da bateria de tração (grupo Iprinc, a mesma da produção inicial), E = fim de vida da bateria (`X77` × kWh; 0 quando o método de fim de vida da T17 não separa a bateria), f = `BATT_SECOND_LIFE`.
+
+1. A bateria original entra na produção (ano 0), como hoje.
+2. Há uma troca em cada k × Lb < Lv. Cada troca lança M + E (a nova e o fim de vida da retirada) no km da troca (C15, `BATT_TRAC`).
+3. A última bateria usou u = (Lv − n × Lb) / Lb da sua vida (0 < u ≤ 1).
+4. No fim de vida do veículo: o veículo arca com (1 − f(1 − u)) × E (C16.GHGEoL e C16.BatteryEoLShare) e recebe o crédito −f(1 − u) × M (C16.SecondLifeCreditKg; C35, etapa END_OF_LIFE, sub-etapa `BATTERY_SECOND_LIFE`; C26.SecondLifeCreditKg).
+
+Com f = 1, a bateria pesa exatamente Lv / Lb ciclos (M + E): Lb = Lv/2 dá 2 ciclos e crédito zero; Lb = 2·Lv dá meio ciclo; Lb = 0,6·Lv dá 1,67 ciclo. A forma 1 (lançar E inteiro e creditar f(1 − u)(M + E)) dá o mesmo total e a mesma curva acumulada; a forma 2 foi escolhida porque o fim de vida mostra só o que este veículo emite.
+
+Vale para toda motorização com bateria de tração (HEV a BEV), inclusive HEV e SHEV, que no método da planilha não trocam a bateria no custo.
+
+### 9.3 Onde aparece
+
+- **Curva acumulada (C27, T31):** as trocas no ano do seu km; o fim de vida e o crédito no último ano.
+- **T31:** coluna "Battery 2nd-life credit" quando há crédito; "End of life" sem o crédito.
+- **Custo (M6, C29 a C31):** com `BatteryLife`, cada troca é paga no ano do seu km (kWh × preço da bateria), e no último ano a fração não usada volta como valor residual (−f(1 − u) × kWh × preço). No método da planilha, continua a fração (Lv/Lb − 1) paga no meio do horizonte, só nas motorizações com troca (P46).
+- **Carbono valorado (M6):** o crédito entra no último ano com o fim de vida (ByEvent).
+
+### 9.4 Colunas novas
+
+#### `C16_EndOfLife`
+
+| Coluna | Tipo | Chave | Obr. | Descrição | Un. |
+|---|---|---|---|---|---|
+| `BatteryEoLShare` | REAL | — | N | Parcela do fim de vida da última bateria de tração que fica com o veículo: 1 − f(1 − u) (só com BATT_METHOD = BatteryLife) | |
+| `SecondLifeCreditKg` | REAL | — | N | Crédito da segunda vida da bateria: −f(1 − u) × produção da bateria (negativo; só com BatteryLife) | kg CO₂e |
+
+#### `C26_CradleToGrave`
+
+| Coluna | Tipo | Chave | Obr. | Descrição | Un. |
+|---|---|---|---|---|---|
+| `SecondLifeCreditKg` | REAL | — | N | Crédito da segunda vida da bateria de tração, no último ano (negativo; 0 no método da planilha). EndOfLifeKg não o inclui; VehicleKg e TotalKg incluem | kg CO₂e |
+
+### 9.5 Testes
+
+`tests/test_e1_bateria.py`: total igual a Lv/Lb ciclos para várias vidas; f = 0 sem crédito; fração; entradas inválidas; custo por ano; rodada completa (BEV com 120 mil km: uma troca de M + E, crédito de M/3, fim de vida com 2/3 de E, curva acumulada termina no total); padrão da planilha inalterado; HEV passa a trocar e o custo acompanha.

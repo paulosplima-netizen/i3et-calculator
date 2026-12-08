@@ -1,4 +1,5 @@
-"""Carrega as tabelas da E1 (sensibilidade: P77, P78, P79) numa base já montada.
+"""Carrega as tabelas da E1 (sensibilidade: P77, P78, P79) e os parâmetros da bateria ao longo
+da vida (P30: BATT_METHOD, BATT_SECOND_LIFE) numa base já montada.
 
 Mais leve que `load_fase_a.py`: não refaz as demais tabelas e não mexe no que o master
 gravou (P69, P73, P74). As tabelas da E1 entram no ParamBaseHash, que é recalculado e
@@ -7,7 +8,7 @@ gravado em M00_BaseInfo.
 Uso:
     python tools/load_e1.py [caminho/para/base.sqlite]
 
-Blocos: LB1 esquema · LB3 P77, P78 e P79 · LB4 dicionário,
+Blocos: LB1 esquema · LB2 parâmetros de P30 · LB3 P77, P78 e P79 · LB4 dicionário,
 impressão digital e verificação.
 """
 
@@ -21,7 +22,9 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from core import schema  # noqa: E402
-from load_fase_a import CSV_DIR_B, DB, _read  # noqa: E402
+from load_fase_a import CSV_DIR, CSV_DIR_B, DB, _read  # noqa: E402
+
+P30_FILE = "P30_ControlParam.bateria.csv"
 
 def load(conn: sqlite3.Connection) -> dict[str, int]:
     feito = {}
@@ -33,6 +36,11 @@ def load(conn: sqlite3.Connection) -> dict[str, int]:
     conn.execute("PRAGMA foreign_keys = ON")
     for passo in schema.apply_017(conn):
         print("  ", passo)
+    # LB2: linhas novas de P30 (insere ou atualiza; nenhuma outra linha muda)
+    cab, linhas = _read(P30_FILE, CSV_DIR)
+    conn.executemany(f"INSERT OR REPLACE INTO P30_ControlParam ({', '.join(cab)}) "
+                     f"VALUES ({', '.join('?' * len(cab))})", linhas)
+    feito["P30_ControlParam (bateria)"] = len(linhas)
     # LB3
     conn.execute("PRAGMA defer_foreign_keys = ON")
     for tabela in reversed(schema.PARAM_TABLES_017):

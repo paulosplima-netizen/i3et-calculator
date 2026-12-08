@@ -38,13 +38,28 @@ class Options:
     mass_basis: str = ""
     intervals: dict | None = None          # {IDMI: km} do cenario do usuario
     active: dict | None = None             # {IDMI: bool}
+    battery_method: str = "Workbook"       # BATT_METHOD: Workbook ou BatteryLife (MT4)
+    battery_life_km: float = 200000.0      # X75 x 1000
+    second_life: float = 1.0               # BATT_SECOND_LIFE
 
 
-def options_from_control_params(cp: dict[str, float], **extra) -> Options:
-    """Padroes do painel: X74 (vida, 10^3 km), X76 e X77 (fim de vida)."""
+BATTERY_METHODS = ("Workbook", "BatteryLife")
+SECOND_LIFE_SUBSTAGE = "BATTERY_SECOND_LIFE"
+
+
+def options_from_control_params(cp: dict[str, float], texts: dict[str, str] | None = None,
+                                **extra) -> Options:
+    """Padroes do painel: X74 (vida, 10^3 km), X76 e X77 (fim de vida); X75, BATT_METHOD e
+    BATT_SECOND_LIFE (bateria de tracao pela vida da bateria)."""
+    metodo = (texts or {}).get("BATT_METHOD") or "Workbook"
+    if metodo not in BATTERY_METHODS:
+        raise ValueError(f"BATT_METHOD invalido: {metodo!r}")
+    seg = cp.get("BATT_SECOND_LIFE")
     return Options(life_km=float(cp.get("X74", 200.0)) * 1000.0,
                    factor_glider=float(cp.get("X76", 0.2)),
-                   factor_battery=float(cp.get("X77", 20.0)), **extra)
+                   factor_battery=float(cp.get("X77", 20.0)), battery_method=metodo,
+                   battery_life_km=float(cp.get("X75") or 200.0) * 1000.0,
+                   second_life=1.0 if seg is None else float(seg), **extra)
 
 
 # --------------------------------------------------------------------------
@@ -89,21 +104,33 @@ def compute(res: dict, base, ef: dict[str, float], options: Options,
             avisos.append(f"I34: material {m} sem fator na lista; reposicao contada como "
                           "dado ausente (0), nao como emissao zero")
     ghg_grupo = {g: life_stages.group_ghg(c10, g) for g in ("Iaux", "Iprinc")}
+    kwh = float(res["gc"].get(IDVP_ENERGY_BATTERY, 0.0) or 0.0)
+    bat = None
+    if options.battery_method == "BatteryLife" and kwh > 0 and ghg_grupo["Iprinc"] > 0:
+        e_bat = options.factor_battery * kwh if options.eol_method == "GLIDER_BATTERY" else 0.0
+        bat = maintenance.battery_life(
+            life_km=options.life_km, battery_life_km=options.battery_life_km,
+            production_kg=ghg_grupo["Iprinc"], eol_kg=e_bat, second_life=options.second_life)
     rep = maintenance.replacements(
         itens, life_km=options.life_km, mode=options.maintenance_mode, part_shares=partes,
-        ef=efl, fluid_mass=massa_fluido, group_ghg=ghg_grupo, active=options.active)
+        ef=efl, fluid_mass=massa_fluido, group_ghg=ghg_grupo, active=options.active,
+        battery=bat)
 
     massa = {g: float(c02.loc[c02["IDGG"] == g, "FinalMassKg"].sum())
              for g in ("Iaux", "Iprinc", "K")}
     glider = endoflife.glider_mass(float(c02["FinalMassKg"].sum()),
                                    aux_battery_kg=massa["Iaux"],
                                    traction_battery_kg=massa["Iprinc"], fluids_kg=massa["K"])
-    kwh = float(res["gc"].get(IDVP_ENERGY_BATTERY, 0.0) or 0.0)
     fator_veic = ef.get("100")
     fim = endoflife.end_of_life(
         options.eol_method, glider_mass_kg=glider, battery_kwh=kwh,
         factor_glider=options.factor_glider, factor_battery=options.factor_battery,
         factor_vehicle=None if fator_veic is None or pd.isna(fator_veic) else float(fator_veic))
+    fim["BatteryEoLShare"] = fim["SecondLifeCreditKg"] = None
+    if bat is not None:         # forma 2: so a parcela usada do fim de vida da bateria
+        fim["GHGEoL"] -= (1.0 - bat["eol_share"]) * bat["eol_kg"]
+        fim["BatteryEoLShare"] = bat["eol_share"]
+        fim["SecondLifeCreditKg"] = -bat["credit_kg"]
 
     adj = float(c02["CalibrationKg"].sum())
     declarada = options.declared_mass_kg
@@ -119,8 +146,14 @@ def compute(res: dict, base, ef: dict[str, float], options: Options,
     etapas = life_stages.build(
         c10=c10, assembly_kg=float(res["totals"]["GHGAssembly"]), replacements=rep, eol=fim,
         include_assembly=boundary == "MAT_ASM")
+    if bat is not None and bat["credit_kg"] > 0:
+        etapas.append(dict(
+            Stage="END_OF_LIFE", SubStage=SECOND_LIFE_SUBSTAGE, GHGkg=-bat["credit_kg"],
+            SourceCell="App (BATT_METHOD)", Method="BatteryLife",
+            Note=(f"Second-life credit: {options.second_life:.0%} x unused life "
+                  f"{1 - bat['used_share']:.0%} of the last traction battery x its production")))
     c15 = pd.DataFrame(rep["events"], columns=["IDMI", "EventIndex", "EventKm", "GHGkg"])
-    return {"C15": c15, "C16": pd.DataFrame([fim]), "C34": pd.DataFrame([c34]),
+    return {"C15": c15, "battery": bat, "C16": pd.DataFrame([fim]), "C34": pd.DataFrame([c34]),
             "C35": pd.DataFrame(etapas), "warnings": avisos,
             "totals": life_stages.totals(etapas)}
 
@@ -146,6 +179,13 @@ def write_db(conn, run_id: str, *, ida: int, idcase: int, idv: int, idea: int,
                  (run_id, ida, idcase, f["EoLMethod"], f["GliderMassKg"], f["BatteryKWh"],
                   f["FactorGlider"], f["FactorBattery"],
                   None if pd.isna(f["FactorVehicle"]) else f["FactorVehicle"], f["GHGEoL"]))
+    cols16 = {r[1] for r in conn.execute("PRAGMA table_info(C16_EndOfLife)")}
+    if f.get("BatteryEoLShare") is not None and not pd.isna(f.get("BatteryEoLShare")) and \
+            "SecondLifeCreditKg" in cols16:
+        conn.execute("UPDATE C16_EndOfLife SET BatteryEoLShare = ?, SecondLifeCreditKg = ? "
+                     "WHERE RunID = ? AND IDCase = ?",
+                     (float(f["BatteryEoLShare"]), float(f["SecondLifeCreditKg"]), run_id,
+                      idcase))
     m = frames["C34"].iloc[0]
 
     def nul(x):

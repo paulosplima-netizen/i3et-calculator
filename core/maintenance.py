@@ -13,6 +13,8 @@ Blocos:
     MT1  numero de eventos de um item
     MT2  GHG de um evento, por tipo de item
     MT3  calculo completo (eventos, totais por item e total)
+    MT4  bateria de tracao pela vida da bateria (BATT_METHOD = BatteryLife; extensao do
+         aplicativo, decisao do autor de 08/12/2026)
 """
 
 from __future__ import annotations
@@ -63,7 +65,10 @@ def event_ghg(item: dict, *, part_shares: dict[str, float], ef: dict[str, float]
 def replacements(items: list[dict], *, life_km: float, mode: str,
                  part_shares: dict[str, dict[str, float]], ef: dict[str, float],
                  fluid_mass: dict[str, float], group_ghg: dict[str, float],
-                 active: dict[str, bool] | None = None) -> dict:
+                 active: dict[str, bool] | None = None,
+                 battery: dict | None = None) -> dict:
+    """`battery`: resultado de battery_life (MT4). Quando dado, a bateria de tracao sai da
+    lista (P31 BATT_TRAC) e entram as trocas pela vida da bateria, em qualquer modo."""
     if mode not in MODES:
         raise ValueError(f"modo de manutencao invalido: {mode!r}")
     eventos: list[dict] = []
@@ -74,7 +79,7 @@ def replacements(items: list[dict], *, life_km: float, mode: str,
             idmi = it["IDMI"]
             if active is not None and not active.get(idmi, True):
                 continue
-            if it["IDMI"] == "BATT_TRAC" and mode != "Sim Bat":
+            if it["IDMI"] == "BATT_TRAC" and (mode != "Sim Bat" or battery is not None):
                 continue
             n = event_count(life_km, it.get("IntervalKm"))
             g = event_ghg(it, part_shares=part_shares.get(idmi, {}), ef=ef,
@@ -87,5 +92,39 @@ def replacements(items: list[dict], *, life_km: float, mode: str,
             if chave is None:
                 chave = "traction_battery" if idmi == "BATT_TRAC" else "aux_battery"
             comp[chave] += n * g
+    if battery is not None:
+        eventos.extend(battery["events"])
+        por_item["BATT_TRAC"] = battery["replacements_kg"]
+        comp["traction_battery"] += battery["replacements_kg"]
     return {"events": eventos, "by_item": por_item, "components": comp,
             "total": sum(comp.values())}
+
+
+# --------------------------------------------------------------------------
+# BLOCO MT4 -- bateria de tracao pela vida da bateria (alocacao pelo uso)
+#   Lb = vida da bateria (X75), Lv = vida do veiculo, M = producao da bateria (grupo Iprinc),
+#   E = fim de vida da bateria (X77 x kWh; 0 quando o metodo de fim de vida nao separa a
+#   bateria), f = fracao que vai para a segunda vida (BATT_SECOND_LIFE).
+#   - uma troca em cada k x Lb < Lv: M (nova) + E (a retirada), no km da troca;
+#   - a ultima bateria usou u = (Lv - n x Lb) / Lb da sua vida (0 < u <= 1);
+#   - no fim de vida do veiculo (forma 2): o veiculo arca com (1 - f(1 - u)) x E e recebe o
+#     credito f(1 - u) x M, que passa a quem usar a segunda vida.
+#   Total da bateria no veiculo: (1 + n) x M + n x E + (1 - f(1-u)) x E - f(1-u) x M; com
+#   f = 1 e o mesmo que Lv / Lb ciclos (M + E). Com f = 0, a ultima bateria conta inteira.
+# --------------------------------------------------------------------------
+def battery_life(*, life_km: float, battery_life_km: float, production_kg: float,
+                 eol_kg: float, second_life: float) -> dict:
+    if battery_life_km is None or battery_life_km <= 0:
+        raise ValueError("a vida da bateria (X75) deve ser maior que zero")
+    if not 0.0 <= second_life <= 1.0:
+        raise ValueError("a fracao de segunda vida deve estar entre 0 e 1")
+    n = event_count(life_km, battery_life_km)
+    g = production_kg + eol_kg
+    eventos = [{"IDMI": "BATT_TRAC", "EventIndex": k, "EventKm": k * battery_life_km,
+                "GHGkg": g} for k in range(1, n + 1)]
+    usada = (life_km - n * battery_life_km) / battery_life_km
+    sobra = second_life * (1.0 - usada)
+    return {"events": eventos, "count": n, "used_share": usada,
+            "replacements_kg": n * g, "eol_share": 1.0 - sobra,
+            "credit_kg": sobra * production_kg, "production_kg": production_kg,
+            "eol_kg": eol_kg}

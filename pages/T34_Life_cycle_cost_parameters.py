@@ -34,7 +34,8 @@ GROUPS = [
     ("Charging, subsidies and battery replacement",
      ["F185", "F186", "LCC_PHEV_HOME", "LCC_PHEV_COMPANY", "F188", "F189", "F168", "F170",
       "F171", "F173", "LCC_SUBSIDY_ICEV", "LCC_SUBSIDY_HEV", "LCC_SUBSIDY_SHEV",
-      "LCC_SUBSIDY_PHEV", "LCC_SUBSIDY_SPHEV", "F191", "X75"]),
+      "LCC_SUBSIDY_PHEV", "LCC_SUBSIDY_SPHEV", "F191", "X75", "BATT_METHOD",
+      "BATT_SECOND_LIFE"]),
     ("Carbon and emissions", ["X121", "LCC_CARBON_TIMING", "CM_EMISSIONS",
                               "CM_SERVICE_FACTOR"]),
 ]
