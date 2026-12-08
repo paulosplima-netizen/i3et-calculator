@@ -43,6 +43,16 @@ def legenda(n: int = 6) -> alt.Legend:
     return alt.Legend(orient="bottom", columns=n, labelLimit=0, title=None)
 
 
+def com_efeito(valor, base=1.0) -> bool:
+    """Variação diferente de zero (tolerância relativa, ruído de ponto flutuante fora)."""
+    return pd.notna(valor) and abs(valor) > 1e-9 * max(1.0, abs(base or 0.0))
+
+
+def sem_efeito_txt(nomes: list[str], onde: str) -> None:
+    if nomes:
+        st.caption(f"No effect on {onde}: " + ", ".join(nomes) + ".")
+
+
 def xlsx(frames: dict[str, pd.DataFrame]) -> bytes:
     buf = io.BytesIO()
     with pd.ExcelWriter(buf, engine="openpyxl") as w:
@@ -131,10 +141,11 @@ else:
 if not ids:
     st.info("Choose at least one parameter.")
     st.stop()
-st.caption(f"Base run {rotulo_base} (`{rid}`). Each point is a complete run (mass, sizing, "
-           f"energy, use, cost) "
-           f"with the parameter changed; the result of a point is kept and not calculated "
-           f"again. About 1 s per point.")
+st.caption(f"Base run {rotulo_base}"
+           + ("" if rotulo_base.endswith(rid) else f" (`{rid}`)")
+           + ". Each point is a complete run (mass, sizing, energy, use, cost) with the "
+             "parameter changed; the result of a point is kept and not calculated again. "
+             "About 1 s per point.")
 
 
 def calcular(points: list[se.Point], key: str) -> list[dict] | None:
@@ -186,12 +197,16 @@ with tab_t:
         v = st.selectbox("Vehicle", list(veic.values()), key="t36_tv")
         dv = d[d["Vehicle"] == v].sort_values("Spread", ascending=False)
         dv["Parameter"] = dv["Label"].map(nome)
+        # só os parâmetros com efeito nesta saída e neste veículo; os demais numa linha
+        efeito = [com_efeito(r.Spread, r.Base) for r in dv.itertuples()]
+        nulos = list(dv.loc[[not e for e in efeito], "Parameter"])
+        dv = dv[efeito]
         longo = dv.melt(id_vars=["Parameter", "Spread"], value_vars=["lowDelta", "highDelta"],
                         var_name="Level", value_name="Delta")
         longo["Level"] = longo["Level"].map({"lowDelta": "Low value",
                                              "highDelta": "High value"})
         ordem = list(dv["Parameter"])
-        st.altair_chart(ul.chart_locale(alt.Chart(longo).mark_bar().encode(
+        st.altair_chart(ul.chart_locale(alt.Chart(longo).mark_bar(size=26).encode(
             y=alt.Y("Parameter:N", sort=ordem, title=None, axis=alt.Axis(labelLimit=320)),
             x=alt.X("Delta:Q", title=f"Change in {titulo} ({un})"),
             color=alt.Color("Level:N", sort=["Low value", "High value"], legend=legenda(2)),
@@ -200,11 +215,15 @@ with tab_t:
                                       f"{fm.fmt(float(dv['Base'].iloc[0]), classe, fmt)} {un})"
                                       if len(dv) else titulo)), fmt),
             use_container_width=False)
+        sem_efeito_txt(nulos, f"the {titulo.lower().replace('ghg', 'GHG')} of {v}")
         tab = d.pivot_table(index="Label", columns="Vehicle", values="Spread",
                             sort=False).reset_index()
         tab.insert(0, "Parameter", tab.pop("Label").map(nome))
+        vs = list(veic.values())
+        algum = tab[vs].apply(lambda r: any(com_efeito(x) for x in r), axis=1)
         st.markdown(f"**Range of the change ({un}) by vehicle**")
-        use.show(tab, {k: classe for k in veic.values()}, fmt)
+        use.show(tab[algum], {k: classe for k in vs}, fmt)
+        sem_efeito_txt(list(tab.loc[~algum, "Parameter"]), "this output for any vehicle")
         exp = d.assign(Parameter=d["Label"].map(nome))[
             ["Parameter", "Vehicle", "lowInput", "highInput", "Base", "low", "high",
              "lowDelta", "highDelta", "Spread"]]
@@ -225,6 +244,11 @@ with tab_p:
                                for r in d.itertuples()]
         d["Elasticity"] = d[["lowElast", "highElast"]].mean(axis=1)
         d["AbsElasticity"] = d["Elasticity"].abs()
+        # parâmetros sem efeito em nenhum veículo saem do gráfico e da tabela
+        com = d.groupby("Parameter", sort=False)["Elasticity"].apply(
+            lambda x: any(com_efeito(v) for v in x))
+        nulos_p = list(com.index[~com])
+        d_todos, d = d, d[d["Parameter"].isin(com.index[com])]
         st.altair_chart(ul.chart_locale(alt.Chart(d).mark_bar().encode(
             y=alt.Y("Parameter:N", title=None, axis=alt.Axis(labelLimit=320),
                     sort=alt.EncodingSortField("AbsElasticity", op="max", order="descending")),
@@ -237,11 +261,12 @@ with tab_p:
         t = d.pivot_table(index="Parameter", columns="Vehicle", values="Elasticity",
                           sort=False).reset_index()
         use.show(t, {k: "ratio" for k in veic.values()}, fmt)
+        sem_efeito_txt(nulos_p, "this output for any vehicle")
         st.caption("Elasticity compares parameters of different units: 0.5 means the output "
                    "changes 0.5% for each 1% of the parameter (mean of −x% and +x%). Shares "
                    "and efficiencies are cut at 1 (an efficiency of 0.97 + 10% stays 1.0).")
-        exp = d[["Parameter", "Vehicle", "InBase", "lowInput", "highInput", "Base", "low",
-                 "high", "lowDelta", "highDelta", "Elasticity"]]
+        exp = d_todos[["Parameter", "Vehicle", "InBase", "lowInput", "highInput", "Base",
+                       "low", "high", "lowDelta", "highDelta", "Elasticity"]]
         downloads(f"{rid}_percent_{saida}_{fuel}", exp, "t36_dp")
 
 # ------------------------------------------------------------------ BLOCO T36-6 cenários
